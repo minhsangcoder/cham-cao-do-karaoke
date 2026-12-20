@@ -1,5 +1,5 @@
-// Lõi phân tích cao độ: chạy trong trình duyệt và trong Node (để kiểm thử).
-(function (G) {
+// Lõi phân tích cao độ (ES module). Chạy trong trình duyệt và Node.
+
   const SR = 22050, HOP = 0.02;
   let BAND = [50, 200]; // dải tần dùng làm mốc khi giọng và beat chung một file // 20 ms mỗi khung
 
@@ -191,9 +191,10 @@
     }
     step('Đọc hòa âm của beat', 0);
     const bp = await beatProfile(src, Math.max(0, off - 2), off + dur + 2, mixed ? midi : null, 0, p => step('Đọc hòa âm của beat', p), mixed ? BAND : null);
-    if (!mixed) { // tinh chỉnh ±1,5 s
+    if (!mixed) { // tinh chỉnh quanh mốc
       let best = -1, bo = off;
-      for (let o = off - 1.5; o <= off + 1.5; o += 0.02) { const s = fitScore(midi, bp, o, 2); if (s > best) { best = s; bo = o; } }
+      const R = start != null ? 0.4 : 1.5; // có mốc của người dùng thì chỉ chỉnh nhẹ
+      for (let o = off - R; o <= off + R; o += 0.02) { const s = fitScore(midi, bp, o, 2); if (s > best) { best = s; bo = o; } }
       off = bo;
     }
     step('So tông và chấm từng câu', 0.5);
@@ -264,5 +265,4 @@
     };
   }
 
-  G.PitchCore = { analyze, SR, noteName, setBand: b => { BAND = b; } };
-})(typeof window !== 'undefined' ? window : globalThis);
+  export const PitchCore = { analyze, SR, noteName, setBand: b => { BAND = b; } };
