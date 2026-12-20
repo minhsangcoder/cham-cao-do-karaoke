@@ -1,14 +1,16 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
-import { IconBook, IconKeys, IconMic, IconWave } from './components/Icons';
+import { IconBook, IconKeys, IconMic, IconVoice, IconWave } from './components/Icons';
 import ScorePage from './pages/ScorePage';
 import SingPage from './pages/SingPage';
 import EarPage from './pages/EarPage';
 import CoursesPage from './pages/CoursesPage';
 import LessonPage from './pages/LessonPage';
+import VocalPage from './pages/VocalPage';
 
 const NAV = [
   { to: '/', label: 'Chấm bài hát', icon: <IconWave /> },
+  { to: '/thanh', label: 'Luyện thanh', icon: <IconVoice /> },
   { to: '/hat', label: 'Hát theo nốt', icon: <IconMic /> },
   { to: '/dan', label: 'Đoán nốt', icon: <IconKeys /> },
   { to: '/hoc', label: 'Nhạc lý', icon: <IconBook /> },
@@ -29,6 +31,7 @@ export default function App() {
       <main className="main" ref={main}>
         <Routes>
           <Route path="/" element={<ScorePage />} />
+          <Route path="/thanh" element={<VocalPage />} />
           <Route path="/hat" element={<SingPage />} />
           <Route path="/dan" element={<EarPage />} />
           <Route path="/hoc" element={<CoursesPage />} />

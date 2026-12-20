@@ -4,3 +4,4 @@ export const IconMic = () => <svg {...P}><rect x="9" y="3" width="6" height="11"
 export const IconKeys = () => <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v10M12 4v16M16 4v10" /></svg>;
 export const IconBook = () => <svg {...P}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5M8 7h7" /></svg>;
 export const IconPlay = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>;
+export const IconVoice = () => <svg {...P}><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>;
