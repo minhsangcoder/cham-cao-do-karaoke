@@ -15,8 +15,13 @@ export function audioCtx(): AudioContext {
   return ctx;
 }
 
+/** Đường âm riêng, ngắt được để dừng các nốt đã hẹn giờ. */
+export function newBus(): GainNode {
+  const c = audioCtx(), g = c.createGain(); g.connect(c.destination); return g;
+}
+
 /** Phát một nốt đàn (số MIDI, 60 = Đô giữa C4). when: giây trễ so với bây giờ. */
-export function playNote(m: number, when = 0, dur = 1.6) {
+export function playNote(m: number, when = 0, dur = 1.6, dest?: AudioNode, vol = 0.4) {
   const c = audioCtx(), t = c.currentTime + when;
   if (!wave) {
     const amp = [0, 1, 0.55, 0.32, 0.22, 0.13, 0.08, 0.05, 0.03];
@@ -26,9 +31,9 @@ export function playNote(m: number, when = 0, dur = 1.6) {
   o.setPeriodicWave(wave); o.frequency.value = hz(m);
   f.type = 'lowpass';
   f.frequency.setValueAtTime(hz(m) * 8, t); f.frequency.exponentialRampToValueAtTime(hz(m) * 2, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.11, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(f); f.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(vol * 0.28, t + Math.min(0.35, dur * 0.5)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(dest ?? c.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
 

@@ -23,4 +23,5 @@ export const KEYS = {
   sing: 'luyen-hat',
   ear: 'luyen-dan',
   lessons: 'khoa-hoc-tien-do',
+  vocal: 'luyen-thanh-lich-su',
 };

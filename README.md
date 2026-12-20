@@ -4,6 +4,7 @@ Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạ
 
 ## Tính năng
 - **Chấm bài hát** (`/`): thả video tự hát và video karaoke, nhập phút bắt đầu, trang so cao độ với tông của beat và chấm từng câu.
+- **Luyện thanh** (`/thanh`): 6 mẫu luyện thanh lên dần theo lượt, nốt chạy theo thời gian, đàn hát cùng, chấm từng nốt bằng micro và cho điểm % cuối bài. Thêm mẫu ở `src/content/vocalises.ts`.
 - **Hát theo nốt** (`/hat`): phát một nốt, nghe micro, kim chỉ lệch bao nhiêu cent. Micro cần HTTPS (GitHub Pages là được).
 - **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
 - **Nhạc lý** (`/hoc`): bài học có ví dụ nghe được và bài kiểm tra cuối bài.
