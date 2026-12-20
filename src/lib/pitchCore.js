@@ -265,4 +265,4 @@
     };
   }
 
-  export const PitchCore = { analyze, SR, noteName, setBand: b => { BAND = b; } };
+  export const PitchCore = { analyze, pitchTrack, SR, HOP, noteName, setBand: b => { BAND = b; } };

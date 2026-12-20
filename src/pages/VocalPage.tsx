@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { lyricFor, RANGES, SYLLABLES, VOCALISES } from '../content/vocalises';
 import { audioCtx, newBus, noteName, playNote, solName, yin } from '../lib/audio';
 import { buildPlan, centsOff, decideDir, maxReps, repNotes, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from '../lib/vocalScore';
-import { KEYS, loadList, save, useStored } from '../lib/storage';
+import { KEYS, useStored, useStoredList } from '../lib/storage';
 import { IconPlay } from '../components/Icons';
 
 interface HistItem { name: string; date: string; percent: number; hit: number; total: number; avgCents: number | null }
@@ -15,7 +15,7 @@ interface Session {
 }
 
 export default function VocalPage() {
-  const [range, setRange] = useStored('luyen-hat-giong', { v: '48,67' });
+  const [range, setRange] = useStored(KEYS.voice, { v: '48,67' });
   const [vid, setVid] = useState(VOCALISES[0].id);
   const v = VOCALISES.find(x => x.id === vid)!;
   const [lo, hi] = range.v.split(',').map(Number);
@@ -36,7 +36,7 @@ export default function VocalPage() {
   const [live, setLive] = useState('');
   const [err, setErr] = useState('');
   const [sum, setSum] = useState<(Summary & { plan: Plan; scores: NoteScore[] }) | null>(null);
-  const [hist, setHist] = useState<HistItem[]>(() => loadList<HistItem>(KEYS.vocal));
+  const [hist, setHist] = useStoredList<HistItem>(KEYS.vocal);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sess = useRef<Session | null>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -114,7 +114,7 @@ export default function VocalPage() {
     const s = sess.current!; const res = summarize(s.plan, s.scores);
     setSum({ ...res, plan: s.plan, scores: s.scores });
     const h = [{ name: v.name, date: new Date().toLocaleDateString('vi-VN'), percent: res.percent, hit: res.hit, total: res.total, avgCents: res.avgCents }, ...hist].slice(0, 50);
-    setHist(h); save(KEYS.vocal, h);
+    setHist(h);
     stop();
   }
 

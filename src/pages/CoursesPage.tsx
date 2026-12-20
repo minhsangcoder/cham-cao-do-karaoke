@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { COURSE, LESSONS } from '../content';
 import { getProgress } from '../lib/progress';
+import { useRemoteVersion } from '../lib/storage';
 
 export default function CoursesPage() {
+  useRemoteVersion();
   const p = getProgress();
   const done = LESSONS.filter(l => p[l.id]?.done).length;
   const next = LESSONS.find(l => !p[l.id]?.done) ?? LESSONS[0];

@@ -5,3 +5,4 @@ export const IconKeys = () => <svg {...P}><rect x="3" y="4" width="18" height="1
 export const IconBook = () => <svg {...P}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5M8 7h7" /></svg>;
 export const IconPlay = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>;
 export const IconVoice = () => <svg {...P}><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2" /></svg>;
+export const IconDuet = () => <svg {...P}><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5" /></svg>;

@@ -69,3 +69,29 @@ export async function decodeFile(file: File, sr: number): Promise<Float32Array> 
   for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < ab.length; i++) out[i] += d[i] / ab.numberOfChannels; }
   return out;
 }
+
+/** Đọc file thành hai kênh trái/phải ở tần số lấy mẫu sr (dùng cho tách giọng, cần 44100 Hz stereo). */
+export async function decodeStereo(file: File, sr: number): Promise<[Float32Array, Float32Array]> {
+  const ab = await new OfflineAudioContext(2, 1, sr).decodeAudioData(await file.arrayBuffer());
+  const l = ab.getChannelData(0).slice(), r = ab.numberOfChannels > 1 ? ab.getChannelData(1).slice() : l.slice();
+  return [l, r];
+}
+
+/** Hạ mẫu đơn giản theo hệ số nguyên (lọc trung bình) để đưa 44100 về 22050 Hz. */
+export function downsample(x: Float32Array, k: number): Float32Array {
+  const o = new Float32Array(Math.floor(x.length / k));
+  for (let i = 0; i < o.length; i++) { let s = 0; for (let j = 0; j < k; j++) s += x[i * k + j]; o[i] = s / k; }
+  return o;
+}
+
+/** Ghi mảng mono thành file WAV 16-bit để nghe lại. */
+export function toWav(x: Float32Array, sr: number): Blob {
+  const n = x.length, b = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i]));
+  const g = peak > 0 ? 0.9 / peak : 1;
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(x[i] * g * 32767))), true);
+  return new Blob([b.buffer], { type: 'audio/wav' });
+}
