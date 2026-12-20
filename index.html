@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chấm cao độ karaoke</title>
+<meta name="claude:search" content="Công cụ chấm cao độ giọng hát và luyện cảm âm chạy trong trình duyệt. Thả video tự hát và video karaoke vào để chấm từng câu lệch bao nhiêu cent; luyện hát theo nốt bằng micro với kim chỉ lệch; đoán nốt nghe được bằng cách bấm trên bàn phím đàn piano. Giống máy chấm điểm karaoke kết hợp app luyện tai.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121a);--ink:light-dark(#1d1a24,#f4eff6);--mut:light-dark(#5d5866,#b9b1c0);--red:light-dark(#e5432f,#c8392a);--onred:#fff;--yel:#ffc93c;--line:light-dark(#ece7ef,#2e2834);--card:light-dark(#faf7fb,#201a25);--bad:light-dark(#d1311d,#ff7a66);--ok:light-dark(#1d1a24,#f4eff6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--red);color:var(--onred)}
+.tabs{padding-block:10px;background:var(--card);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.tabs a{flex:1 1 150px;text-align:center;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;border:1.5px solid var(--line)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:26px;line-height:1.15;margin:0 0 14px;font-weight:800}
+header p{margin:0;max-width:62ch;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border-radius:14px;padding:20px;display:grid;gap:14px}
+label{font-weight:600;display:block;margin-bottom:6px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;cursor:pointer;display:block;min-height:64px}
+.drop:hover,.drop.over{border-color:var(--red)}
+.drop input{display:block;width:100%;font:inherit;font-size:15px;color:var(--mut)}
+.drop b{display:block;font-size:14px;margin-top:4px;color:var(--ink);overflow-wrap:anywhere}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 140px}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:17px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,.drop:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.res{display:grid;gap:18px}
+.title{font-size:15px;color:var(--mut);margin:0}
+.verdict{font-size:clamp(26px,3.6vw,38px);line-height:1.1;font-weight:800;margin:2px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:var(--card);border-radius:12px;padding:12px}
+.fig b{display:block;font-size:28px;line-height:1.1}
+.fig span{font-size:14px;color:var(--mut)}
+.fig.key{background:var(--yel);color:#1d1a24}.fig.key span{color:#3d3620}
+canvas{width:100%;height:300px;display:block;background:var(--card);border-radius:12px}
+.advice{margin:0;padding-left:20px}
+.advice li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+.bar{position:relative;height:14px;background:var(--line);border-radius:4px;min-width:90px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--ink);border-radius:4px}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
+.bad{color:var(--bad);font-weight:600}
+.cmp{background:var(--card)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;color:var(--mut)}
+.err{color:var(--bad);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Chấm cao độ karaoke</h1>
+  <p>Chấm cao độ bài hát so với beat, luyện hát đúng nốt bằng micro và đoán nốt trên đàn. Mọi thứ chạy ngay trên máy bạn, không gửi gì đi đâu.</p>
+</div></header>
+
+<nav class="tabs band"><div class="wrap seg">
+  <a href="#cham" id="t-cham">Chấm bài hát</a><a href="#hat" id="t-hat">Hát theo nốt</a><a href="#dan" id="t-dan">Đoán nốt trên đàn</a>
+</div></nav>
+<div id="v-cham">
+<main class="band"><div class="wrap grid">
+  <form id="f">
+    <div>
+      <label>Bạn có mấy file?</label>
+      <div class="seg" role="group">
+        <button type="button" id="m2" aria-pressed="true">Giọng và karaoke riêng</button>
+        <button type="button" id="m1" aria-pressed="false">Một video có cả hai</button>
+      </div>
+    </div>
+    <div>
+      <label for="fs" id="lsing">Video hoặc file thu giọng bạn hát</label>
+      <span class="drop" id="dsing"><input type="file" id="fs" accept="video/*,audio/*"><b id="nsing"></b></span>
+    </div>
+    <div id="kbox">
+      <label for="fk">Video hoặc file karaoke</label>
+      <span class="drop" id="dkar"><input type="file" id="fk" accept="video/*,audio/*"><b id="nkar"></b></span>
+    </div>
+    <div id="sbox">
+      <label for="start">Chữ đầu tiên bạn hát nằm ở phút nào của karaoke?</label>
+      <input type="text" id="start" inputmode="decimal" placeholder="ví dụ 2:35">
+      <p class="hint">Nên điền để căn chính xác. Bỏ trống thì trang tự dò, nhưng có thể dò sai chỗ.</p>
+    </div>
+    <div>
+      <label for="song">Tên bài</label>
+      <input type="text" id="song" placeholder="ví dụ Xa">
+    </div>
+    <button class="go" id="go" type="submit">Chấm điểm</button>
+    <div id="pbox" hidden><div class="prog"><i id="pbar"></i></div><p class="hint" id="ptext"></p></div>
+    <p class="err" id="err" hidden></p>
+  </form>
+
+  <section class="res" id="empty">
+    <p class="verdict">Kết quả sẽ hiện ở đây</p>
+    <p class="small">Chọn file ở bên cạnh rồi bấm Chấm điểm. Một bài khoảng 1–2 phút mất vài giây để chấm.</p>
+    <ol class="advice">
+      <li>Video bạn hát: quay bằng điện thoại, có hay không có tiếng beat đều được.</li>
+      <li>Video karaoke: đúng bản bạn đã hát theo.</li>
+      <li>Phút bắt đầu: chỗ chữ đầu tiên bạn hát bắt đầu chạy màu trên karaoke.</li>
+    </ol>
+  </section>
+  <section class="res" id="res" aria-live="polite" hidden>
+    <div>
+      <p class="title" id="rname"></p>
+      <p class="verdict" id="rverdict"></p>
+    </div>
+    <div class="figs" id="rfigs"></div>
+    <canvas id="cv" aria-label="Đường cao độ giọng hát theo thời gian"></canvas>
+    <p class="small" id="rnote"></p>
+    <ul class="advice" id="radv"></ul>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0" id="rows" hidden><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <h2 style="margin:0">Chấm từng câu</h2>
+    <button type="button" id="copy">Chép kết quả</button>
+  </div>
+  <p class="small">Mỗi dòng là một câu, tách theo chỗ bạn ngắt hơi. Thanh lệch: giữa là đúng tông, lệch trái là thấp, lệch phải là cao (đầy thanh là 100 cent, tức một phím đàn).</p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Giờ karaoke</th><th>Giây trong video</th><th>Lệch (cent)</th><th></th><th>Giữ nốt đều</th><th>Hợp hợp âm</th><th>Tầm nốt</th><th>Nhận xét</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band cmp"><div class="wrap">
+  <h2>So sánh các bài đã chấm</h2>
+  <p class="small">Lưu trên trình duyệt này. Bài lệch ít nhất và giữ nốt đều nhất thường là bài hợp giọng nhất.</p>
+  <div class="scroll"><table class="stack" id="hist"><thead><tr><th>Bài</th><th>Ngày</th><th>Lệch tông</th><th>Giữ nốt đều</th><th>Tầm giọng</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="small" id="hempty">Chưa chấm bài nào trên máy này.</p>
+  <p class="small" id="best"></p>
+</div></section>
+
+</div>
+<div id="v-hat" hidden></div>
+<div id="v-dan" hidden></div>
+<script src="core.js"></script>
+<script src="train.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(1).padStart(4, '0'); };
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let mode = 2, current = null;
+
+function setMode(m) {
+  mode = m;
+  $('m2').setAttribute('aria-pressed', m === 2); $('m1').setAttribute('aria-pressed', m === 1);
+  $('kbox').hidden = m === 1; $('sbox').hidden = m === 1;
+  $('lsing').textContent = m === 2 ? 'Video hoặc file thu giọng bạn hát' : 'Video có cả giọng bạn và tiếng beat';
+}
+$('m2').onclick = () => setMode(2); $('m1').onclick = () => setMode(1);
+
+for (const [inp, name, box] of [['fs','nsing','dsing'],['fk','nkar','dkar']]) {
+  $(inp).onchange = () => { $(name).textContent = $(inp).files[0] ? $(inp).files[0].name : ''; };
+  const d = $(box);
+  d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
+  d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); if (e.dataTransfer.files[0]) { $(inp).files = e.dataTransfer.files; $(inp).onchange(); } };
+}
+
+function parseStart(s) {
+  s = s.trim().replace(',', '.'); if (!s) return null;
+  const p = s.split(':').map(Number); if (p.some(isNaN)) return NaN;
+  return p.length === 1 ? p[0] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 3600 + p[1] * 60 + p[2];
+}
+
+async function decode(file, label) {
+  prog('Đọc âm thanh từ ' + label, 0);
+  const buf = await file.arrayBuffer();
+  const ctx = new OfflineAudioContext(1, 1, PitchCore.SR);
+  let ab;
+  try { ab = await ctx.decodeAudioData(buf); }
+  catch (e) { throw new Error('Không đọc được âm thanh trong ' + label + '. Hãy thử file .mp4, .m4a, .mp3 hoặc .wav.'); }
+  const n = ab.length, out = new Float32Array(n);
+  for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i] / ab.numberOfChannels; }
+  return out;
+}
+
+const STEPS = ['Đọc âm thanh', 'Đo cao độ giọng hát', 'Tìm đoạn bạn hát trên karaoke', 'Đọc hòa âm của beat', 'So tông và chấm từng câu', 'Xong'];
+function prog(text, p) {
+  $('pbox').hidden = false; $('ptext').textContent = text + (p > 0 && p < 1 ? ' ' + Math.round(p * 100) + '%' : '');
+  const i = Math.max(0, STEPS.findIndex(s => text.startsWith(s)));
+  $('pbar').style.width = Math.min(100, (i + Math.min(1, p)) / (STEPS.length - 1) * 100) + '%';
+}
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  $('err').hidden = true;
+  const fs = $('fs').files[0], fk = $('fk').files[0];
+  const start = mode === 2 ? parseStart($('start').value) : null;
+  if (!fs) return showErr('Chọn file giọng hát trước đã.');
+  if (mode === 2 && !fk) return showErr('Chọn file karaoke, hoặc chuyển sang "Một video có cả hai".');
+  if (Number.isNaN(start)) return showErr('Mốc thời gian viết dạng phút:giây, ví dụ 2:35.');
+  $('go').disabled = true;
+  try {
+    const sing = await decode(fs, 'file giọng hát');
+    const beat = mode === 2 ? await decode(fk, 'file karaoke') : null;
+    const r = await PitchCore.analyze(sing, beat, start, prog);
+    r.name = $('song').value.trim() || fs.name.replace(/\.[^.]+$/, '');
+    r.start = start; r.date = new Date().toLocaleDateString('vi-VN');
+    show(r); save(r);
+    $('res').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  } catch (err) { showErr(err.message || String(err)); }
+  finally { $('go').disabled = false; }
+};
+function showErr(m) { $('err').textContent = m; $('err').hidden = false; }
+
+function lechText(c) {
+  const a = Math.abs(c), dir = c < 0 ? 'thấp' : 'cao';
+  if (a <= 15) return 'Đúng tông';
+  if (a <= 35) return 'Hơi ' + dir + ' hơn beat ' + a + ' cent';
+  return dir[0].toUpperCase() + dir.slice(1) + ' hơn beat ' + a + ' cent';
+}
+function rowNote(r, all) {
+  const n = [], d = r.cents - all.lech;
+  if (Math.abs(r.cents) <= 15) n.push('đúng tông');
+  else if (Math.abs(d) >= 25) n.push(d < 0 ? 'tụt thấp hơn phần còn lại' : 'cao hơn phần còn lại');
+  if (r.even < 65) n.push('nốt chênh vênh');
+  else if (r.even >= 85) n.push('giữ nốt rất đều');
+  if (r.fit != null && r.fit < 40) n.push('có thể sai nốt');
+  return n.join(', ');
+}
+
+function show(r) {
+  current = r;
+  $('empty').hidden = true; $('res').hidden = false; $('rows').hidden = false;
+  $('rname').textContent = r.name + ' · ' + r.duration + ' giây hát' + (r.mixed ? ' · giọng và beat chung file' : ' · căn ' + r.alignHow + ', chữ đầu ở ' + fmt(r.offset + r.tFirst));
+  $('rverdict').textContent = lechText(r.lech) + (Math.abs(r.lech) > 15 ? '' : ', lệch dưới 15 cent');
+  const figs = [
+    [(r.lech > 0 ? '+' : '') + r.lech, 'cent so với beat', true],
+    [r.even + '%', 'nốt giữ đều (±30 cent)'],
+    [r.low + '–' + r.high, 'tầm giọng đã hát'],
+    [r.wobble + ' cent', 'độ rung trong nốt']
+  ];
+  $('rfigs').innerHTML = figs.map(([b, s, k]) => `<div class="fig${k ? ' key' : ''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const adv = [];
+  if (r.lech <= -35) adv.push('Bạn hát thấp hơn beat. Nếu thấy tông gốc cao, hạ beat 1 tông (-1). Nếu không, đeo tai nghe để nghe beat rõ hơn rồi bám theo.');
+  if (r.lech >= 35) adv.push('Bạn hát cao hơn beat. Thử nâng beat 1 tông (+1), hoặc nghe kỹ nốt đầu câu trước khi vào.');
+  if (r.even < 70) adv.push('Nốt còn chênh vênh. Tập giữ hơi đều ở cuối câu, hát chậm từng câu với đàn hoặc app chỉnh tông.');
+  const worst = r.rows.filter(x => x.len >= 1).slice().sort((a, b) => (a.even - b.even) || (Math.abs(b.cents - r.lech) - Math.abs(a.cents - r.lech))).slice(0, 2);
+  if (worst.length) adv.push('Câu nên tập lại: ' + worst.map(x => fmt(x.t) + (r.mixed ? '' : ' trên karaoke')).join(' và ') + '.');
+  if (Math.abs(r.lech) <= 15 && r.even >= 75) adv.push('Bài này hợp giọng bạn: đúng tông và giữ nốt khá vững.');
+  $('radv').innerHTML = adv.map(a => `<li>${esc(a)}</li>`).join('');
+  $('rnote').textContent = (r.mixed ? 'Chế độ một file chỉ dùng tiếng bass của beat làm mốc nên là ước lượng; có file karaoke riêng sẽ chính xác hơn. ' : '') +
+    'Đường đỏ là cao độ giọng bạn; vạch ngang là các nốt theo tông của beat. Karaoke không có giọng mẫu, nên đây là so với tông và hợp âm, không so từng nốt với ca sĩ.';
+  $('tbl').tBodies[0].innerHTML = r.rows.map(x => {
+    const w = Math.min(50, Math.abs(x.cents) / 2), left = x.cents < 0 ? 50 - w : 50;
+    return `<tr><td>${esc(fmt(x.t))}</td><td>${esc(x.ts.toFixed(1))}s</td><td class="${Math.abs(x.cents) > 35 ? 'bad' : ''}">${x.cents > 0 ? '+' : ''}${x.cents}</td><td><div class="bar"><i style="left:${left}%;width:${w}%"></i></div></td><td>${x.even}%</td><td>${x.fit == null ? '–' : x.fit + '%'}</td><td>${esc(x.lo)}–${esc(x.hi)}</td><td>${esc(rowNote(x, r))}</td></tr>`;
+  }).join('');
+  draw();
+}
+
+function draw() {
+  const r = current, cv = $('cv'); if (!r) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, W, H);
+  const cs = getComputedStyle(document.body), ink = cs.color, mut = getComputedStyle($('rname')).color, red = getComputedStyle($('go')).backgroundColor;
+  const pts = r.curve.map((m, i) => [i * r.curveHop, m]).filter(p => p[1] != null);
+  if (!pts.length) return;
+  const ms = pts.map(p => p[1]).sort((a, b) => a - b);
+  const lo = Math.floor(ms[Math.floor(ms.length * 0.02)]) - 1, hi = Math.ceil(ms[Math.floor(ms.length * 0.98)]) + 1;
+  const L = 44, R = 10, T = 10, B = 26, T0 = r.tFirst > 1 ? r.tFirst - 1 : 0, T1 = r.duration;
+  const X = t => L + (t - T0) / (T1 - T0) * (W - L - R), Y = m => T + (hi - m) / (hi - lo) * (H - T - B);
+  g.font = '12px "Be Vietnam Pro", sans-serif'; g.textBaseline = 'middle';
+  for (let m = lo; m <= hi; m++) {
+    g.strokeStyle = mut; g.globalAlpha = m % 12 === 0 ? 0.45 : 0.15; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - R, Y(m)); g.stroke();
+    g.globalAlpha = 1;
+    if ((hi - lo) < 16 || m % 2 === 0) { g.fillStyle = mut; g.fillText(NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1), 4, Y(m)); }
+  }
+  g.textBaseline = 'alphabetic'; g.fillStyle = mut;
+  const step = (T1 - T0) > 120 ? 30 : (T1 - T0) > 50 ? 10 : 5;
+  for (let t = Math.ceil(T0 / step) * step; t <= T1; t += step) g.fillText(fmt(t + (r.mixed ? 0 : r.offset)).replace(/\.\d$/, ''), X(t) - 14, H - 6);
+  g.strokeStyle = red; g.lineWidth = 2; g.beginPath();
+  let prev = null;
+  for (const [t, m] of pts) {
+    if (t < T0) continue;
+    if (prev && t - prev[0] < 0.2 && Math.abs(m - prev[1]) < 2) g.lineTo(X(t), Y(m)); else g.moveTo(X(t), Y(m));
+    prev = [t, m];
+  }
+  g.stroke();
+}
+const ro = new ResizeObserver(draw); ro.observe($('cv'));
+
+const KEY = 'cham-cao-do-history';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function save(r) {
+  const h = load();
+  h.unshift({ name: r.name, date: r.date, lech: r.lech, even: r.even, low: r.low, high: r.high });
+  try { localStorage.setItem(KEY, JSON.stringify(h.slice(0, 50))); } catch {}
+  hist();
+}
+function hist() {
+  const h = load(), rows = h;
+  $('hempty').hidden = rows.length > 0;
+  $('hist').tBodies[0].innerHTML = rows.map((x, i) => `<tr><td>${esc(x.name)}</td><td>${esc(x.date)}</td><td class="${Math.abs(x.lech) > 35 ? 'bad' : ''}">${x.lech > 0 ? '+' : ''}${esc(x.lech)} cent</td><td>${esc(x.even)}%</td><td>${esc(x.low)}–${esc(x.high)}</td><td>${h.length ? `<button type="button" data-i="${i}">Xóa</button>` : ''}</td></tr>`).join('');
+  const best = rows.slice().sort((a, b) => (Math.abs(a.lech) - a.even / 4) - (Math.abs(b.lech) - b.even / 4))[0];
+  $('best').textContent = rows.length > 1 ? 'Hợp giọng nhất hiện tại: ' + best.name : '';
+}
+$('hist').onclick = e => {
+  const i = e.target.dataset && e.target.dataset.i; if (i == null) return;
+  const h = load(); h.splice(+i, 1);
+  try { localStorage.setItem(KEY, JSON.stringify(h)); } catch {}
+  hist();
+};
+
+$('copy').onclick = async () => {
+  const r = current; if (!r) return;
+  const lines = [`${r.name}: ${lechText(r.lech)}; giữ nốt đều ${r.even}%; tầm ${r.low}–${r.high}`, 'Giờ karaoke | Lệch (cent) | Giữ nốt đều | Hợp hợp âm | Tầm | Nhận xét']
+    .concat(r.rows.map(x => `${fmt(x.t)} | ${x.cents} | ${x.even}% | ${x.fit ?? '-'}% | ${x.lo}-${x.hi} | ${rowNote(x, r)}`));
+  try { await navigator.clipboard.writeText(lines.join('\n')); $('copy').textContent = 'Đã chép'; }
+  catch { $('copy').textContent = 'Không chép được'; }
+  setTimeout(() => { $('copy').textContent = 'Chép kết quả'; }, 1800);
+};
+
+addEventListener('claude:export', e => current && e.detail.setRows('#tbl', current.rows.map(x => ({ 'Giờ karaoke': fmt(x.t), 'Lệch (cent)': x.cents, 'Giữ nốt đều': x.even + '%', 'Hợp hợp âm': (x.fit ?? '-') + '%', 'Tầm nốt': x.lo + '–' + x.hi, 'Nhận xét': rowNote(x, current) }))));
+
+hist();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#start,#song').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
