@@ -1,0 +1,41 @@
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { IconBook, IconKeys, IconMic, IconWave } from './components/Icons';
+import ScorePage from './pages/ScorePage';
+import SingPage from './pages/SingPage';
+import EarPage from './pages/EarPage';
+import CoursesPage from './pages/CoursesPage';
+import LessonPage from './pages/LessonPage';
+
+const NAV = [
+  { to: '/', label: 'Chấm bài hát', icon: <IconWave /> },
+  { to: '/hat', label: 'Hát theo nốt', icon: <IconMic /> },
+  { to: '/dan', label: 'Đoán nốt', icon: <IconKeys /> },
+  { to: '/hoc', label: 'Nhạc lý', icon: <IconBook /> },
+];
+
+export default function App() {
+  const main = useRef<HTMLElement>(null);
+  const loc = useLocation();
+  useEffect(() => { main.current?.scrollTo(0, 0); }, [loc.pathname]);
+  return (
+    <div className="app">
+      <aside className="side">
+        <div className="brand"><i>♪</i>Cảm âm</div>
+        <nav className="nav">
+          {NAV.map(n => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.icon}{n.label}</NavLink>)}
+        </nav>
+      </aside>
+      <main className="main" ref={main}>
+        <Routes>
+          <Route path="/" element={<ScorePage />} />
+          <Route path="/hat" element={<SingPage />} />
+          <Route path="/dan" element={<EarPage />} />
+          <Route path="/hoc" element={<CoursesPage />} />
+          <Route path="/hoc/:id" element={<LessonPage />} />
+          <Route path="*" element={<ScorePage />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}

@@ -1,20 +1,28 @@
-# Chấm cao độ karaoke
+# Cảm âm
 
-Web tự chấm cao độ giọng hát so với beat karaoke, kèm 2 chế độ luyện cảm âm: hát theo nốt (dùng micro) và đoán nốt trên đàn. Chạy hoàn toàn trong trình duyệt: video được đọc ngay trên máy người dùng, không tải lên đâu.
+Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạy hoàn toàn trên trình duyệt: video, micro và tiến độ học đều ở trên máy người dùng, không gửi đi đâu.
 
-## Cách dùng
-1. Chọn video bạn hát và video karaoke (hoặc một video có cả giọng và beat).
-2. Điền phút trên karaoke nơi chữ đầu tiên bạn hát bắt đầu (ví dụ `2:35`).
-3. Bấm **Chấm điểm**.
+## Tính năng
+- **Chấm bài hát** (`/`): thả video tự hát và video karaoke, nhập phút bắt đầu, trang so cao độ với tông của beat và chấm từng câu.
+- **Hát theo nốt** (`/hat`): phát một nốt, nghe micro, kim chỉ lệch bao nhiêu cent. Micro cần HTTPS (GitHub Pages là được).
+- **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
+- **Nhạc lý** (`/hoc`): bài học có ví dụ nghe được và bài kiểm tra cuối bài.
 
-Kết quả: mức lệch tông (cent), tỉ lệ nốt giữ đều, tầm giọng, đường cao độ, bảng chấm từng câu và bảng so sánh các bài đã chấm (lưu trong trình duyệt).
+## Chạy và build
+```bash
+npm install
+npm run dev      # chạy thử ở máy
+npm run build    # xuất ra thư mục dist/
+```
+Đẩy lên nhánh `main` thì GitHub Actions tự build và deploy lên GitHub Pages (Settings → Pages → Source: GitHub Actions).
 
-## Cách hoạt động
-- `core.js`: đo cao độ giọng bằng YIN (khung 20 ms), đọc phổ beat bằng FFT, so phổ 10 cent để tìm độ lệch tông (trong ±120 cent), chấm từng câu.
-- Chế độ một file dùng dải bass 50–200 Hz của beat làm mốc nên chỉ là ước lượng.
-- `test/`: kiểm thử bằng Node với âm thanh float32 mono 22050 Hz xuất từ ffmpeg.
+## Cấu trúc
+- `src/lib/pitchCore.js`: lõi chấm cao độ (YIN + so phổ 10 cent). Kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
+- `src/lib/audio.ts`: tiếng đàn tổng hợp, đo cao độ thời gian thực.
+- `src/content/`: bài học. **Thêm bài mới**: tạo file trong `src/content/lessons/` theo kiểu `Lesson` ở `src/content/types.ts`, rồi thêm vào danh sách trong `src/content/index.ts`.
+- `src/pages/`: các trang. `src/components/Piano.tsx`: bàn phím đàn dùng chung.
+- `DESIGN.md`: hệ thiết kế (tối, kiểu trình phát nhạc, màu nhấn san hô). Biến CSS ở `src/index.css`.
 
 ## Giới hạn
-- Karaoke không có giọng mẫu nên đây là so với tông và hợp âm của beat, không so từng nốt với ca sĩ.
-- Chưa chấm nhịp.
-- Giới hạn dung lượng là RAM máy người dùng.
+- Karaoke không có giọng mẫu nên chấm bài hát là so với tông và hợp âm của beat, chưa chấm nhịp.
+- Chế độ một video có cả giọng và beat chỉ là ước lượng.
