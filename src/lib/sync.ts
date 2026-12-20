@@ -1,9 +1,8 @@
-// Đăng nhập Google qua Firebase và đồng bộ dữ liệu luyện tập giữa các máy.
-// Dữ liệu nằm ở Firestore: users/{uid}/kv/{khóa} = { v: chuỗi JSON, t: thời điểm sửa }.
-// Rules trên Firebase chỉ cho chính chủ tài khoản đọc và ghi.
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth';
-import { collection, doc, getDocs, initializeFirestore, onSnapshot, persistentLocalCache, setDoc, type Firestore } from 'firebase/firestore';
+// Đăng nhập và đồng bộ dữ liệu luyện tập giữa các máy.
+// File này không biết gì về Firebase: mọi việc đọc/ghi đi qua SyncBackend (backend/types.ts).
+// Muốn đổi sang dịch vụ khác thì viết backend mới và đổi dòng tạo `backend` bên dưới.
+import { firebaseBackend } from './backend/firebase';
+import type { Entry, SyncBackend } from './backend/types';
 import { firebaseConfig } from './firebaseConfig';
 import { KEYS, SYNC_KEYS, saveRemote, setSaveHook, stamp } from './storage';
 
@@ -14,16 +13,34 @@ const set = (s: Partial<SyncState>) => { state = { ...state, ...s }; subs.forEac
 export const getSync = () => state;
 export function onSync(f: (s: SyncState) => void) { subs.add(f); return () => { subs.delete(f); }; }
 
-const app = firebaseConfig ? initializeApp(firebaseConfig) : null;
-const auth = app ? getAuth(app) : null;
-let db: Firestore | null = null;
-let stopSnap: (() => void) | null = null;
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const backend: SyncBackend | null = firebaseConfig ? firebaseBackend(firebaseConfig) : null;
+
+// Gom các lần lưu: chỉ đẩy lên sau 10 giây yên lặng, hoặc ngay khi rời trang/ẩn tab.
+// Nhờ vậy một buổi luyện 50 câu chỉ tốn vài lượt ghi chứ không phải 50.
+const PUSH_DELAY = 10_000;
+const dirty = new Set<string>();
+let timer: ReturnType<typeof setTimeout> | null = null;
+let uid: string | null = null;
+let stopWatch: (() => void) | null = null;
+let ready = false; // đã gộp xong lần đầu, mới được đẩy lên
+
+function flush() {
+  if (timer) { clearTimeout(timer); timer = null; }
+  if (!backend || !uid || !ready) return;
+  const id = uid;
+  for (const key of dirty) {
+    const v = localStorage.getItem(key);
+    if (v != null) backend.put(id, key, { v, t: stamp(key) }).catch(e => set({ status: 'error', msg: (e as Error).message }));
+  }
+  dirty.clear();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+window.addEventListener('pagehide', flush);
 
 const LISTS = new Set([KEYS.history, KEYS.vocal]);
-const LINKED = 'dong-bo-tai-khoan'; // uid đã từng gộp dữ liệu trên máy này
+const LINKED = 'dong-bo-tai-khoan'; // tài khoản đã từng gộp dữ liệu trên máy này
 
-/** Gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên. */
+/** Gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy. */
 function merge(key: string, local: string | null, remote: string | null): string | null {
   if (local == null) return remote;
   if (remote == null) return local;
@@ -47,62 +64,48 @@ function merge(key: string, local: string | null, remote: string | null): string
   return remote;
 }
 
-async function start(u: User) {
-  set({ user: { name: u.displayName || 'Bạn', email: u.email || '', photo: u.photoURL }, status: 'syncing' });
-  try {
-    db ??= initializeFirestore(app!, { localCache: persistentLocalCache() });
-    const col = collection(db, 'users', u.uid, 'kv');
-    const snap = await getDocs(col);
-    const remote = new Map<string, { v: string; t: number }>();
-    snap.forEach(d => remote.set(d.id, d.data() as { v: string; t: number }));
-    const first = localStorage.getItem(LINKED) !== u.uid;
+function onData(changes: Map<string, Entry>, first: boolean) {
+  if (!uid) return;
+  if (first) {
+    const linked = localStorage.getItem(LINKED) === uid;
     for (const key of SYNC_KEYS) {
-      const r = remote.get(key), local = localStorage.getItem(key), tl = stamp(key);
-      let v: string | null, t: number;
-      if (first) { v = merge(key, local, r?.v ?? null); t = Date.now(); }
-      else if (r && r.t > tl) { v = r.v; t = r.t; }
-      else { v = local; t = tl || Date.now(); }
+      const r = changes.get(key), local = localStorage.getItem(key), tl = stamp(key);
+      let v: string | null;
+      if (!linked) v = merge(key, local, r?.v ?? null);
+      else v = r && r.t > tl ? r.v : local;
       if (v == null) continue;
-      if (v !== local) saveRemote(key, v, t);
-      if (!r || r.v !== v) await setDoc(doc(col, key), { v, t });
+      if (v !== local) saveRemote(key, v, linked && r ? r.t : Date.now());
+      if (!r || r.v !== v) dirty.add(key); // chỉ ghi khóa nào khác với trên tài khoản
     }
-    localStorage.setItem(LINKED, u.uid);
-    // máy khác sửa thì kéo về ngay
-    stopSnap = onSnapshot(col, s => s.docChanges().forEach(c => {
-      if (c.type === 'removed') return;
-      const d = c.doc.data() as { v: string; t: number };
-      if (SYNC_KEYS.includes(c.doc.id) && d.t > stamp(c.doc.id) && d.v !== localStorage.getItem(c.doc.id)) saveRemote(c.doc.id, d.v, d.t);
-    }));
-    // máy này sửa thì đẩy lên (gom lại 1,5 giây)
-    setSaveHook(key => {
-      if (!SYNC_KEYS.includes(key)) return;
-      clearTimeout(timers.get(key));
-      timers.set(key, setTimeout(() => {
-        const v = localStorage.getItem(key); if (v == null || !db) return;
-        setDoc(doc(col, key), { v, t: stamp(key) }).catch(e => set({ status: 'error', msg: String(e.message || e) }));
-      }, 1500));
-    });
+    localStorage.setItem(LINKED, uid);
+    ready = true;
+    flush();
     set({ status: 'idle', msg: undefined });
-  } catch (e) {
-    set({ status: 'error', msg: (e as Error).message });
+    return;
+  }
+  // máy khác vừa sửa
+  for (const [key, r] of changes) {
+    if (SYNC_KEYS.includes(key) && r.t > stamp(key) && r.v !== localStorage.getItem(key)) saveRemote(key, r.v, r.t);
   }
 }
 
-if (auth) {
-  onAuthStateChanged(auth, u => {
-    stopSnap?.(); stopSnap = null; setSaveHook(null);
-    if (u) start(u); else set({ user: null, status: 'idle' });
+if (backend) {
+  backend.onAuth(u => {
+    flush(); stopWatch?.(); stopWatch = null; setSaveHook(null); uid = null; ready = false; dirty.clear();
+    if (!u) { set({ user: null, status: 'idle' }); return; }
+    uid = u.id;
+    set({ user: { name: u.name, email: u.email, photo: u.photo }, status: 'syncing' });
+    stopWatch = backend.watch(u.id, onData, e => set({ status: 'error', msg: e.message }));
+    setSaveHook(key => {
+      if (!SYNC_KEYS.includes(key)) return;
+      dirty.add(key);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, PUSH_DELAY);
+    });
   });
 }
 
 export async function login() {
-  if (!auth) return;
-  const p = new GoogleAuthProvider();
-  try { await signInWithPopup(auth, p); }
-  catch (e) {
-    const code = (e as { code?: string }).code || '';
-    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') await signInWithRedirect(auth, p);
-    else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') set({ status: 'error', msg: (e as Error).message });
-  }
+  try { await backend?.login(); } catch (e) { set({ status: 'error', msg: (e as Error).message }); }
 }
-export async function logout() { if (auth) await signOut(auth); }
+export async function logout() { flush(); await backend?.logout(); }

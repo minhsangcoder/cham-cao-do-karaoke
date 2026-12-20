@@ -44,3 +44,5 @@ npm run build    # xuất ra thư mục dist/
 match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
 ```
 - Lần đầu đăng nhập trên một máy, dữ liệu máy đó được gộp với dữ liệu trên tài khoản; sau đó bản sửa mới nhất thắng và máy khác nhận ngay.
+- Mã đồng bộ (`src/lib/sync.ts`) không gọi Firebase trực tiếp mà đi qua giao diện `SyncBackend` (`src/lib/backend/types.ts`). Đổi sang Supabase hay server riêng: viết `src/lib/backend/<ten>.ts` cài đặt 4 hàm `onAuth/login/logout/watch/put` rồi đổi một dòng trong `sync.ts`. Dữ liệu chỉ là 6 cặp khóa → chuỗi JSON nên chuyển dữ liệu cũ sang rất đơn giản.
+- Lượt dùng Firestore cho mỗi người: mở web khi đã đăng nhập tốn tối đa 6 lượt đọc (mở lại trong vòng 30 phút gần như 0); lưu được gom lại, đẩy lên sau 10 giây yên lặng hoặc khi ẩn tab, nên một buổi luyện chỉ vài lượt ghi.
