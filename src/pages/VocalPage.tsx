@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { RANGES, VOCALISES } from '../content/vocalises';
+import { lyricFor, RANGES, SYLLABLES, VOCALISES } from '../content/vocalises';
 import { audioCtx, newBus, noteName, playNote, solName, yin } from '../lib/audio';
-import { buildPlan, centsOff, maxReps, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from '../lib/vocalScore';
+import { buildPlan, centsOff, decideDir, maxReps, repNotes, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from '../lib/vocalScore';
 import { KEYS, loadList, save, useStored } from '../lib/storage';
 import { IconPlay } from '../components/Icons';
 
@@ -11,6 +11,7 @@ const SOLFA = (m: number) => solName(m).replace('#', '♯');
 interface Session {
   plan: Plan; start: number; frames: Frame[]; scores: NoteScore[]; bus: GainNode; raf: number;
   hist: number[]; last: number; anyOct: boolean; tol: number;
+  root: number; dir: 1 | -1; reps: number; repsDone: number; decided: number; turns: number; note: string;
 }
 
 export default function VocalPage() {
@@ -23,6 +24,11 @@ export default function VocalPage() {
   const [reps, setReps] = useState(5);
   const [speed, setSpeed] = useState(1);
   const [descend, setDescend] = useState(false);
+  const [adapt, setAdapt] = useState(false);
+  const [streak, setStreak] = useState(2);
+  const [sylSel, setSyl] = useState('');
+  const syl = SYLLABLES.find(x => x.id === (sylSel || v.syllable)) ?? SYLLABLES[0];
+  const lyrics = lyricFor(v, syl);
   const [accompany, setAccompany] = useState(true);
   const [anyOct, setAnyOct] = useState(true);
   const [tol, setTol] = useState(50);
@@ -43,7 +49,7 @@ export default function VocalPage() {
   useEffect(() => () => { stop(); stream.current?.getTracks().forEach(t => t.stop()); }, []);
   useEffect(() => { if (!running) { if (sum) draw(sum.plan, -1, [], sum.scores, true); else draw(previewPlan()); } });
 
-  function previewPlan() { return buildPlan(v, root, nReps, bpm, descend); }
+  function previewPlan() { return buildPlan(v, root, nReps, bpm, descend && !adapt, lyrics); }
 
   function preview() {
     const bus = newBus();
@@ -64,12 +70,39 @@ export default function VocalPage() {
         return;
       }
     }
-    const c = audioCtx(), plan = previewPlan(), bus = newBus(), t0 = c.currentTime + 0.4;
-    for (let i = 0; i < 4; i++) playNote(84, 0.4 + i * plan.beat, 0.08, bus, 0.25);
-    for (const n of plan.notes) if (n.cue || accompany) playNote(n.midi, 0.4 + n.t0, Math.max(0.25, Math.min(n.t1 - n.t0, 2.5)), bus, n.cue ? 0.4 : 0.28);
-    sess.current = { plan, start: t0, frames: [], scores: [], bus, raf: 0, hist: [], last: 0, anyOct, tol };
+    // Lịch được dựng từng lượt một để có thể đổi hướng giữa chừng.
+    const c = audioCtx(), bus = newBus(), t0 = c.currentTime + 0.4, beat = 60 / bpm;
+    const plan: Plan = { notes: [], end: 4 * beat, beat, countIn: 4 * beat };
+    for (let i = 0; i < 4; i++) playNote(84, 0.4 + i * beat, 0.08, bus, 0.25);
+    const total = adapt ? Math.max(nReps, 5) * 2 - 1 : descend ? nReps * 2 - 1 : nReps;
+    sess.current = { plan, start: t0, frames: [], scores: [], bus, raf: 0, hist: [], last: 0, anyOct, tol,
+      root, dir: 1, reps: total, repsDone: 0, decided: -1, turns: 0, note: '' };
+    addRep(sess.current);
     setRunning(true);
     loop();
+  }
+
+  /** Thêm lượt tiếp theo vào lịch và hẹn giờ tiếng đàn. */
+  function addRep(s: Session) {
+    const c = audioCtx(), x = repNotes(v, s.root, s.repsDone, s.plan.end, s.plan.beat, lyrics);
+    for (const n of x.notes) if (n.cue || accompany) playNote(n.midi, s.start - c.currentTime + n.t0, Math.max(0.25, Math.min(n.t1 - n.t0, 2.5)), s.bus, n.cue ? 0.4 : 0.28);
+    s.plan.notes.push(...x.notes); s.plan.end = x.end; s.repsDone++;
+  }
+
+  /** Quyết định lượt sau: lên, xuống, hay dừng. Gọi khi nốt cuối của lượt hiện tại bắt đầu. */
+  function planNext(s: Session) {
+    if (s.repsDone >= s.reps) return;
+    const top = Math.max(...v.steps.map(x => x[0]));
+    if (adapt) {
+      const cur = s.plan.notes.map((n, i) => ({ n, sc: s.scores[i] })).filter(x => x.n.rep === s.repsDone - 1 && !x.n.cue && x.sc);
+      const d = decideDir(cur.map(x => ({ midi: x.n.midi, hit: x.sc.hit })), s.dir, streak);
+      if (d.why) { s.turns++; s.note = d.why === 'cao' ? 'Trượt nốt cao liên tiếp, lượt sau đi xuống' : 'Trượt nốt trầm liên tiếp, lượt sau đi lên'; }
+      s.dir = d.dir;
+      if (s.turns >= 3) return; // đổi hướng 3 lần thì dừng cho đỡ mệt
+    } else if (descend && s.repsDone === nReps) s.dir = -1;
+    let r = s.root + s.dir;
+    if (r + top > hi || r < lo) { if (!adapt) return; s.dir = (s.dir * -1) as 1 | -1; r = s.root + s.dir; }
+    s.root = r; addRep(s);
   }
 
   function stop() {
@@ -99,9 +132,15 @@ export default function VocalPage() {
       const cur = s.plan.notes.findIndex(n => t >= n.t0 && t < n.t1);
       if (cur >= 0 && !s.plan.notes[cur].cue) {
         const n = s.plan.notes[cur];
-        setLive(med == null ? `Hát ${SOLFA(n.midi)} (${noteName(n.midi)})` : (() => { const cc = Math.round(centsOff(med, n.midi, s.anyOct)); return Math.abs(cc) <= s.tol ? `${SOLFA(n.midi)}: đúng (${cc > 0 ? '+' : ''}${cc} cent)` : `${SOLFA(n.midi)}: ${cc < 0 ? 'thấp' : 'cao'} ${Math.abs(cc)} cent`; })());
+        setLive(med == null ? `Hát “${n.lyric ?? ''}” ở nốt ${SOLFA(n.midi)} (${noteName(n.midi)})` : (() => { const cc = Math.round(centsOff(med, n.midi, s.anyOct)); return Math.abs(cc) <= s.tol ? `${SOLFA(n.midi)}: đúng (${cc > 0 ? '+' : ''}${cc} cent)` : `${SOLFA(n.midi)}: ${cc < 0 ? 'thấp' : 'cao'} ${Math.abs(cc)} cent`; })());
       } else if (t < s.plan.countIn) setLive('Chuẩn bị… ' + (4 - Math.floor(t / s.plan.beat)));
-      else setLive('Nghe nốt mồi');
+      else setLive(s.note || 'Nghe nốt mồi');
+      if (cur >= 0 && s.plan.notes[cur].cue) s.note = '';
+    }
+    const lastRep = s.repsDone - 1;
+    if (s.decided < lastRep) {
+      const repN = s.plan.notes.filter(n => n.rep === lastRep), final = repN[repN.length - 1];
+      if (t >= final.t0 + 0.15) { s.decided = lastRep; planNext(s); }
     }
     s.plan.notes.forEach((n, i) => {
       if (!s.scores[i] && t > n.t1 + 0.05) { const r = scoreNote(n, s.frames, s.tol, s.anyOct); s.scores[i] = { idx: i, ...r, hit: r.score >= 0.5 }; }
@@ -127,7 +166,8 @@ export default function VocalPage() {
       const x = X(n.t0), w = Math.max(4, X(n.t1) - x - 3), y = Y(n.midi) - rowH / 2, sc = scores[i];
       g.fillStyle = n.cue ? '#3d3d3d' : sc ? (sc.hit ? '#ff6b4a' : '#7a2e36') : (now >= n.t0 && now < n.t1 ? '#ffffff' : '#535353');
       g.beginPath(); g.roundRect(x, y, w, rowH, Math.min(6, rowH / 2)); g.fill();
-      if (w > 26) { g.fillStyle = sc?.hit || (now >= n.t0 && now < n.t1) ? '#1a0a06' : '#e6e6e6'; g.fillText(n.cue ? 'mồi' : SOLFA(n.midi), x + 6, Y(n.midi)); }
+      if (w > 26) { g.fillStyle = sc?.hit || (now >= n.t0 && now < n.t1) ? '#1a0a06' : '#e6e6e6'; g.font = '600 11px "Be Vietnam Pro", sans-serif'; g.fillText(n.cue ? 'mồi' : SOLFA(n.midi), x + 6, Y(n.midi)); }
+      if (n.lyric && !full) { g.fillStyle = now >= n.t0 && now < n.t1 ? '#ffffff' : '#b3b3b3'; g.font = '700 14px "Be Vietnam Pro", sans-serif'; g.fillText(n.lyric, x + 2, y + rowH + 11); }
     });
     if (now >= 0) {
       g.strokeStyle = '#7dd3fc'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
@@ -154,7 +194,7 @@ export default function VocalPage() {
 
       <div className="card stack">
         <div className="row between">
-          <div><h2>{v.name}</h2><p className="small muted">Hát âm “{v.syllable}” · {nReps} lượt từ {noteName(root)} · {bpm} BPM</p></div>
+          <div><h2>{v.name}</h2><p className="small muted">Hát “{lyrics.join(' ')}” · {adapt ? 'tự điều chỉnh' : `${nReps} lượt`} từ {noteName(root)} · {bpm} BPM</p></div>
           <div className="row">
             <button type="button" className="btn-play" aria-label="Nghe mẫu" onClick={preview} disabled={running}><IconPlay /></button>
             {running ? <button type="button" className="btn-outline" onClick={stop}>Dừng</button> : <button type="button" className="btn-primary" onClick={start}>Bắt đầu</button>}
@@ -194,6 +234,8 @@ export default function VocalPage() {
           <div><label htmlFor="vv">Mẫu luyện thanh</label>
             <select id="vv" value={vid} disabled={running} onChange={e => setVid(e.target.value)}>{VOCALISES.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
             <p className="small muted" style={{ marginTop: 6 }}>{v.desc}</p></div>
+          <div><label htmlFor="vsyl">Âm để hát</label>
+            <select id="vsyl" value={syl.id} disabled={running} onChange={e => setSyl(e.target.value)}>{SYLLABLES.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}</select></div>
           <div><label htmlFor="vr">Giọng</label>
             <select id="vr" value={range.v} disabled={running} onChange={e => setRange({ v: e.target.value })}>{RANGES.map(o => <option key={o.v} value={o.v}>{o.label}</option>)}</select></div>
           <div className="row" style={{ flexWrap: 'nowrap' }}>
@@ -208,7 +250,12 @@ export default function VocalPage() {
         </div>
         <div className="card stack">
           <label className="check"><input type="checkbox" checked={accompany} disabled={running} onChange={e => setAccompany(e.target.checked)} />Đàn hát cùng (tắt để chỉ nghe nốt mồi)</label>
-          <label className="check"><input type="checkbox" checked={descend} disabled={running} onChange={e => setDescend(e.target.checked)} />Lên xong thì đi xuống lại</label>
+          <label className="check"><input type="checkbox" checked={adapt} disabled={running} onChange={e => setAdapt(e.target.checked)} />Tự điều chỉnh: trượt nốt cao liên tiếp thì đi xuống, trượt nốt trầm liên tiếp thì đi lên</label>
+          {adapt ? (
+            <div><label htmlFor="vstreak">Số nốt trượt liên tiếp để đổi hướng</label>
+              <select id="vstreak" value={streak} disabled={running} onChange={e => setStreak(+e.target.value)}>{[2, 3, 4].map(n => <option key={n} value={n}>{n} nốt</option>)}</select>
+              <p className="small muted" style={{ marginTop: 6 }}>Bắt đầu đi lên. Dừng khi đã đổi hướng 3 lần hoặc hết số lượt.</p></div>
+          ) : <label className="check"><input type="checkbox" checked={descend} disabled={running} onChange={e => setDescend(e.target.checked)} />Lên xong thì đi xuống lại</label>}
           <label className="check"><input type="checkbox" checked={anyOct} disabled={running} onChange={e => setAnyOct(e.target.checked)} />Chấp nhận khác quãng tám</label>
           <div><label htmlFor="vtol">Độ khắt khe</label>
             <select id="vtol" value={tol} disabled={running} onChange={e => setTol(+e.target.value)}><option value={50}>Dễ (±50 cent)</option><option value={30}>Vừa (±30 cent)</option><option value={20}>Khó (±20 cent)</option></select></div>

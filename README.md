@@ -27,3 +27,7 @@ npm run build    # xuất ra thư mục dist/
 ## Giới hạn
 - Karaoke không có giọng mẫu nên chấm bài hát là so với tông và hợp âm của beat, chưa chấm nhịp.
 - Chế độ một video có cả giọng và beat chỉ là ước lượng.
+
+### Luyện thanh: âm cần hát và tự điều chỉnh
+- Dưới mỗi nốt hiện âm cần hát (Na a á a, Nồ ô ố ô, Mi a á a...), đổi ở ô "Âm để hát".
+- "Tự điều chỉnh": trượt liên tiếp mấy nốt cao khi đang đi lên thì lượt sau tự hạ xuống; trượt liên tiếp mấy nốt trầm khi đang đi xuống thì tự nâng lên. Dừng sau 3 lần đổi hướng.
