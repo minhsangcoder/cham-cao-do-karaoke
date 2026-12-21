@@ -12,7 +12,7 @@ export default function QuizQuestion({ q, n, onAnswer, picked }: { q: Question; 
     <div className="card stack">
       <p className="small muted">Câu {n}</p>
       <h3>{q.q}</h3>
-      {q.play && <div><button type="button" onClick={() => playSeq(q.play!, q.type === 'choice' ? q.gap : undefined)}><IconPlay />Nghe</button></div>}
+      {q.play && <div><button type="button" className={`btn-primary ${css.listen}`} onClick={() => playSeq(q.play!, q.type === 'choice' ? q.gap : undefined)}><IconPlay />Nghe</button></div>}
       {q.type === 'choice' ? (
         <div className={css.choice}>
           {q.options.map((o, i) => (
