@@ -1,4 +1,4 @@
-# Cảm âm (vocal-gym): ghi chú cho AI
+# MV Gym (repo vocal-gym): ghi chú cho AI
 
 Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, HashRouter, deploy GitHub Pages khi đẩy lên `main` (`.github/workflows/deploy.yml`). Mọi xử lý âm thanh chạy trên trình duyệt. Đọc file này trước, chỉ mở file khác khi cần sửa đúng chỗ đó.
 
@@ -15,14 +15,14 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu), `sort.ts` (sắp xếp theo năm `start` hoặc tên).
   - `sfx/` (`/sfx`): tạo tiếng hiệu ứng cho game. `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn (nhóm hành động / puzzle), `sequence.ts` chuỗi combo và nhạc ngắn, `pack.ts` + `zip.ts` tải cả bộ ZIP, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu (khóa `sfx-thu-vien`); giao diện `SfxPage`, `ParamSliders`, `WaveView`, `SeriesPanel`, `SfxLibrary`.
   - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
-- `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account`, `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe).
+- `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account` (menu tài khoản), `Settings` (ô Cài đặt trong menu đó), `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe).
 - `src/content/`: **nội dung dạng dữ liệu**, không có giao diện, mỗi mục một thư mục con.
   - `nhac-ly/`: bài Nhạc lý căn bản (`lessons/*.ts`, `index.ts`, `types.ts`), hiện trong nhóm Kiểm tra nhạc lý.
   - `hoc-nhac/`: tên và thứ tự 7 nhóm sổ tay (`index.ts`); `muc.gen.ts` là file sinh tự động. `bai-tap/`: bài tập và câu hỏi của từng bài sổ tay, mỗi phần một file, soạn bằng `chon()` / `bam()` ở `tao.ts` (đáp án đúng đặt đầu, lúc hiện tự xáo).
   - `nhac-cu/`: khóa Piano (`piano/`) và Guitar (`guitar/`), mỗi bài một file, thứ tự ở `index.ts` của từng khóa. Kiểu ở `types.ts` (thêm khối `chords`, `tab`, `staff`). `tao.ts`: `chon`/`bam` cho câu hỏi, `nghe` câu hỏi có tiếng, `notes`/`quat`/`tiet`/`rai` tạo âm thanh guitar. Thế bấm hợp âm ở `guitar/hop-am.ts`.
   - `kien-thuc/`: dòng nhạc, mỗi nước một file (`viet-nam.ts`, `my.ts`...), kiểu ở `types.ts`.
   - `vocalises.ts`: mẫu luyện thanh, âm để hát, tầm giọng.
-- `src/lib/`: phần dùng chung, không có giao diện.
+- `src/lib/`: phần dùng chung, không có giao diện. `theme.ts`: chế độ sáng/tối (lưu trên máy, khóa `giao-dien`, không đồng bộ).
   - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro. `canvas.ts`: canvas sắc nét + vẽ lại khi đổi cỡ.
   - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa) và `MERGE` (cách gộp khi đồng bộ). `sync.ts` + `backend/`: đồng bộ Firebase.
@@ -48,5 +48,6 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 - Thứ chỉ một mục dùng thì để trong thư mục mục đó. Hai mục trở lên dùng thì chuyển lên `components/` hoặc `lib/`.
 - Nội dung (bài học, danh sách, bảng) để trong `src/content/` dạng `.ts` có khai báo kiểu, không nhét vào trang. Mỗi file một chủ đề.
 - CSS: `index.css` chỉ giữ biến, khung, thành phần và lớp tiện ích dùng chung (`.stack`, `.stack.tight`, `.row`, `.center`, `.hint`, `.steps`, `.bullets`...). Style riêng một mục để ở CSS module của mục. Không dùng `style={{...}}`, trừ giá trị tính lúc chạy (chiều rộng %, vị trí kim).
+- Màu: dùng biến CSS trong `index.css`, không viết mã màu cứng, vì web có chế độ sáng (`:root[data-theme=light]`). Thêm màu mới thì khai báo ở cả hai bảng. Riêng biểu đồ canvas giữ nền tối cố định.
 - Không thêm thư viện mới nếu tự viết được gọn. Không gửi âm thanh của người dùng lên server.
 - Trước khi mở PR: `npm run build` và `npm run lint` phải qua. Mỗi PR một việc.

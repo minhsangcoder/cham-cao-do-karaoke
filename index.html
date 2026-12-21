@@ -4,7 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#121212" />
-    <title>Cảm âm: chấm cao độ và học nhạc lý</title>
+    <title>MV Gym</title>
+    <script>
+      // Áp chế độ sáng/tối trước khi vẽ trang để không bị nháy màu (logic đầy đủ ở src/lib/theme.ts).
+      try { var t = localStorage.getItem('giao-dien'); if (t === 'light' || (t === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    </script>
     <meta name="claude:search" content="Ứng dụng luyện cảm âm và chấm cao độ giọng hát chạy trong trình duyệt, giao diện tối kiểu trình phát nhạc. Chấm bài hát so với beat karaoke, hát theo nốt với kim chỉ lệch cent, đoán nốt trên bàn phím piano và khóa học nhạc lý căn bản có bài kiểm tra. Giống app luyện tai kết hợp máy chấm karaoke." />
     <meta name="description" content="Chấm cao độ giọng hát so với beat karaoke, luyện hát đúng nốt, đoán nốt trên đàn và học nhạc lý. Chạy hoàn toàn trên trình duyệt." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ff6b4a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%231a0a06'%3E%E2%99%AA%3C/text%3E%3C/svg%3E" />

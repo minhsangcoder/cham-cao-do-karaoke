@@ -13,7 +13,7 @@
 .range { width: 100%; accent-color: var(--accent); height: 28px; margin: 0; }
 
 .lib { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.libItem { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
+.libItem { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .libItem button { min-height: 36px; padding: 8px 14px; font-size: 13px; }
 
 /* Nút thường nằm trên thẻ cùng màu nền nên cho sáng hơn một bậc để thấy được */

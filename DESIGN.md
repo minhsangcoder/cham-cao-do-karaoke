@@ -1,4 +1,4 @@
-# Thiết kế Cảm âm
+# Thiết kế MV Gym
 
 Gốc: "Design System Inspired by Spotify" (VoltAgent/awesome-design-md), đã chỉnh cho tiếng Việt. Mọi giá trị là biến CSS ở đầu `src/index.css`; dùng biến, không viết mã màu mới.
 
