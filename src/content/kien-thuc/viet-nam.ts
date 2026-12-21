@@ -12,7 +12,7 @@ const region: Region = {
   ],
   genres: [
     {
-      id: 'tien-chien', name: 'Nhạc tiền chiến', period: 'khoảng 1938–1954',
+      id: 'tien-chien', name: 'Nhạc tiền chiến', period: 'khoảng 1938–1954', start: 1938,
       summary: 'Những ca khúc tân nhạc đầu tiên của Việt Nam, viết theo ký âm phương Tây thay cho ngũ cung truyền thống. Phong trào bắt đầu cuối thập niên 1930 ở Hà Nội, Huế, Sài Gòn, gắn với phong trào Thơ mới.',
       sound: 'Chịu ảnh hưởng nhạc Pháp (chanson), tango, valse; giai điệu mềm, nhiều quãng rộng, vẫn giữ chút âm hưởng ngũ cung.',
       themes: 'Tình yêu lãng mạn, mùa thu, cảnh đẹp, nỗi buồn mơ hồ; lời giàu chất thơ.',
@@ -20,7 +20,7 @@ const region: Region = {
       songs: [['Con thuyền không bến', 'Đặng Thế Phong'], ['Giọt mưa thu', 'Đặng Thế Phong'], ['Thiên Thai', 'Văn Cao'], ['Trương Chi', 'Văn Cao'], ['Buồn tàn thu', 'Văn Cao'], ['Gửi gió cho mây ngàn bay', 'Đoàn Chuẩn – Từ Linh'], ['Đêm tàn Bến Ngự', 'Dương Thiệu Tước'], ['Cô láng giềng', 'Hoàng Quý'], ['Đêm đông', 'Nguyễn Văn Thương'], ['Hướng về Hà Nội', 'Hoàng Dương']],
     },
     {
-      id: 'nhac-vang', name: 'Nhạc vàng / bolero', period: '1954–1975 ở miền Nam, tiếp tục đến nay',
+      id: 'nhac-vang', name: 'Nhạc vàng / bolero', period: '1954–1975 ở miền Nam, tiếp tục đến nay', start: 1954,
       summary: 'Dòng tân nhạc trữ tình phổ biến nhất ở miền Nam giai đoạn 1954–1975, hát mộc mạc, dễ nghe. Ngày nay thường gọi chung là "bolero" hoặc "nhạc trữ tình".',
       sound: 'Tiết tấu chậm, phổ biến nhất là điệu bolero (4/4, nhịp đệm đặc trưng của guitar và trống), ngoài ra có slow, rumba, tango, chachacha. Giai điệu đơn giản, giọng hát nhiều luyến láy.',
       themes: 'Tình yêu dang dở, chia ly, nỗi nhớ quê, cảnh nghèo, đời người lính và hậu phương.',
@@ -29,7 +29,7 @@ const region: Region = {
       songs: [['Chiều mưa biên giới', 'Nguyễn Văn Đông'], ['Hai lối mộng', 'Trúc Phương'], ['Nửa đêm ngoài phố', 'Trúc Phương'], ['Thành phố buồn', 'Lam Phương'], ['Duyên kiếp', 'Lam Phương'], ['Rừng lá thấp', 'Trần Thiện Thanh'], ['Hoa trinh nữ', 'Trần Thiện Thanh'], ['Nỗi buồn gác trọ', 'Mạnh Phát – Hoài Linh'], ['Chuyến tàu hoàng hôn', 'Minh Kỳ – Hoài Linh'], ['Lại nhớ người yêu', 'Giao Tiên'], ['Đắp mộ cuộc tình', 'Vinh Sử']],
     },
     {
-      id: 'nhac-do', name: 'Nhạc đỏ / ca khúc cách mạng', period: '1945 đến nay',
+      id: 'nhac-do', name: 'Nhạc đỏ / ca khúc cách mạng', period: '1945 đến nay', start: 1945,
       summary: '"Nhạc đỏ" là cách gọi dân gian, tên chính thức là ca khúc cách mạng. Dòng nhạc ra đời trong hai cuộc kháng chiến, chủ yếu ở miền Bắc và vùng kháng chiến, và vẫn được sáng tác, biểu diễn trong các dịp lễ lớn.',
       sound: 'Nhiều hành khúc nhịp 2/4 hoặc 4/4, giai điệu khỏe, dễ hát đồng ca; bên cạnh đó có nhiều bài trữ tình đậm chất dân ca các vùng miền.',
       themes: 'Tổ quốc, lãnh tụ, người lính, tinh thần chiến đấu, xây dựng đất nước, tình yêu gắn với nghĩa vụ.',
@@ -37,7 +37,7 @@ const region: Region = {
       songs: [['Tiến quân ca', 'Văn Cao'], ['Giải phóng miền Nam', 'Lưu Hữu Phước'], ['Tình ca', 'Hoàng Việt'], ['Câu hò bên bờ Hiền Lương', 'Hoàng Hiệp – Đằng Giao'], ['Hà Nội – Điện Biên Phủ', 'Phạm Tuyên'], ['Như có Bác trong ngày đại thắng', 'Phạm Tuyên'], ['Cô gái mở đường', 'Xuân Giao'], ['Năm anh em trên một chiếc xe tăng', 'Doãn Nho'], ['Mùa xuân trên thành phố Hồ Chí Minh', 'Xuân Hồng'], ['Bài ca không quên', 'Phạm Minh Tuấn'], ['Đất nước trọn niềm vui', 'Hoàng Hà']],
     },
     {
-      id: 'nhac-xanh', name: 'Nhạc xanh / nhạc trẻ Sài Gòn', period: 'khoảng 1965–1975',
+      id: 'nhac-xanh', name: 'Nhạc xanh / nhạc trẻ Sài Gòn', period: 'khoảng 1965–1975', start: 1965,
       summary: 'Phong trào nhạc trẻ Sài Gòn cuối thập niên 1960, đầu 1970, đối lập với nhạc vàng chậm buồn. Gắn với các ban nhạc trẻ chơi pop, rock, soul ở phòng trà, vũ trường, đại nhạc hội.',
       sound: 'Guitar điện, trống, organ; tiết tấu nhanh, chịu ảnh hưởng The Beatles, Elvis Presley và nhạc Pháp yé-yé. Rất nhiều bài là nhạc ngoại đặt lời Việt.',
       themes: 'Tình yêu tuổi trẻ, sự hồn nhiên, khao khát tự do, đôi khi có nỗi bất an thời chiến.',
@@ -45,7 +45,7 @@ const region: Region = {
       songs: [['Tôi muốn', 'Lê Hựu Hà'], ['Hãy yêu như chưa yêu lần nào', 'Lê Hựu Hà'], ['Ai đưa em về', 'Nguyễn Trung Cang'], ['Một mai em đi', 'Nguyễn Trung Cang'], ['Khi xưa ta bé (từ "Bang Bang")', 'Sonny Bono, lời Việt Phạm Duy']],
     },
     {
-      id: 'nhac-trinh', name: 'Nhạc Trịnh', period: 'khoảng 1958–2001',
+      id: 'nhac-trinh', name: 'Nhạc Trịnh', period: 'khoảng 1958–2001', start: 1958,
       summary: 'Toàn bộ ca khúc của Trịnh Công Sơn (1939–2001), được xem là một dòng riêng vì phong cách lời và nhạc không lẫn với ai. Ông để lại khoảng 600 ca khúc.',
       sound: 'Giai điệu đơn giản, nhiều điệu slow, blues, boston; phần lớn hát mộc với guitar. Lời là trọng tâm, giàu hình ảnh siêu thực và lối nói nghịch lý.',
       themes: 'Tình yêu, thân phận con người, sự vô thường (ảnh hưởng tư tưởng Phật giáo). Nhóm "ca khúc da vàng" thập niên 1960 nói về chiến tranh và khát vọng hòa bình.',
@@ -53,7 +53,7 @@ const region: Region = {
       songs: [['Diễm xưa', 'Trịnh Công Sơn'], ['Hạ trắng', 'Trịnh Công Sơn'], ['Biển nhớ', 'Trịnh Công Sơn'], ['Mưa hồng', 'Trịnh Công Sơn'], ['Ướt mi', 'Trịnh Công Sơn'], ['Cát bụi', 'Trịnh Công Sơn'], ['Một cõi đi về', 'Trịnh Công Sơn'], ['Gia tài của mẹ', 'Trịnh Công Sơn'], ['Nối vòng tay lớn', 'Trịnh Công Sơn'], ['Phôi pha', 'Trịnh Công Sơn']],
     },
     {
-      id: 'nhac-sang', name: 'Nhạc thính phòng / nhạc sang', period: 'khoảng 1950–1975, tiếp tục ở hải ngoại',
+      id: 'nhac-sang', name: 'Nhạc thính phòng / nhạc sang', period: 'khoảng 1950–1975, tiếp tục ở hải ngoại', start: 1950,
       summary: 'Tình ca có hòa âm và lời trau chuốt, hát theo lối bán cổ điển, khác lối hát mộc mạc của bolero. Phổ biến trong giới trí thức, sinh viên và phòng trà Sài Gòn trước 1975; gần với "nhạc tình học trò".',
       sound: 'Hòa âm phong phú, nhiều chuyển điệu, quãng giọng rộng; thường có piano hoặc dàn dây đệm; ca sĩ hát kỹ thuật, ít luyến láy.',
       themes: 'Tình yêu học trò, tình yêu tuyệt vọng, mùa thu, nỗi cô đơn; nhiều bài phổ thơ.',
@@ -61,7 +61,7 @@ const region: Region = {
       songs: [['Ngày xưa Hoàng Thị', 'Phạm Duy, thơ Phạm Thiên Thư'], ['Nghìn trùng xa cách', 'Phạm Duy'], ['Riêng một góc trời', 'Ngô Thụy Miên'], ['Niệm khúc cuối', 'Ngô Thụy Miên'], ['Mắt lệ cho người', 'Từ Công Phụng'], ['Bây giờ tháng mấy', 'Từ Công Phụng, thơ Du Tử Lê'], ['Bài không tên cuối cùng', 'Vũ Thành An'], ['Hoài cảm', 'Cung Tiến'], ['Không', 'Nguyễn Ánh 9'], ['Buồn ơi chào mi', 'Nguyễn Ánh 9']],
     },
     {
-      id: 'que-huong', name: 'Nhạc trữ tình quê hương', period: 'từ thập niên 1950 đến nay',
+      id: 'que-huong', name: 'Nhạc trữ tình quê hương', period: 'từ thập niên 1950 đến nay', start: 1950,
       summary: 'Ca khúc tân nhạc viết về làng quê, vùng miền, mang âm hưởng dân ca, có ở cả hai miền trước và sau 1975. Đây là nhóm theo chủ đề, nên nhiều bài cũng thuộc nhạc vàng hoặc ca khúc cách mạng.',
       sound: 'Giai điệu ngũ cung hoặc mượn làn điệu dân ca (lý, hò, quan họ, ví dặm); hay dùng sáo trúc, đàn bầu, đàn tranh.',
       themes: 'Cánh đồng, dòng sông, mẹ, tuổi thơ, nỗi nhớ quê của người xa xứ.',
@@ -69,7 +69,7 @@ const region: Region = {
       songs: [['Đường xưa lối cũ', 'Hoàng Thi Thơ'], ['Thương về miền Trung', 'Duy Khánh'], ['Mẹ yêu con', 'Nguyễn Văn Tý'], ['Về quê', 'Phó Đức Phương'], ['Mùa xuân làng Lúa làng Hoa', 'Ngọc Khuê'], ['Về quê ngoại', 'Hàn Châu'], ['Quê hương tuổi thơ tôi', 'Từ Huy'], ['Quê hương', 'Giáp Văn Thạch, thơ Đỗ Trung Quân']],
     },
     {
-      id: 'dan-ca', name: 'Dân ca và nhạc truyền thống', period: 'hàng trăm năm, đến nay',
+      id: 'dan-ca', name: 'Dân ca và nhạc truyền thống', period: 'hàng trăm năm, đến nay', start: 1000,
       summary: 'Phần âm nhạc có trước tân nhạc, truyền miệng qua nhiều thế hệ, chủ yếu dùng thang âm ngũ cung và nhạc cụ dân tộc. UNESCO đã ghi danh nhiều loại hình là di sản văn hóa phi vật thể.',
       table: {
         head: ['Loại hình', 'Vùng', 'Đặc điểm', 'UNESCO'],
@@ -90,7 +90,7 @@ const region: Region = {
       songs: [['Người ơi người ở đừng về', 'Quan họ Bắc Ninh'], ['Bèo dạt mây trôi', 'Dân ca Bắc Bộ'], ['Trống cơm', 'Dân ca Bắc Bộ'], ['Lý ngựa ô', 'Dân ca Nam Bộ'], ['Lý cây bông', 'Dân ca Nam Bộ'], ['Inh lả ơi', 'Dân ca Thái, Tây Bắc'], ['Dạ cổ hoài lang', 'Cao Văn Lầu']],
     },
     {
-      id: 'hai-ngoai', name: 'Nhạc hải ngoại', period: '1975 đến nay',
+      id: 'hai-ngoai', name: 'Nhạc hải ngoại', period: '1975 đến nay', start: 1975,
       summary: 'Âm nhạc của cộng đồng người Việt ở nước ngoài sau 1975, chủ yếu ở Mỹ, Pháp, Úc, Canada. Nối tiếp nhạc vàng, nhạc sang, nhạc trẻ Sài Gòn và sinh ra nhiều ca khúc mới.',
       sound: 'Đa dạng, từ bolero, tình ca thính phòng đến pop, disco, nhạc ngoại lời Việt; sản xuất chuyên nghiệp qua các trung tâm băng nhạc.',
       themes: 'Nỗi nhớ quê hương, cuộc sống ly hương, tình yêu, lưu giữ ca khúc cũ.',
@@ -98,7 +98,7 @@ const region: Region = {
       songs: [['Sài Gòn ơi! Vĩnh biệt', 'Nam Lộc'], ['Người di tản buồn', 'Nam Lộc'], ['Một chút quà cho quê hương', 'Việt Dzũng'], ['Bởi vì anh yêu em', 'Đức Huy'], ['Anh còn nợ em', 'Anh Bằng, thơ Phạm Thành Tài']],
     },
     {
-      id: 'v-pop', name: 'V-Pop', period: 'cuối thập niên 1980 đến nay',
+      id: 'v-pop', name: 'V-Pop', period: 'cuối thập niên 1980 đến nay', start: 1987,
       summary: 'Nhạc pop đại chúng trong nước sau Đổi Mới, lúc đầu gọi là "nhạc nhẹ" rồi "nhạc trẻ". Đây là dòng có lượng nghe lớn nhất hiện nay.',
       sound: 'Ballad, dance-pop, R&B, ngày càng trộn rap, EDM và chất liệu dân gian; cấu trúc verse – pre-chorus – chorus, chú trọng hook và MV.',
       themes: 'Tình yêu, tuổi trẻ, chữa lành, bản sắc cá nhân.',
@@ -106,7 +106,7 @@ const region: Region = {
       songs: [['Giọt nắng bên thềm', 'Thanh Tùng'], ['Tình thôi xót xa', 'Bảo Chấn'], ['Hà Nội mùa vắng những cơn mưa', 'Trương Quý Hải, thơ Bùi Thanh Tuấn'], ['Như những phút ban đầu', 'Hoài An'], ['Ước gì', 'Võ Thiện Thanh, ca sĩ Mỹ Tâm'], ['Nơi tình yêu bắt đầu', 'Tiến Minh'], ['Có chàng trai viết lên cây', 'Phan Mạnh Quỳnh'], ['Lạc trôi', 'Sơn Tùng M-TP'], ['Thằng điên', 'JustaTee, Phương Ly'], ['Để Mị nói cho mà nghe', 'Hoàng Thùy Linh']],
     },
     {
-      id: 'indie', name: 'Indie Việt', period: 'khoảng 2010 đến nay',
+      id: 'indie', name: 'Indie Việt', period: 'khoảng 2010 đến nay', start: 2010,
       summary: 'Nhạc của nghệ sĩ độc lập, tự sáng tác và tự sản xuất ngoài các công ty giải trí lớn. Lớn mạnh nhờ YouTube, Spotify và các sân khấu nhỏ ở Hà Nội, Sài Gòn, Đà Lạt.',
       sound: 'Indie pop, indie rock, folk, dream pop; phối khí tối giản, giọng hát tự nhiên, không khí "chill".',
       themes: 'Cảm xúc cá nhân, cô đơn đô thị, tình yêu đã qua; lời đời thường, đôi khi hài hước.',
@@ -114,7 +114,7 @@ const region: Region = {
       songs: [['Em dạo này', 'Ngọt'], ['Lần cuối (đi bên em xót xa người ơi)', 'Ngọt'], ['Lạ lùng', 'Vũ.'], ['Đông kiếm em', 'Vũ.'], ['Bước qua nhau', 'Vũ.'], ['Mascara', 'Chillies'], ['Thanh xuân', 'Da LAB'], ['Một đêm say', 'Thịnh Suy'], ['Nàng thơ', 'Hoàng Dũng']],
     },
     {
-      id: 'rap-viet', name: 'Rap / Hip-hop Việt', period: 'đầu thập niên 2000 đến nay',
+      id: 'rap-viet', name: 'Rap / Hip-hop Việt', period: 'đầu thập niên 2000 đến nay', start: 2000,
       summary: 'Bắt đầu từ giới underground trên các diễn đàn mạng, rồi bước ra dòng chính. Năm 2020, hai chương trình "Rap Việt" và "King of Rap" đưa rap thành dòng nhạc được giới trẻ nghe nhiều nhất.',
       sound: 'Đọc lời có vần theo beat; các nhánh boom bap, trap, melodic rap, drill. Tiếng Việt có 6 thanh nên rapper phải xử lý thanh điệu khéo để lời không bị lệch nghĩa.',
       themes: 'Đời sống đô thị, gia đình, khát vọng thành công, tình yêu, phản biện xã hội.',
@@ -122,7 +122,7 @@ const region: Region = {
       songs: [['Đi về nhà', 'Đen, JustaTee'], ['Mang tiền về cho mẹ', 'Đen, Nguyên Thảo'], ['N-Sao?', 'Suboi'], ['Người lạ ơi', 'Karik, Orange'], ['Yêu 5', 'Rhymastic'], ['Bigcityboi', 'Binz, Touliver'], ['Chìm sâu', 'RPT MCK, Trung Trần'], ['Không thể say', 'HIEUTHUHAI']],
     },
     {
-      id: 'vinahouse', name: 'Remix / nhạc sàn / vinahouse', period: 'khoảng 2010 đến nay',
+      id: 'vinahouse', name: 'Remix / nhạc sàn / vinahouse', period: 'khoảng 2010 đến nay', start: 2010,
       summary: 'Phong cách remix điện tử riêng của Việt Nam, phát triển trong quán bar, vũ trường rồi lan rộng trên TikTok. Hiếm khi là bài gốc: DJ lấy ca khúc V-Pop, bolero hoặc nhạc Trung Quốc rồi phối lại.',
       sound: 'Gốc từ house và progressive house, khoảng 130–140 BPM; bass dày, giật liên tục ("bass đập"); giọng ca sĩ thường được nâng tone và tăng tốc; hay phát dạng nonstop dài hàng giờ. Nhánh gần: "chill/lofi remix" (chậm lại, thêm tiếng mưa, tiếng vọng).',
       people: 'K-ICM, Masew, Jack (J97), Đình Dũng, Hòa Minzy, cùng rất nhiều DJ remix.',
