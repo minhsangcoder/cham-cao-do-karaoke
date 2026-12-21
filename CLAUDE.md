@@ -12,6 +12,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `hat-theo-not/` (`/hat`), `doan-not/` (`/dan`): mỗi mục một trang.
   - `hoc-nhac/` (`/hoc-nhac`): sổ tay 7 nhóm (`HocNhacPage`, `HocNhacLessonPage` nhúng iframe) + nhóm **Kiểm tra nhạc lý** (`KiemTraPage`, `KiemTraLessonPage`, `LessonBlocks`, `QuizQuestion`). `paths.ts`: đường dẫn. `progress.ts`: tiến độ cả hai loại bài.
   - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu).
+  - `sfx/` (`/sfx`): tạo tiếng hiệu ứng cho game. `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu (khóa `sfx-thu-vien`); giao diện `SfxPage`, `ParamSliders`, `WaveView`, `SfxLibrary`.
   - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
 - `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account`, `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe).
 - `src/content/`: **nội dung dạng dữ liệu**, không có giao diện, mỗi mục một thư mục con.

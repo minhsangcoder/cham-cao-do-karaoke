@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconDuet, IconGlobe, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
+import { IconDuet, IconGame, IconGlobe, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -37,6 +37,7 @@ export const SECTIONS: Section[] = [
     ],
   },
   { path: '/kien-thuc', label: 'Kiến thức âm nhạc', icon: <IconGlobe />, page: lazy(() => import('./features/kien-thuc/KnowledgePage')) },
+  { path: '/sfx', label: 'Tạo SFX', icon: <IconGame />, page: lazy(() => import('./features/sfx/SfxPage')) },
 ];
 
 /** Link cũ của khóa Nhạc lý (/hoc, /hoc/:id) chuyển sang nhóm Kiểm tra nhạc lý trong Học nhạc. */
