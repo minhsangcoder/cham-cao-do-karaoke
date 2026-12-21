@@ -1,2 +1,5 @@
 /* Mục So với ca sĩ */
 .audio { width: 100%; }
+.verdict { font-size: 18px; font-weight: 700; }
+.verdictWarn { font-size: 18px; font-weight: 700; color: var(--warning); }
+.warnBox { border-left: 3px solid var(--warning); padding-left: 12px; }
