@@ -4,7 +4,7 @@ import { GROUPS, ITEMS } from '../../content/hoc-nhac';
 import { LESSONS } from '../../content/nhac-ly';
 import { useRemoteVersion } from '../../lib/storage';
 import { getQuizProgress, getReadProgress } from './progress';
-import { QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
+import { ON_TAP, QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
 import SoTayOverview from './SoTayOverview';
 import GroupView from './GroupView';
 import css from './HocNhac.module.css';
@@ -46,6 +46,10 @@ function Chooser() {
           desc="Khóa ngắn cho người mới: tên nốt, quãng, gam và hợp âm. Mỗi bài có ví dụ nghe ngay và bài kiểm tra, đúng từ 70% là đạt."
           n={LESSONS.filter(l => quiz[l.id]?.done).length} total={LESSONS.length} />
       </div>
+      <Link to={ON_TAP} className={`card hover row between ${css.reviewCard}`}>
+        <div><b>Ôn tập</b><p className="small muted">Câu hỏi trộn ngẫu nhiên từ bài tập của các bài, chọn phần muốn ôn và số câu.</p></div>
+        <span className="btn">Ôn tập</span>
+      </Link>
     </div>
   );
 }

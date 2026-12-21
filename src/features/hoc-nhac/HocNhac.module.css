@@ -39,3 +39,7 @@
 .courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .course { text-decoration: none; gap: 12px; padding: 28px; }
 .course :global(.btn) { justify-self: start; margin-top: 4px; }
+
+/* Ôn tập */
+.reviewList { justify-items: center; }
+.reviewCard { text-decoration: none; }

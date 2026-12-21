@@ -32,6 +32,7 @@ export const SECTIONS: Section[] = [
       // Đường dẫn cố định (kiem-tra) được ưu tiên hơn :nhom nên không bị nhầm thành một nhóm sổ tay.
       ['/hoc-nhac/kiem-tra', lazy(() => import('./features/hoc-nhac/KiemTraPage'))],
       ['/hoc-nhac/kiem-tra/:id', lazy(() => import('./features/hoc-nhac/KiemTraLessonPage'))],
+      ['/hoc-nhac/on-tap', lazy(() => import('./features/hoc-nhac/OnTapPage'))],
       ['/hoc-nhac/:nhom', HocNhacPage],
       ['/hoc-nhac/:nhom/:bai', lazy(() => import('./features/hoc-nhac/HocNhacLessonPage'))],
     ],
