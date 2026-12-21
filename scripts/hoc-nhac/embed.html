@@ -2,7 +2,9 @@
      Mở trang với ?muc=<id> thì chỉ hiện mục đó, ẩn thanh bên; trang React lo mục lục và tiến độ.
      Trao đổi với trang cha bằng postMessage:
        cha → trang này: {type:'hoc-nhac:show', id, vid?, t?}  đổi sang mục khác (không tải lại trang)
-       trang này → cha: {type:'hoc-nhac:go', id, vid?, t?}    người học bấm link sang mục khác -->
+       trang này → cha: {type:'hoc-nhac:go', id, vid?, t?}    người học bấm link sang mục khác
+       trang này → cha: {type:'hoc-nhac:height', h}           chiều cao nội dung, để iframe cao vừa đủ
+                                                              (không có thanh cuộn riêng, chỉ cuộn trang cha) -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap');
 html.embed{--bg:#181818;--panel:#1f1f1f;--panel2:#2a2a2a;--line:#3d3d3d;--text:#fff;--muted:#b3b3b3;--accent:#ff6b4a;--hl:#ff6b4a}
@@ -11,6 +13,10 @@ html.embed #side,html.embed #menuBtn,html.embed .donebox,html.embed section>h2{d
 html.embed main{margin:0;padding:0 0 40px;max-width:none}
 html.embed section{margin:0}
 html.embed section[hidden]{display:none!important}
+html.embed,html.embed body{overflow:hidden}
+/* iframe cao bằng cả bài nên ảnh phóng to phải nằm đúng phần đang nhìn thấy (top/height đặt lúc mở) */
+html.embed #lb{position:absolute;bottom:auto}
+html.embed #lb .shotwrap img{max-height:none}
 html.embed .key{background:rgba(255,107,74,.08)}
 html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 </style>
@@ -29,7 +35,7 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
       secs.forEach(x=>{ x.hidden=x!==s; });
       // ô chọn giọng mẫu nằm ở thanh bên (đã ẩn): đưa lên đầu những bài có nút 🎤
       if(vsel){ if(s.textContent.includes('🎤')||s.querySelector('#room')) s.insertBefore(vsel,s.children[1]||null); else vsel.remove(); }
-      cur=id; window.scrollTo(0,0);
+      cur=id; report();
     }
     if(vid){ const a=document.createElement('a'); a.href='#'+id; a.dataset.vid=vid; a.dataset.t=t||0; a.hidden=true; s.appendChild(a); a.click(); a.remove(); }
   }
@@ -40,6 +46,20 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
     if(!s||s.tagName!=='SECTION'||id===cur) return;
     e.preventDefault(); e.stopImmediatePropagation();
     parent.postMessage({type:'hoc-nhac:go',id,vid:a.dataset.vid||null,t:a.dataset.t?+a.dataset.t:null},location.origin);
+  },true);
+  // báo chiều cao nội dung cho trang cha mỗi khi bài đổi cỡ (ảnh tải xong, mở bảng, đổi bài...)
+  const main=document.querySelector('main'); let lastH=0;
+  function report(){ const h=Math.ceil(main.getBoundingClientRect().bottom+window.scrollY); if(h!==lastH){ lastH=h; parent.postMessage({type:'hoc-nhac:height',h},location.origin); } }
+  new ResizeObserver(report).observe(main);
+  // ảnh phóng to: đặt khung ảnh vào đúng vùng người học đang nhìn trên trang cha
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('main .shotwrap')) return;
+    const lb=document.getElementById('lb'), fr=window.frameElement; if(!lb||!fr) return;
+    const top=Math.max(0,-fr.getBoundingClientRect().top), vh=parent.innerHeight;
+    lb.style.top=top+'px'; lb.style.height=vh+'px';
+    // trang gốc tính cỡ ảnh theo chiều cao iframe (rất cao): tính lại theo màn hình thật sau khi ảnh mở
+    setTimeout(()=>{ const w=lb.querySelector('.shotwrap'); if(!w) return; const ar=(+w.dataset.w)/(+w.dataset.h);
+      w.style.width=Math.min(window.innerWidth*0.96,1600,(vh-32)*ar)+'px'; },0);
   },true);
   window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id,e.data.vid,e.data.t); });
   show(q.get('muc'),q.get('vid'),q.get('t'));

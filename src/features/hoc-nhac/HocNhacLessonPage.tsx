@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ITEMS, groupOf, lessonPath } from '../../content/hoc-nhac';
 import { getReadProgress, setRead } from './progress';
-import { HOME } from './paths';
+import { HOME, SO_TAY, SO_TAY_INFO } from './paths';
 import { useRemoteVersion } from '../../lib/storage';
+import ExerciseSection from './ExerciseSection';
 import css from './HocNhac.module.css';
 
 const PAGE = import.meta.env.BASE_URL + 'hoc-nhac/index.html';
@@ -27,6 +28,7 @@ export default function HocNhacLessonPage() {
   const loaded = useRef(false);
   const [first] = useState(() => (item ? src(item.id, vid, t) : ''));
   const [, rerender] = useState(0);
+  const [height, setHeight] = useState(0); // chiều cao nội dung bài, do trang trong iframe báo lên
 
   // Đổi bài: nhờ trang trong iframe đổi mục (iframe chưa tải xong thì onLoad sẽ gửi)
   const show = () => {
@@ -36,10 +38,12 @@ export default function HocNhacLessonPage() {
   useEffect(() => { showRef.current = show; });
   useEffect(() => { showRef.current(); }, [item?.id, vid, t]);
 
-  // Người học bấm link sang mục khác ở trong bài
+  // Trang trong iframe báo chiều cao (iframe cao vừa đủ, chỉ cuộn trang chính) và link sang mục khác
   useEffect(() => {
     function onMsg(e: MessageEvent) {
-      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow || e.data?.type !== 'hoc-nhac:go') return;
+      if (e.origin !== location.origin || e.source !== frame.current?.contentWindow) return;
+      if (e.data?.type === 'hoc-nhac:height') { setHeight(e.data.h); return; }
+      if (e.data?.type !== 'hoc-nhac:go') return;
       const to = ITEMS.find(i => i.id === e.data.id);
       if (to) navigate(lessonPath(to) + (e.data.vid ? `?vid=${encodeURIComponent(e.data.vid)}&t=${e.data.t ?? 0}` : ''));
     }
@@ -55,7 +59,7 @@ export default function HocNhacLessonPage() {
     <div className={`page ${css.lessonPage}`}>
       <header className={css.lessonHead}>
         <div className="page-head">
-          <p className="small muted"><Link to={HOME}>Học nhạc</Link> · <Link to={`${HOME}/${group.slug}`}>{group.title}</Link> · Bài {item.num}/{ITEMS.length - 1}</p>
+          <p className="small muted"><Link to={HOME}>Học nhạc</Link> · <Link to={SO_TAY}>{SO_TAY_INFO.short}</Link> · <Link to={`${HOME}/${group.slug}`}>{group.title}</Link> · Bài {item.num}/{ITEMS.length - 1}</p>
           <h1>{item.title}</h1>
         </div>
         <div className="row">
@@ -66,8 +70,9 @@ export default function HocNhacLessonPage() {
           {next && <Link className="btn" to={lessonPath(next)} title={next.title}>Bài sau →</Link>}
         </div>
       </header>
-      <iframe ref={frame} className={css.frame} src={first} title={item.title} allow="microphone; autoplay; fullscreen"
+      <iframe ref={frame} className={css.frame} style={height ? { height } : undefined} src={first} scrolling="no" title={item.title} allow="microphone; autoplay; fullscreen"
         onLoad={() => { loaded.current = true; showRef.current(); }} />
+      <ExerciseSection key={item.id} item={item} next={next} onChange={() => rerender(x => x + 1)} />
     </div>
   );
 }
