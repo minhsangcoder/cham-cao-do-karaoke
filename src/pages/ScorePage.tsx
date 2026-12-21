@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { PitchCore, type Analysis, type PhraseRow } from '../lib/pitchCore.js';
 import { decodeFile, NAMES } from '../lib/audio';
-import { KEYS, loadList, save } from '../lib/storage';
+import { KEYS, useStoredList } from '../lib/storage';
+import { fmt, parseStart } from '../lib/time';
+import FileDrop from '../components/FileDrop';
 
 interface Result extends Analysis { name: string; date: string }
 interface HistItem { name: string; date: string; lech: number; even: number; low: string; high: string }
 
-const fmt = (t: number) => { t = Math.max(0, t); const m = Math.floor(t / 60); return m + ':' + (t - m * 60).toFixed(1).padStart(4, '0'); };
 const STEPS = ['Đọc âm thanh', 'Đo cao độ giọng hát', 'Tìm đoạn bạn hát trên karaoke', 'Đọc hòa âm của beat', 'So tông và chấm từng câu', 'Xong'];
 
-function parseStart(s: string): number | null {
-  s = s.trim().replace(',', '.'); if (!s) return null;
-  const p = s.split(':').map(Number); if (p.some(isNaN)) return NaN;
-  return p.length === 1 ? p[0] : p.length === 2 ? p[0] * 60 + p[1] : p[0] * 3600 + p[1] * 60 + p[2];
-}
 function lechText(c: number) {
   const a = Math.abs(c), dir = c < 0 ? 'thấp' : 'cao';
   if (a <= 15) return 'Đúng tông';
@@ -26,20 +22,6 @@ function rowNote(r: PhraseRow, all: Analysis) {
   if (r.even < 65) n.push('nốt chênh vênh'); else if (r.even >= 85) n.push('giữ nốt rất đều');
   if (r.fit != null && r.fit < 40) n.push('có thể sai nốt');
   return n.join(', ');
-}
-
-function FileDrop({ id, label, file, setFile }: { id: string; label: string; file: File | null; setFile: (f: File | null) => void }) {
-  const [over, setOver] = useState(false);
-  return (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      <span className={'drop' + (over ? ' over' : '')} onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-        onDrop={e => { e.preventDefault(); setOver(false); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }}>
-        <input id={id} type="file" accept="video/*,audio/*" onChange={e => setFile(e.target.files?.[0] ?? null)} />
-        {file && <b>{file.name}</b>}
-      </span>
-    </div>
-  );
 }
 
 function PitchChart({ r }: { r: Result }) {
@@ -90,7 +72,7 @@ export default function ScorePage() {
   const [prog, setProg] = useState<{ text: string; p: number } | null>(null);
   const [err, setErr] = useState('');
   const [res, setRes] = useState<Result | null>(null);
-  const [hist, setHist] = useState<HistItem[]>(() => loadList<HistItem>(KEYS.history));
+  const [hist, setHist] = useStoredList<HistItem>(KEYS.history);
   const [copied, setCopied] = useState('');
   const resRef = useRef<HTMLDivElement>(null);
 
@@ -113,7 +95,7 @@ export default function ScorePage() {
       const out: Result = { ...r, name: song.trim() || sing.name.replace(/\.[^.]+$/, ''), date: new Date().toLocaleDateString('vi-VN') };
       setRes(out);
       const h = [{ name: out.name, date: out.date, lech: out.lech, even: out.even, low: out.low, high: out.high }, ...hist].slice(0, 50);
-      setHist(h); save(KEYS.history, h);
+      setHist(h);
       setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (e) { setErr((e as Error).message); }
     finally { setBusy(false); }
@@ -243,7 +225,7 @@ export default function ScorePage() {
                     <td data-l="Bài">{x.name}</td><td data-l="Ngày">{x.date}</td>
                     <td data-l="Lệch tông" className={Math.abs(x.lech) > 35 ? 'bad' : ''}>{x.lech > 0 ? '+' : ''}{x.lech} cent</td>
                     <td data-l="Giữ nốt đều">{x.even}%</td><td data-l="Tầm giọng">{x.low}–{x.high}</td>
-                    <td data-l=""><button type="button" className="btn-outline" onClick={() => { const h = hist.filter((_, j) => j !== i); setHist(h); save(KEYS.history, h); }}>Xóa</button></td>
+                    <td data-l=""><button type="button" className="btn-outline" onClick={() => { setHist(hist.filter((_, j) => j !== i)); }}>Xóa</button></td>
                   </tr>
                 ))}
               </tbody>

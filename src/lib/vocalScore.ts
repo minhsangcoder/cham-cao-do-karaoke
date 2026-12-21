@@ -1,24 +1,49 @@
 // Dựng lịch nốt cho buổi luyện thanh và chấm điểm. Không phụ thuộc giao diện, kiểm thử được bằng Node.
 import type { Vocalise } from '../content/vocalises';
 
-export interface NoteEvent { t0: number; t1: number; midi: number; rep: number; cue?: boolean }
+export interface NoteEvent { t0: number; t1: number; midi: number; rep: number; cue?: boolean; lyric?: string }
 export interface Plan { notes: NoteEvent[]; end: number; beat: number; countIn: number }
 
 /** Lịch: đếm 4 phách, mỗi lượt có 1 nốt mồi (nốt gốc) + 1 phách nghỉ, rồi đến mẫu. Lượt sau lên nửa cung. */
-export function buildPlan(v: Vocalise, root: number, reps: number, bpm: number, descend = false): Plan {
+export function buildPlan(v: Vocalise, root: number, reps: number, bpm: number, descend = false, lyrics?: string[]): Plan {
   const beat = 60 / bpm, countIn = 4 * beat;
   const roots: number[] = [];
   for (let i = 0; i < reps; i++) roots.push(root + i);
   if (descend) for (let i = reps - 2; i >= 0; i--) roots.push(root + i);
   const notes: NoteEvent[] = [];
   let t = countIn;
-  roots.forEach((r, rep) => {
-    notes.push({ t0: t, t1: t + beat, midi: r, rep, cue: true });
-    t += 2 * beat;
-    for (const [s, b] of v.steps) { notes.push({ t0: t, t1: t + b * beat, midi: r + s, rep }); t += b * beat; }
-    t += beat; // nghỉ trước lượt sau
-  });
+  roots.forEach((r, rep) => { const x = repNotes(v, r, rep, t, beat, lyrics); notes.push(...x.notes); t = x.end; });
   return { notes, end: t, beat, countIn };
+}
+
+/** Nốt của một lượt bắt đầu ở giây t: nốt mồi, 1 phách nghỉ, mẫu, 1 phách nghỉ. */
+export function repNotes(v: Vocalise, root: number, rep: number, t: number, beat: number, lyrics?: string[]) {
+  const notes: NoteEvent[] = [{ t0: t, t1: t + beat, midi: root, rep, cue: true }];
+  t += 2 * beat;
+  v.steps.forEach(([s, b], i) => { notes.push({ t0: t, t1: t + b * beat, midi: root + s, rep, lyric: lyrics?.[i] }); t += b * beat; });
+  return { notes, end: t + beat };
+}
+
+/**
+ * Tự đổi hướng: trượt liên tiếp ít nhất `streak` nốt ở nửa trên của lượt thì đi xuống,
+ * ở nửa dưới thì đi lên. Trả về hướng mới (+1 lên, -1 xuống) và lý do nếu có đổi.
+ */
+export function decideDir(rep: { midi: number; hit: boolean }[], dir: 1 | -1, streak: number): { dir: 1 | -1; why?: 'cao' | 'thap' } {
+  if (!rep.length) return { dir };
+  const ms = rep.map(n => n.midi), mid = (Math.min(...ms) + Math.max(...ms)) / 2;
+  let run: { midi: number }[] = [];
+  let high = false, low = false;
+  for (const n of [...rep, { midi: 0, hit: true }]) {
+    if (!n.hit) { run.push(n); continue; }
+    if (run.length >= streak) {
+      const hiCount = run.filter(x => x.midi > mid).length, loCount = run.filter(x => x.midi < mid).length;
+      if (hiCount > run.length / 2) high = true; else if (loCount > run.length / 2) low = true;
+    }
+    run = [];
+  }
+  if (high && dir === 1) return { dir: -1, why: 'cao' };
+  if (low && dir === -1) return { dir: 1, why: 'thap' };
+  return { dir };
 }
 
 /** Số lượt tối đa để nốt cao nhất không vượt quá tầm giọng. */

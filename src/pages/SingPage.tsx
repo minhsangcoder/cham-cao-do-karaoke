@@ -10,7 +10,7 @@ const VOICES = [
 const HOLD = 1.2; // giây cần giữ đúng nốt
 
 export default function SingPage() {
-  const [voice, setVoice] = useStored('luyen-hat-giong', { v: '48,67' });
+  const [voice, setVoice] = useStored(KEYS.voice, { v: '48,67' });
   const [onlyWhite, setOnlyWhite] = useState(false);
   const [anyOct, setAnyOct] = useState(true);
   const [auto, setAuto] = useState(true);

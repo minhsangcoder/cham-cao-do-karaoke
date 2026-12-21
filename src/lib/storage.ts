@@ -1,21 +1,5 @@
-// Lưu dữ liệu trên trình duyệt của từng người. Không gửi đi đâu.
+// Lưu dữ liệu trên trình duyệt. Nếu đăng nhập, sync.ts đẩy thêm lên tài khoản để đồng bộ giữa các máy.
 import { useEffect, useState } from 'react';
-
-export function load<T>(key: string, fallback: T): T {
-  try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } as T : fallback; } catch { return fallback; }
-}
-export function loadList<T>(key: string): T[] {
-  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch { return []; }
-}
-export function save(key: string, v: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* bộ nhớ đầy hoặc bị chặn */ }
-}
-/** useState có lưu vào localStorage. */
-export function useStored<T>(key: string, fallback: T) {
-  const [v, setV] = useState<T>(() => load(key, fallback));
-  useEffect(() => save(key, v), [key, v]);
-  return [v, setV] as const;
-}
 
 // Khóa lưu trữ, giữ nguyên tên cũ để không mất dữ liệu người dùng đã có.
 export const KEYS = {
@@ -24,4 +8,72 @@ export const KEYS = {
   ear: 'luyen-dan',
   lessons: 'khoa-hoc-tien-do',
   vocal: 'luyen-thanh-lich-su',
+  voice: 'luyen-hat-giong',
 };
+/** Các khóa được đồng bộ khi đăng nhập. */
+export const SYNC_KEYS = Object.values(KEYS);
+const META = 'dong-bo-thoi-gian'; // khóa -> thời điểm sửa gần nhất trên máy này
+
+type Listener = (key: string) => void;
+const listeners = new Set<Listener>();
+let onLocalSave: ((key: string) => void) | null = null;
+/** sync.ts gắn hàm này để biết khi nào cần đẩy dữ liệu lên. */
+export function setSaveHook(f: ((key: string) => void) | null) { onLocalSave = f; }
+
+export function load<T>(key: string, fallback: T): T {
+  try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } as T : fallback; } catch { return fallback; }
+}
+export function loadList<T>(key: string): T[] {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : []; } catch { return []; }
+}
+export function stamp(key: string): number {
+  try { return (JSON.parse(localStorage.getItem(META) || '{}') as Record<string, number>)[key] || 0; } catch { return 0; }
+}
+function setStamp(key: string, t: number) {
+  try { const m = JSON.parse(localStorage.getItem(META) || '{}'); m[key] = t; localStorage.setItem(META, JSON.stringify(m)); } catch { /* bỏ qua */ }
+}
+export function save(key: string, v: unknown) {
+  try {
+    const s = JSON.stringify(v);
+    if (localStorage.getItem(key) === s) return;
+    localStorage.setItem(key, s); setStamp(key, Date.now());
+  } catch { /* bộ nhớ đầy hoặc bị chặn */ }
+  onLocalSave?.(key);
+}
+/** Ghi dữ liệu kéo về từ tài khoản (không đẩy ngược lên), rồi báo cho các trang đang mở. */
+export function saveRemote(key: string, json: string, t: number) {
+  try { localStorage.setItem(key, json); setStamp(key, t); } catch { /* bỏ qua */ }
+  listeners.forEach(f => f(key));
+}
+function useRemoteRefresh(key: string, reload: () => void) {
+  useEffect(() => {
+    const f: Listener = k => { if (k === key) reload(); };
+    listeners.add(f);
+    return () => { listeners.delete(f); };
+  }, [key, reload]);
+}
+
+/** useState có lưu vào localStorage (và tự cập nhật khi máy khác đồng bộ về). */
+export function useStored<T>(key: string, fallback: T) {
+  const [v, setV] = useState<T>(() => load(key, fallback));
+  useEffect(() => save(key, v), [key, v]);
+  useRemoteRefresh(key, () => setV(load(key, fallback)));
+  return [v, setV] as const;
+}
+/** Danh sách lưu trên máy (lịch sử), tự cập nhật khi đồng bộ về. */
+export function useStoredList<T>(key: string) {
+  const [v, setV] = useState<T[]>(() => loadList<T>(key));
+  useRemoteRefresh(key, () => setV(loadList<T>(key)));
+  const set = (x: T[]) => { setV(x); save(key, x); };
+  return [v, set] as const;
+}
+/** Đếm số lần dữ liệu được đồng bộ về, dùng để vẽ lại trang đọc thẳng localStorage. */
+export function useRemoteVersion() {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const f: Listener = () => setN(x => x + 1);
+    listeners.add(f);
+    return () => { listeners.delete(f); };
+  }, []);
+  return n;
+}

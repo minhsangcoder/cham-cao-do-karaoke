@@ -11,6 +11,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "demucs-web": "^1.0.2",
+    "firebase": "^13.5.1",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

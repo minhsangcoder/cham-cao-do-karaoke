@@ -165,3 +165,20 @@ tr:hover td { background: #1c1c1c; }
 canvas.chart { width: 100%; height: 280px; display: block; background: var(--surface-2); border-radius: var(--r-card); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Tài khoản / đồng bộ */
+.main { position: relative; }
+.acct { position: absolute; top: 16px; right: 16px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.acct .btn-outline { min-height: 36px; padding: 6px 14px; font-size: 13px; }
+.acct-chip { display: flex; align-items: center; gap: 8px; background: var(--surface-2); color: var(--text); border: 0; border-radius: var(--pill); padding: 4px 12px 4px 4px; font: inherit; font-size: 13px; cursor: pointer; min-height: 36px; }
+.acct-chip img, .acct-chip i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-style: normal; font-weight: 700; }
+.acct-menu { width: 260px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+@media (max-width: 640px) { .acct { position: static; padding: 10px 12px 0; } .acct-chip span { display: none; } .acct-menu { position: absolute; top: 56px; right: 12px; } }
+.danger { color: #ff8a80; box-shadow: inset 0 0 0 1px #6b2a26; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 24px 32px 32px; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--muted); }
+.prose h2 { font-size: 20px; margin-top: 8px; }
+.prose p, .prose li { color: var(--text-2, #cfcfcf); line-height: 1.65; }
+.prose ul { margin: 0; padding-left: 20px; }
+.prose a { color: var(--accent); }
+.acct a { color: var(--muted); }

@@ -5,7 +5,9 @@ export interface Analysis {
 }
 export const PitchCore: {
   analyze(sing: Float32Array, beat: Float32Array | null, start: number | null, onStep?: (step: string, p: number) => void): Promise<Analysis>;
+  pitchTrack(x: Float32Array, onProg?: (p: number) => void, fmin?: number): Promise<{ midi: Float32Array; rms: Float32Array; gate: number }>;
   SR: number;
+  HOP: number;
   noteName(m: number): string;
   setBand(b: [number, number]): void;
 };

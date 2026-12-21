@@ -27,3 +27,22 @@ npm run build    # xuất ra thư mục dist/
 ## Giới hạn
 - Karaoke không có giọng mẫu nên chấm bài hát là so với tông và hợp âm của beat, chưa chấm nhịp.
 - Chế độ một video có cả giọng và beat chỉ là ước lượng.
+
+### Luyện thanh: âm cần hát và tự điều chỉnh
+- Dưới mỗi nốt hiện âm cần hát (Na a á a, Nồ ô ố ô, Mi a á a...), đổi ở ô "Âm để hát".
+- "Tự điều chỉnh": trượt liên tiếp mấy nốt cao khi đang đi lên thì lượt sau tự hạ xuống; trượt liên tiếp mấy nốt trầm khi đang đi xuống thì tự nâng lên. Dừng sau 3 lần đổi hướng.
+
+### So với ca sĩ
+- Đưa bài gốc và bản bạn hát vào, trang lấy giọng ca sĩ rồi so từng nốt (lệch bao nhiêu cent) và lúc vào nốt (sớm/trễ).
+- Ba cách lấy giọng ca sĩ: AI tách giọng (htdemucs của Meta, giấy phép MIT, qua thư viện `demucs-web` + `onnxruntime-web`, mô hình ~180 MB tải từ Hugging Face một lần rồi trình duyệt giữ lại), file acapella có sẵn, hoặc bài gốc trừ bản karaoke cùng bản phối.
+- Chạy hoàn toàn trên máy người dùng. Máy có WebGPU tách nhanh; máy chỉ có CPU khoảng 3–4 giây xử lý cho mỗi giây nhạc, nên điền giây bắt đầu để chỉ tách đúng đoạn cần.
+
+### Đăng nhập và đồng bộ (Firebase)
+- Điền cấu hình web của project Firebase vào `src/lib/firebaseConfig.ts`. Để `null` thì web ẩn nút đăng nhập, dữ liệu chỉ lưu trên máy như cũ.
+- Đăng nhập Google, dữ liệu ở Firestore `users/{uid}/kv/{khóa}`. Firestore Rules phải chỉ cho chính chủ đọc/ghi:
+```
+match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+```
+- Lần đầu đăng nhập trên một máy, dữ liệu máy đó được gộp với dữ liệu trên tài khoản; sau đó bản sửa mới nhất thắng và máy khác nhận ngay.
+- Mã đồng bộ (`src/lib/sync.ts`) không gọi Firebase trực tiếp mà đi qua giao diện `SyncBackend` (`src/lib/backend/types.ts`). Đổi sang Supabase hay server riêng: viết `src/lib/backend/<ten>.ts` cài đặt 4 hàm `onAuth/login/logout/watch/put` rồi đổi một dòng trong `sync.ts`. Dữ liệu chỉ là 6 cặp khóa → chuỗi JSON nên chuyển dữ liệu cũ sang rất đơn giản.
+- Lượt dùng Firestore cho mỗi người: mở web khi đã đăng nhập tốn tối đa 6 lượt đọc (mở lại trong vòng 30 phút gần như 0); lưu được gom lại, đẩy lên sau 10 giây yên lặng hoặc khi ẩn tab, nên một buổi luyện chỉ vài lượt ghi.

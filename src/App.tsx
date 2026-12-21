@@ -1,15 +1,19 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
-import { IconBook, IconKeys, IconMic, IconVoice, IconWave } from './components/Icons';
+import { IconBook, IconDuet, IconKeys, IconMic, IconVoice, IconWave } from './components/Icons';
 import ScorePage from './pages/ScorePage';
 import SingPage from './pages/SingPage';
 import EarPage from './pages/EarPage';
 import CoursesPage from './pages/CoursesPage';
 import LessonPage from './pages/LessonPage';
 import VocalPage from './pages/VocalPage';
+import SingerPage from './pages/SingerPage';
+import Account from './components/Account';
+import PrivacyPage from './pages/PrivacyPage';
 
 const NAV = [
   { to: '/', label: 'Chấm bài hát', icon: <IconWave /> },
+  { to: '/ca-si', label: 'So với ca sĩ', icon: <IconDuet /> },
   { to: '/thanh', label: 'Luyện thanh', icon: <IconVoice /> },
   { to: '/hat', label: 'Hát theo nốt', icon: <IconMic /> },
   { to: '/dan', label: 'Đoán nốt', icon: <IconKeys /> },
@@ -29,15 +33,19 @@ export default function App() {
         </nav>
       </aside>
       <main className="main" ref={main}>
+        <Account />
         <Routes>
           <Route path="/" element={<ScorePage />} />
+          <Route path="/ca-si" element={<SingerPage />} />
           <Route path="/thanh" element={<VocalPage />} />
           <Route path="/hat" element={<SingPage />} />
           <Route path="/dan" element={<EarPage />} />
           <Route path="/hoc" element={<CoursesPage />} />
           <Route path="/hoc/:id" element={<LessonPage />} />
+          <Route path="/rieng-tu" element={<PrivacyPage />} />
           <Route path="*" element={<ScorePage />} />
         </Routes>
+        <footer className="foot"><Link to="/rieng-tu">Chính sách quyền riêng tư</Link><span>Xử lý âm thanh ngay trên máy bạn</span></footer>
       </main>
     </div>
   );
