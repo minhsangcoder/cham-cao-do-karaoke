@@ -19,3 +19,5 @@
 /* Nút thường nằm trên thẻ cùng màu nền nên cho sáng hơn một bậc để thấy được */
 .tool :global(.card) button:not(:global(.btn-primary)):not(:global(.btn-play)):not(:global(.btn-outline)):not([aria-pressed=true]) { background: var(--card); }
 .tool :global(.card) button:not(:global(.btn-primary)):not(:global(.btn-play)):not(:global(.btn-outline)):not([aria-pressed=true]):hover { background: var(--card-hover); }
+.waves button { flex: 1 1 100px; }
+.jingle { width: auto; flex: 0 1 240px; }

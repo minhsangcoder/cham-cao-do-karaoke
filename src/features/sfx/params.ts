@@ -2,7 +2,7 @@
 // biến tấu ngẫu nhiên và giới hạn giá trị đều đọc từ đây, nên thêm thông số mới chỉ cần thêm một dòng
 // rồi dùng nó trong synth.ts.
 
-export type Wave = 'square' | 'saw' | 'triangle' | 'sine' | 'noise' | 'buzz';
+export type Wave = 'square' | 'saw' | 'triangle' | 'sine' | 'noise' | 'buzz' | 'bell' | 'pluck';
 
 export const WAVES: { id: Wave; label: string }[] = [
   { id: 'square', label: 'Vuông' },
@@ -11,6 +11,8 @@ export const WAVES: { id: Wave; label: string }[] = [
   { id: 'sine', label: 'Sin' },
   { id: 'noise', label: 'Nhiễu' },
   { id: 'buzz', label: 'Nhiễu 8-bit' },
+  { id: 'bell', label: 'Chuông' },
+  { id: 'pluck', label: 'Mộc cầm' },
 ];
 
 export interface SfxParams {

@@ -3,7 +3,8 @@
 
 export type Bits = 8 | 16;
 
-export function encodeWav(x: Float32Array, sr: number, bits: Bits = 16): Blob {
+/** Nội dung file WAV dạng byte (dùng để gói ZIP). */
+export function wavBytes(x: Float32Array, sr: number, bits: Bits = 16): Uint8Array {
   const bytes = bits / 8, n = x.length;
   const v = new DataView(new ArrayBuffer(44 + n * bytes));
   const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -21,7 +22,11 @@ export function encodeWav(x: Float32Array, sr: number, bits: Bits = 16): Blob {
     if (bits === 16) v.setInt16(44 + i * 2, Math.round(s * 32767), true);
     else v.setUint8(44 + i, Math.round(s * 127) + 128);   // WAV 8-bit là số không dấu, 128 là im lặng
   }
-  return new Blob([v.buffer], { type: 'audio/wav' });
+  return new Uint8Array(v.buffer);
+}
+
+export function encodeWav(x: Float32Array, sr: number, bits: Bits = 16): Blob {
+  return new Blob([wavBytes(x, sr, bits) as BlobPart], { type: 'audio/wav' });
 }
 
 /** Tải file về máy. */

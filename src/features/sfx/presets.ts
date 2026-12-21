@@ -7,11 +7,17 @@ const r = (a: number, b: number) => a + Math.random() * (b - a);
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
 const chance = (p: number) => Math.random() < p;
 
-export interface Preset { id: string; label: string; make: () => Partial<SfxParams> }
+export type PresetGroup = 'arcade' | 'puzzle';
+export const PRESET_GROUPS: { id: PresetGroup; label: string }[] = [
+  { id: 'arcade', label: 'Game hành động' },
+  { id: 'puzzle', label: 'Game giải đố (puzzle)' },
+];
+
+export interface Preset { id: string; label: string; group: PresetGroup; make: () => Partial<SfxParams> }
 
 export const PRESETS: Preset[] = [
   {
-    id: 'xu', label: 'Nhặt xu',
+    id: 'xu', label: 'Nhặt xu', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'square', 'saw', 'triangle']), duty: r(0.25, 0.5),
       freq: r(700, 1600), hold: r(0.03, 0.09), decay: r(0.12, 0.35), punch: r(0.3, 0.6),
@@ -19,7 +25,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'nhay', label: 'Nhảy',
+    id: 'nhay', label: 'Nhảy', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'square', 'triangle']), duty: r(0.2, 0.5),
       freq: r(180, 480), slide: r(1, 3.5), accel: chance(0.5) ? r(-6, 0) : 0,
@@ -28,7 +34,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'ban', label: 'Bắn / laser',
+    id: 'ban', label: 'Bắn / laser', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'saw', 'saw', 'sine']), duty: r(0.1, 0.5), dutySweep: r(-0.5, 0.5),
       freq: r(700, 2600), slide: r(-10, -3), accel: r(0, 8),
@@ -38,7 +44,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'no', label: 'Nổ',
+    id: 'no', label: 'Nổ', group: 'arcade',
     make: () => ({
       wave: chance(0.75) ? 'noise' : 'buzz',
       freq: r(40, 260), slide: r(-1.5, 0.2),
@@ -49,7 +55,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'trung', label: 'Trúng đòn',
+    id: 'trung', label: 'Trúng đòn', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['noise', 'saw', 'square', 'buzz']), duty: r(0.2, 0.5),
       freq: r(120, 700), slide: r(-8, -2),
@@ -58,7 +64,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'manh', label: 'Tăng sức mạnh',
+    id: 'manh', label: 'Tăng sức mạnh', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'triangle', 'saw']), duty: r(0.25, 0.5),
       freq: r(220, 600), slide: r(0.8, 3),
@@ -69,7 +75,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'menu', label: 'Bấm menu',
+    id: 'menu', label: 'Bấm menu', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'sine', 'triangle']), duty: r(0.25, 0.5),
       freq: r(400, 1400), hold: r(0.01, 0.05), decay: r(0.02, 0.08), punch: r(0, 0.3),
@@ -77,13 +83,61 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    id: 'thua', label: 'Thua / mất mạng',
+    id: 'thua', label: 'Thua / mất mạng', group: 'arcade',
     make: () => ({
       wave: pick<Wave>(['square', 'triangle', 'saw']), duty: r(0.3, 0.5),
       freq: r(300, 700), slide: r(-1.6, -0.6),
       hold: r(0.2, 0.5), decay: r(0.3, 0.7),
       vibDepth: r(0.3, 1.5), vibRate: r(5, 10),
       lowpass: chance(0.5) ? r(2000, 6000) : 20000,
+    }),
+  },
+
+  // Game giải đố: tiếng êm, ngắn, không gắt, nghe nhiều lần không mệt.
+  {
+    id: 'khop', label: 'Xếp khớp', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['bell', 'pluck', 'sine']), freq: r(520, 900),
+      hold: r(0.02, 0.06), decay: r(0.25, 0.5), punch: r(0.1, 0.3),
+      jump: pick([5, 7, 12]), jumpAt: r(0.05, 0.08),
+      lowpass: r(5000, 12000), echo: chance(0.4) ? r(0.08, 0.14) : 0, echoMix: r(0.15, 0.3),
+    }),
+  },
+  {
+    id: 'doi-o', label: 'Đổi / trượt ô', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['sine', 'triangle', 'pluck']), freq: r(300, 650), slide: pick([-1, 1]) * r(0.5, 2),
+      hold: r(0, 0.03), decay: r(0.06, 0.14), lowpass: r(2500, 6000),
+    }),
+  },
+  {
+    id: 'dat-o', label: 'Đặt / thả ô', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['pluck', 'pluck', 'triangle']), freq: r(160, 360), slide: r(-1.5, 0),
+      hold: 0, decay: r(0.08, 0.2), punch: r(0.3, 0.6), lowpass: r(1500, 4000),
+    }),
+  },
+  {
+    id: 'sai', label: 'Sai nước', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['square', 'triangle', 'saw']), duty: r(0.3, 0.5), freq: r(130, 240), slide: r(-0.8, 0),
+      hold: r(0.12, 0.22), decay: r(0.05, 0.12), repeat: r(9, 14),
+      lowpass: r(900, 2200), volume: 0.5,
+    }),
+  },
+  {
+    id: 'goi-y', label: 'Gợi ý / mở khóa', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['bell', 'sine']), freq: r(900, 1600), hold: r(0.02, 0.05), decay: r(0.4, 0.8),
+      vibDepth: chance(0.5) ? r(0.1, 0.3) : 0, vibRate: r(4, 7),
+      echo: r(0.1, 0.18), echoMix: r(0.25, 0.4),
+    }),
+  },
+  {
+    id: 'bam-nhe', label: 'Bấm nút nhẹ', group: 'puzzle',
+    make: () => ({
+      wave: pick<Wave>(['pluck', 'sine']), freq: r(600, 1100), hold: 0, decay: r(0.03, 0.07),
+      highpass: r(150, 400), volume: 0.5,
     }),
   },
 ];
