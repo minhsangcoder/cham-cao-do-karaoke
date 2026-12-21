@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { audioCtx, noteName, pc, playNote, solName, yin } from '../lib/audio';
 import { KEYS, useStored } from '../lib/storage';
+import { closeMic, MIC_ERROR, openMic } from '../lib/mic';
 import { IconPlay } from '../components/Icons';
 
 const VOICES = [
@@ -70,21 +71,19 @@ export default function SingPage() {
 
   function stopMic() {
     const s = st.current;
-    s.stream?.getTracks().forEach(t => t.stop()); s.stream = null; cancelAnimationFrame(s.raf);
+    closeMic(s.stream); s.stream = null; cancelAnimationFrame(s.raf);
     setMicOn(false); setCents(null);
   }
   async function toggleMic() {
     if (st.current.stream) { stopMic(); setMsg('Micro đang tắt'); return; }
     setErr('');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const c = audioCtx(), an = c.createAnalyser(); an.fftSize = 2048;
-      c.createMediaStreamSource(stream).connect(an);
+      const { stream, an } = await openMic();
       Object.assign(st.current, { stream, an, hist: [], last: performance.now() });
       setMicOn(true); setMsg(st.current.target == null ? 'Bấm Nốt mới để nghe nốt cần hát' : 'Hát nốt này');
       loop();
     } catch {
-      setErr('Không mở được micro. Hãy cho phép micro trong cài đặt trình duyệt. Nếu đang xem trong claude.ai thì mở bản web riêng, vì claude.ai chặn micro.');
+      setErr(MIC_ERROR);
     }
   }
   useEffect(() => stopMic, []);
