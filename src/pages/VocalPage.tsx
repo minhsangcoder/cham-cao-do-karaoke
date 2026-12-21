@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { lyricFor, RANGES, SYLLABLES, VOCALISES } from '../content/vocalises';
 import { audioCtx, newBus, noteName, playNote, solName, yin } from '../lib/audio';
+import { closeMic, MIC_ERROR, openMic } from '../lib/mic';
 import { buildPlan, centsOff, decideDir, maxReps, repNotes, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from '../lib/vocalScore';
 import { KEYS, useStored, useStoredList } from '../lib/storage';
 import { IconPlay } from '../components/Icons';
@@ -46,7 +47,7 @@ export default function VocalPage() {
   const nReps = Math.min(reps, maxR);
   const bpm = Math.round(v.bpm * speed);
 
-  useEffect(() => () => { stop(); stream.current?.getTracks().forEach(t => t.stop()); }, []);
+  useEffect(() => () => { stop(); closeMic(stream.current); }, []);
   useEffect(() => { if (!running) { if (sum) draw(sum.plan, -1, [], sum.scores, true); else draw(previewPlan()); } });
 
   function previewPlan() { return buildPlan(v, root, nReps, bpm, descend && !adapt, lyrics); }
@@ -62,11 +63,10 @@ export default function VocalPage() {
     setErr(''); setSum(null);
     if (!stream.current) {
       try {
-        stream.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-        const c = audioCtx(); an.current = c.createAnalyser(); an.current.fftSize = 2048;
-        c.createMediaStreamSource(stream.current).connect(an.current);
+        const mic = await openMic();
+        stream.current = mic.stream; an.current = mic.an;
       } catch {
-        setErr('Không mở được micro. Hãy cho phép micro trong cài đặt trình duyệt. Nếu đang xem trong claude.ai thì mở bản web riêng, vì claude.ai chặn micro.');
+        setErr(MIC_ERROR);
         return;
       }
     }

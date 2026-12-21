@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 
 // Khóa lưu trữ, giữ nguyên tên cũ để không mất dữ liệu người dùng đã có.
+// Thêm khóa mới: thêm vào KEYS (tự được đồng bộ khi đăng nhập), rồi chọn cách gộp trong MERGE nếu là dữ liệu tiến độ.
 export const KEYS = {
   history: 'cham-cao-do-history',
   sing: 'luyen-hat',
@@ -10,6 +11,23 @@ export const KEYS = {
   vocal: 'luyen-thanh-lich-su',
   voice: 'luyen-hat-giong',
   music: 'hoc-nhac-tien-do',
+};
+/**
+ * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
+ * - list: nối hai danh sách, bỏ mục trùng, giữ 100 mục.
+ * - quiz: { [bài]: { done, best } }, giữ "đã xong" và điểm cao nhất.
+ * - done: { [bài]: { done } }, giữ "đã xong".
+ * - tries: lấy bản đã luyện nhiều lượt hơn (trường tries).
+ * Khóa không có ở đây thì lấy bản trên tài khoản.
+ */
+export type MergeRule = 'list' | 'quiz' | 'done' | 'tries';
+export const MERGE: Partial<Record<string, MergeRule>> = {
+  [KEYS.history]: 'list',
+  [KEYS.vocal]: 'list',
+  [KEYS.lessons]: 'quiz',
+  [KEYS.music]: 'done',
+  [KEYS.sing]: 'tries',
+  [KEYS.ear]: 'tries',
 };
 /** Các khóa được đồng bộ khi đăng nhập. */
 export const SYNC_KEYS = Object.values(KEYS);

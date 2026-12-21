@@ -1,30 +1,10 @@
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
-
-import { IconBook, IconDuet, IconGlobe, IconKeys, IconNotes, IconMic, IconVoice, IconWave } from './components/Icons';
-import ScorePage from './pages/ScorePage';
-import SingPage from './pages/SingPage';
-import EarPage from './pages/EarPage';
-import CoursesPage from './pages/CoursesPage';
-import LessonPage from './pages/LessonPage';
-import VocalPage from './pages/VocalPage';
-import SingerPage from './pages/SingerPage';
+import { Suspense, useEffect, useRef } from 'react';
 import Account from './components/Account';
-import PrivacyPage from './pages/PrivacyPage';
-import HocNhacPage from './pages/HocNhacPage';
-import HocNhacLessonPage from './pages/HocNhacLessonPage';
-import KnowledgePage from './pages/KnowledgePage';
+import { FALLBACK_PAGE as Fallback, HIDDEN_ROUTES, SECTIONS } from './sections';
 
-const NAV = [
-  { to: '/', label: 'Chấm bài hát', icon: <IconWave /> },
-  { to: '/ca-si', label: 'So với ca sĩ', icon: <IconDuet /> },
-  { to: '/thanh', label: 'Luyện thanh', icon: <IconVoice /> },
-  { to: '/hat', label: 'Hát theo nốt', icon: <IconMic /> },
-  { to: '/dan', label: 'Đoán nốt', icon: <IconKeys /> },
-  { to: '/hoc', label: 'Nhạc lý', icon: <IconBook /> },
-  { to: '/hoc-nhac', label: 'Học nhạc', icon: <IconNotes /> },
-  { to: '/kien-thuc', label: 'Kiến thức âm nhạc', icon: <IconGlobe /> },
-];
+// Khung web: menu + vùng nội dung. Danh sách mục và trang nằm ở sections.tsx.
+const ROUTES = [...SECTIONS.flatMap(s => [[s.path, s.page] as const, ...(s.sub ?? [])]), ...HIDDEN_ROUTES];
 
 export default function App() {
   const main = useRef<HTMLElement>(null);
@@ -35,26 +15,17 @@ export default function App() {
       <aside className="side">
         <div className="brand"><i>♪</i>Cảm âm</div>
         <nav className="nav">
-          {NAV.map(n => <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.icon}{n.label}</NavLink>)}
+          {SECTIONS.map(s => <NavLink key={s.path} to={s.path} end={s.path === '/'}>{s.icon}{s.label}</NavLink>)}
         </nav>
       </aside>
       <main className="main" ref={main}>
         <Account />
-        <Routes>
-          <Route path="/" element={<ScorePage />} />
-          <Route path="/ca-si" element={<SingerPage />} />
-          <Route path="/thanh" element={<VocalPage />} />
-          <Route path="/hat" element={<SingPage />} />
-          <Route path="/dan" element={<EarPage />} />
-          <Route path="/hoc" element={<CoursesPage />} />
-          <Route path="/hoc/:id" element={<LessonPage />} />
-          <Route path="/hoc-nhac" element={<HocNhacPage />} />
-          <Route path="/hoc-nhac/:nhom" element={<HocNhacPage />} />
-          <Route path="/hoc-nhac/:nhom/:bai" element={<HocNhacLessonPage />} />
-          <Route path="/kien-thuc" element={<KnowledgePage />} />
-          <Route path="/rieng-tu" element={<PrivacyPage />} />
-          <Route path="*" element={<ScorePage />} />
-        </Routes>
+        <Suspense fallback={<div className="page"><p className="muted">Đang tải…</p></div>}>
+          <Routes>
+            {ROUTES.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}
+            <Route path="*" element={<Fallback />} />
+          </Routes>
+        </Suspense>
         <footer className="foot"><Link to="/rieng-tu">Chính sách quyền riêng tư</Link><span>Xử lý âm thanh ngay trên máy bạn</span></footer>
       </main>
     </div>

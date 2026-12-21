@@ -4,7 +4,7 @@
 import { firebaseBackend } from './backend/firebase';
 import type { Entry, SyncBackend } from './backend/types';
 import { firebaseConfig } from './firebaseConfig';
-import { KEYS, SYNC_KEYS, saveRemote, setSaveHook, stamp } from './storage';
+import { MERGE, SYNC_KEYS, saveRemote, setSaveHook, stamp } from './storage';
 
 export type SyncState = { user: { name: string; email: string; photo: string | null } | null; status: 'off' | 'idle' | 'syncing' | 'error'; msg?: string };
 let state: SyncState = { user: null, status: firebaseConfig ? 'idle' : 'off' };
@@ -37,7 +37,6 @@ function flush() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 window.addEventListener('pagehide', flush);
 
-const LISTS = new Set([KEYS.history, KEYS.vocal]);
 const LINKED = 'dong-bo-tai-khoan'; // tài khoản đã từng gộp dữ liệu trên máy này
 
 /** Gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy. */
@@ -46,12 +45,13 @@ function merge(key: string, local: string | null, remote: string | null): string
   if (remote == null) return local;
   try {
     const a = JSON.parse(local), b = JSON.parse(remote);
-    if (LISTS.has(key) && Array.isArray(a) && Array.isArray(b)) {
+    const rule = MERGE[key];
+    if (rule === 'list' && Array.isArray(a) && Array.isArray(b)) {
       const seen = new Set<string>(); const out: unknown[] = [];
       for (const x of [...a, ...b]) { const s = JSON.stringify(x); if (!seen.has(s)) { seen.add(s); out.push(x); } }
       return JSON.stringify(out.slice(0, 100));
     }
-    if (key === KEYS.lessons) {
+    if (rule === 'quiz') {
       const o = { ...b };
       for (const [id, p] of Object.entries(a as Record<string, { done: boolean; best: number }>)) {
         const q = o[id];
@@ -59,12 +59,12 @@ function merge(key: string, local: string | null, remote: string | null): string
       }
       return JSON.stringify(o);
     }
-    if (key === KEYS.music) {
+    if (rule === 'done') {
       const o = { ...b };
       for (const [id, p] of Object.entries(a as Record<string, { done: boolean }>)) o[id] = o[id]?.done && !p.done ? o[id] : p;
       return JSON.stringify(o);
     }
-    if (key === KEYS.sing || key === KEYS.ear) return (a.tries ?? 0) >= (b.tries ?? 0) ? local : remote;
+    if (rule === 'tries') return (a.tries ?? 0) >= (b.tries ?? 0) ? local : remote;
   } catch { /* dữ liệu hỏng thì lấy bản trên tài khoản */ }
   return remote;
 }
