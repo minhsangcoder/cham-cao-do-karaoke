@@ -9,8 +9,16 @@ import { drawVocal } from './draw';
 import { useVocalSession, type VocalResult } from './useVocalSession';
 import SettingsPanel from './SettingsPanel';
 import ResultCard from './ResultCard';
+import ReviewCard from '../../components/ReviewCard';
+import { promptFor, reviewFor } from './review';
 import HistoryTable, { type HistItem } from './HistoryTable';
 import css from './LuyenThanh.module.css';
+
+/** Nhận xét chi tiết sau buổi luyện. */
+function VocalReview({ sum, name }: { sum: VocalResult; name: string }) {
+  const rv = reviewFor(sum);
+  return <ReviewCard rv={rv} prompt={() => promptFor(sum, name, rv)} />;
+}
 
 export default function VocalPage() {
   const [range, setRange] = useStored(KEYS.voice, { v: '48,67' });
@@ -60,6 +68,7 @@ export default function VocalPage() {
       </div>
 
       {sum && <ResultCard sum={sum} />}
+      {sum && <VocalReview sum={sum} name={cfg.v.name} />}
       <SettingsPanel cfg={cfg} range={range.v} disabled={running} set={p => setSettings(s => ({ ...s, ...p }))} setRange={v => setRange({ v })} />
       <HistoryTable hist={hist} />
     </div>

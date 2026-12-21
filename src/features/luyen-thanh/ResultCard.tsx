@@ -1,12 +1,9 @@
-// Kết quả sau một buổi luyện thanh: điểm, nốt đạt, lệch trung bình và điểm từng lượt.
+// Kết quả sau một buổi luyện thanh: điểm, nốt đạt, lệch trung bình và điểm từng lượt (nhận xét ở review.ts).
 import { noteName } from '../../lib/audio';
 import type { VocalResult } from './useVocalSession';
 import css from './LuyenThanh.module.css';
 
 const avgLabel = (c: number | null) => c == null ? 'chưa đo được' : c < -15 ? 'thường hát thấp' : c > 15 ? 'thường hát cao' : 'lệch trung bình';
-const advice = (p: number) => p >= 80 ? 'Rất tốt. Thử tăng tốc độ hoặc thêm lượt cao hơn.'
-  : p >= 50 ? 'Khá. Xem lượt nào điểm thấp: nếu là lượt cao thì đó là chỗ giọng bắt đầu căng.'
-  : 'Thử chậm lại (tốc độ 0,75) và bật đàn hát cùng để bám nốt dễ hơn.';
 
 export default function ResultCard({ sum }: { sum: VocalResult }) {
   return (
@@ -29,7 +26,6 @@ export default function ResultCard({ sum }: { sum: VocalResult }) {
           );
         })}
       </div>
-      <p className="small muted">{advice(sum.percent)}</p>
     </section>
   );
 }
