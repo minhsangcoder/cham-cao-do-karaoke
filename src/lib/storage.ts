@@ -11,6 +11,7 @@ export const KEYS = {
   vocal: 'luyen-thanh-lich-su',
   voice: 'luyen-hat-giong',
   music: 'hoc-nhac-tien-do',
+  musicQuiz: 'hoc-nhac-bai-tap',
   sfx: 'sfx-thu-vien',
 };
 /**
@@ -28,6 +29,7 @@ export const MERGE: Partial<Record<string, MergeRule>> = {
   [KEYS.sfx]: 'list',
   [KEYS.lessons]: 'quiz',
   [KEYS.music]: 'done',
+  [KEYS.musicQuiz]: 'quiz',
   [KEYS.sing]: 'tries',
   [KEYS.ear]: 'tries',
 };

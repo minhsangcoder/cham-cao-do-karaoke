@@ -4,6 +4,7 @@ import { ITEMS, groupOf, lessonPath } from '../../content/hoc-nhac';
 import { getReadProgress, setRead } from './progress';
 import { HOME, SO_TAY, SO_TAY_INFO } from './paths';
 import { useRemoteVersion } from '../../lib/storage';
+import ExerciseSection from './ExerciseSection';
 import css from './HocNhac.module.css';
 
 const PAGE = import.meta.env.BASE_URL + 'hoc-nhac/index.html';
@@ -71,6 +72,7 @@ export default function HocNhacLessonPage() {
       </header>
       <iframe ref={frame} className={css.frame} style={height ? { height } : undefined} src={first} scrolling="no" title={item.title} allow="microphone; autoplay; fullscreen"
         onLoad={() => { loaded.current = true; showRef.current(); }} />
+      <ExerciseSection key={item.id} item={item} next={next} onChange={() => rerender(x => x + 1)} />
     </div>
   );
 }

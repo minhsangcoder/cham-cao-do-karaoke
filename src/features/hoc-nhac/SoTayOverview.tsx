@@ -2,7 +2,7 @@
 import { Link } from 'react-router-dom';
 import { GROUPS, ITEMS, itemsOf, lessonPath } from '../../content/hoc-nhac';
 import { getReadProgress } from './progress';
-import { HOME, SO_TAY_INFO } from './paths';
+import { HOME, ON_TAP, SO_TAY_INFO } from './paths';
 import ProgressCard from './ProgressCard';
 import css from './HocNhac.module.css';
 
@@ -32,6 +32,10 @@ export default function SoTayOverview() {
           );
         })}
       </div>
+      <Link to={ON_TAP} className={`card hover row between ${css.reviewCard}`}>
+        <div><b>Ôn tập</b><p className="small muted">Câu hỏi trộn ngẫu nhiên từ bài tập của các bài, chọn phần muốn ôn và số câu.</p></div>
+        <span className="btn">Ôn tập</span>
+      </Link>
     </div>
   );
 }
