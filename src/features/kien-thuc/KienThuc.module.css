@@ -7,3 +7,7 @@
 .genre[open] summary h3::after { content: " −"; }
 .body { padding: 0 20px 20px; max-width: none; gap: 12px; }
 .body a { color: var(--accent); white-space: nowrap; }
+/* Ô tìm kiếm và ô sắp xếp nằm cùng hàng, xuống dòng trên điện thoại */
+.tools { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 8px; }
+.tools select { padding-right: 44px; }
+@media (max-width: 640px) { .tools { grid-template-columns: minmax(0, 1fr); } }

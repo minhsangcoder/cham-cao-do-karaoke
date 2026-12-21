@@ -11,7 +11,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `luyen-thanh/` (`/thanh`): `VocalPage` (ghép), `useVocalSession.ts` (chạy buổi luyện: micro, hẹn giờ đàn, chấm, đổi hướng), `settings.ts` (cài đặt + giá trị suy ra), `score.ts` (lịch nốt, chấm điểm), `draw.ts` (vẽ canvas), `SettingsPanel`, `ResultCard`, `HistoryTable`.
   - `hat-theo-not/` (`/hat`), `doan-not/` (`/dan`): mỗi mục một trang.
   - `hoc-nhac/` (`/hoc-nhac`): trang đầu cho chọn 1 trong 2 khóa (`HocNhacPage`). Khóa **Sổ tay** (`/hoc-nhac/so-tay`: `SoTayOverview`, `GroupView`, `HocNhacLessonPage` nhúng iframe tự cao theo nội dung) và khóa **Nhạc lý căn bản** (`/hoc-nhac/kiem-tra`) (`KiemTraPage`, `KiemTraLessonPage`, `LessonBlocks`, `QuizQuestion`). Bài tập cuối mỗi bài sổ tay: `ExerciseSection`; **Ôn tập** (`/hoc-nhac/on-tap`): `OnTapPage` + `reviewPool.ts`. `QuizRunner` làm một bộ câu hỏi (dùng chung), `shuffle.ts` xáo đáp án. `paths.ts`: đường dẫn. `progress.ts`: tiến độ (đọc, kiểm tra, bài tập).
-  - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu).
+  - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu), `sort.ts` (sắp xếp theo năm `start` hoặc tên).
   - `sfx/` (`/sfx`): tạo tiếng hiệu ứng cho game. `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn (nhóm hành động / puzzle), `sequence.ts` chuỗi combo và nhạc ngắn, `pack.ts` + `zip.ts` tải cả bộ ZIP, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu (khóa `sfx-thu-vien`); giao diện `SfxPage`, `ParamSliders`, `WaveView`, `SeriesPanel`, `SfxLibrary`.
   - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
 - `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account`, `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe).
@@ -33,7 +33,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 ## Làm việc thường gặp
 - **Thêm mục mới**: tạo `src/features/<muc>/<Ten>Page.tsx` (export default) và `<Muc>.module.css`, thêm icon vào `components/Icons.tsx` nếu cần, thêm một dòng vào `SECTIONS` trong `src/sections.tsx`.
 - **Thêm bài Nhạc lý (có kiểm tra)**: tạo file trong `src/content/nhac-ly/lessons/` theo kiểu `Lesson` (`content/nhac-ly/types.ts`), thêm vào `LESSONS` ở `content/nhac-ly/index.ts`. Bài tự hiện trong nhóm Kiểm tra nhạc lý.
-- **Thêm dòng nhạc**: thêm vào mảng `genres` trong file nước đó ở `src/content/kien-thuc/`.
+- **Thêm dòng nhạc**: thêm vào mảng `genres` trong file nước đó ở `src/content/kien-thuc/`, nhớ điền `start` (năm ra đời) để sắp xếp đúng.
 - **Lưu dữ liệu người dùng**: thêm khóa vào `KEYS` trong `lib/storage.ts` (tự đồng bộ khi đăng nhập), chọn cách gộp trong `MERGE` nếu là tiến độ. Dùng `useStored` / `useStoredList`. **Không đổi tên khóa cũ** (mất dữ liệu người dùng).
 - **Đổi đường dẫn**: giữ link cũ chạy được bằng một chuyển hướng trong `HIDDEN_ROUTES` (`sections.tsx`), như `/hoc` → `/hoc-nhac/kiem-tra`.
 - **Cần micro**: dùng `openMic()` / `closeMic()` / `MIC_ERROR` ở `lib/mic.ts`, không gọi `getUserMedia` trực tiếp.

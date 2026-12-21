@@ -3,6 +3,7 @@ export interface Genre {
   id: string;
   name: string;
   period: string;            // thời kỳ ra đời, ví dụ "1938–1954"
+  start: number;             // năm bắt đầu (ước lượng) để sắp xếp; nhạc truyền thống lâu đời dùng số nhỏ như 1000
   summary: string;           // một hai câu: dòng nhạc là gì
   sound?: string;            // đặc điểm âm nhạc
   themes?: string;           // chủ đề lời
