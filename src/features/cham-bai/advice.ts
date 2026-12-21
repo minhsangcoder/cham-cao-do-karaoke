@@ -20,18 +20,6 @@ export function rowNote(r: PhraseRow, all: Analysis) {
   return n.join(', ');
 }
 
-/** Lời khuyên cho cả bài. */
-export function adviceFor(res: Analysis) {
-  const advice: string[] = [];
-  if (res.lech <= -35) advice.push('Bạn hát thấp hơn beat. Nếu thấy tông gốc cao, hạ beat 1 tông (-1). Nếu không, đeo tai nghe để nghe beat rõ hơn rồi bám theo.');
-  if (res.lech >= 35) advice.push('Bạn hát cao hơn beat. Thử nâng beat 1 tông (+1), hoặc nghe kỹ nốt đầu câu trước khi vào.');
-  if (res.even < 70) advice.push('Nốt còn chênh vênh. Tập giữ hơi đều ở cuối câu, luyện thêm ở mục Hát theo nốt.');
-  const worst = res.rows.filter(x => x.len >= 1).slice().sort((a, b) => (a.even - b.even) || (Math.abs(b.cents - res.lech) - Math.abs(a.cents - res.lech))).slice(0, 2);
-  if (worst.length) advice.push('Câu nên tập lại: ' + worst.map(x => fmt(x.t) + (res.mixed ? '' : ' trên karaoke')).join(' và ') + '.');
-  if (Math.abs(res.lech) <= 15 && res.even >= 75) advice.push('Bài này hợp giọng bạn: đúng tông và giữ nốt khá vững.');
-  return advice;
-}
-
 /** Bài hợp giọng nhất trong lịch sử: lệch ít, giữ nốt đều. */
 export const bestOf = (hist: HistItem[]) =>
   hist.length > 1 ? hist.slice().sort((a, b) => (Math.abs(a.lech) - a.even / 4) - (Math.abs(b.lech) - b.even / 4))[0] : null;

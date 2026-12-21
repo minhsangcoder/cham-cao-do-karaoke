@@ -1,32 +1,30 @@
-// Thẻ "Nhận xét": lời nhận xét viết bằng luật và nút chép kết quả để hỏi thêm AI.
+// Thẻ "Nhận xét" dùng chung: lời nhận xét viết bằng luật và nút chép kết quả để hỏi thêm AI.
 import { useState } from 'react';
-import type { CompareResult } from './compare';
-import { promptFor, reviewFor } from './review';
-import css from './SoVoiCaSi.module.css';
+import type { Review } from '../lib/review';
 
-function Group({ title, items, cls }: { title: string; items: string[]; cls?: string }) {
+function Group({ title, items, warn }: { title: string; items: string[]; warn?: boolean }) {
   if (!items.length) return null;
   return (
-    <div className={cls}>
+    <div className={warn ? 'review-warn' : undefined}>
       <h3>{title}</h3>
       <ul className="bullets">{items.map(x => <li key={x}>{x}</li>)}</ul>
     </div>
   );
 }
 
-export default function ReviewCard({ r, off }: { r: CompareResult; off: number }) {
-  const rv = reviewFor(r, off);
+/** prompt: đoạn chữ tóm tắt số liệu, được chép khi bấm nút. */
+export default function ReviewCard({ rv, prompt }: { rv: Review; prompt: () => string }) {
   const [copied, setCopied] = useState('');
   async function copy() {
-    try { await navigator.clipboard.writeText(promptFor(r, off, rv)); setCopied('Đã chép. Dán vào Claude hoặc ChatGPT để hỏi thêm.'); }
+    try { await navigator.clipboard.writeText(prompt()); setCopied('Đã chép. Dán vào Claude hoặc ChatGPT để hỏi thêm.'); }
     catch { setCopied('Trình duyệt không cho chép, thử lại trên máy khác.'); }
     setTimeout(() => setCopied(''), 4000);
   }
   return (
     <section className="card stack">
       <h2>Nhận xét</h2>
-      <p className={rv.reliable ? css.verdict : css.verdictWarn}>{rv.verdict}</p>
-      <Group title="Vì sao kết quả có thể chưa đúng" items={rv.warnings} cls={css.warnBox} />
+      <p className={rv.reliable ? 'review-verdict' : 'review-verdict warn'}>{rv.verdict}</p>
+      <Group title="Vì sao kết quả có thể chưa đúng" items={rv.warnings} warn />
       <Group title="Điểm tốt" items={rv.good} />
       <Group title="Cần sửa" items={rv.fix} />
       <Group title="Nên tập" items={rv.practice} />
