@@ -11,6 +11,7 @@ export const KEYS = {
   vocal: 'luyen-thanh-lich-su',
   voice: 'luyen-hat-giong',
   music: 'hoc-nhac-tien-do',
+  sfx: 'sfx-thu-vien',
 };
 /**
  * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
@@ -24,6 +25,7 @@ export type MergeRule = 'list' | 'quiz' | 'done' | 'tries';
 export const MERGE: Partial<Record<string, MergeRule>> = {
   [KEYS.history]: 'list',
   [KEYS.vocal]: 'list',
+  [KEYS.sfx]: 'list',
   [KEYS.lessons]: 'quiz',
   [KEYS.music]: 'done',
   [KEYS.sing]: 'tries',

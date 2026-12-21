@@ -3,7 +3,7 @@
 // Trang chỉ được tải khi người dùng mở mục đó (lazy), nên thêm mục không làm web nặng lúc mở.
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
-import { IconBook, IconDuet, IconGlobe, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
+import { IconBook, IconDuet, IconGame, IconGlobe, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType>;
 
@@ -34,6 +34,7 @@ export const SECTIONS: Section[] = [
     sub: [['/hoc-nhac/:nhom', HocNhacPage], ['/hoc-nhac/:nhom/:bai', lazy(() => import('./pages/HocNhacLessonPage'))]],
   },
   { path: '/kien-thuc', label: 'Kiến thức âm nhạc', icon: <IconGlobe />, page: lazy(() => import('./pages/KnowledgePage')) },
+  { path: '/sfx', label: 'Tạo SFX', icon: <IconGame />, page: lazy(() => import('./pages/SfxPage')) },
 ];
 
 /** Trang không có trên menu. */

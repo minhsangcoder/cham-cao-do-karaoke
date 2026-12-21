@@ -16,6 +16,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `pitchCore.js`: lõi chấm bài hát (có test `npm run test:core`). `vocalScore.ts`: chấm luyện thanh. `singerCompare.ts` + `sepWorker.ts`: so với ca sĩ (tách giọng AI).
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa) và `MERGE` (cách gộp khi đồng bộ). `sync.ts` + `backend/`: đồng bộ Firebase.
   - `progress.ts`, `hocNhacProgress.ts`: tiến độ học.
+  - `sfx/`: mục "Tạo SFX" (tiếng hiệu ứng cho game). `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu. Giao diện con ở `components/sfx/`.
 - `public/hoc-nhac/`: mục "Học nhạc" (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`.
 - `DESIGN.md`: quy tắc giao diện. Biến CSS ở đầu `src/index.css`.
 
