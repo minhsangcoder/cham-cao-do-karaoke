@@ -24,7 +24,7 @@ function separate(left: Float32Array, right: Float32Array, onMsg: Step): Promise
 /** Đọc file, cắt đoạn [from, to] giây (null = cả bài), tách giọng. Trả về giọng 22050 Hz và giây bắt đầu đoạn. */
 export async function aiVocals(file: File, from: number | null, to: number | null, step: Step) {
   step('Đọc âm thanh bài gốc', 0);
-  let [l, r] = await decodeStereo(file, 44100);
+  let [l, r] = await decodeStereo(file, 44100, t => step(t, 0));
   const a = Math.max(0, Math.floor((from ?? 0) * 44100)), b = to == null ? l.length : Math.min(l.length, Math.ceil(to * 44100));
   l = l.slice(a, b); r = r.slice(a, b);
   const v = await separate(l, r, step);

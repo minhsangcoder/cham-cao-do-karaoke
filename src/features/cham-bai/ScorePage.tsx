@@ -41,9 +41,9 @@ export default function ScorePage() {
     setBusy(true);
     try {
       step('Đọc âm thanh từ file giọng hát', 0);
-      const a = await decodeFile(sing, PitchCore.SR).catch(() => { throw new Error('Không đọc được âm thanh trong file giọng hát. Thử file .mp4, .m4a, .mp3 hoặc .wav.'); });
+      const a = await decodeFile(sing, PitchCore.SR, t => step(t, 0));
       let b: Float32Array | null = null;
-      if (mode === 2 && kar) { step('Đọc âm thanh từ file karaoke', 0); b = await decodeFile(kar, PitchCore.SR).catch(() => { throw new Error('Không đọc được âm thanh trong file karaoke.'); }); }
+      if (mode === 2 && kar) { step('Đọc âm thanh từ file karaoke', 0); b = await decodeFile(kar, PitchCore.SR, t => step(t, 0)); }
       const r = await PitchCore.analyze(a, b, st, step);
       const out: Result = { ...r, name: song.trim() || sing.name.replace(/\.[^.]+$/, ''), date: new Date().toLocaleDateString('vi-VN') };
       setRes(out);

@@ -1,3 +1,4 @@
+import { decodeAudio } from './decode';
 // Âm thanh dùng chung: tiếng đàn tổng hợp và đo cao độ thời gian thực từ micro.
 export const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const SOL = ['Đô', 'Đô#', 'Rê', 'Rê#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
@@ -61,18 +62,17 @@ export function yin(buf: Float32Array, sr: number): number | null {
   return 69 + 12 * Math.log2(sr / (best + (den ? 0.5 * (a - c) / den : 0)) / 440);
 }
 
-/** Đọc file video/âm thanh thành mảng mono 22050 Hz. */
-export async function decodeFile(file: File, sr: number): Promise<Float32Array> {
-  const buf = await file.arrayBuffer();
-  const ab = await new OfflineAudioContext(1, 1, sr).decodeAudioData(buf);
+/** Đọc file video/âm thanh thành mảng mono ở tần số sr. */
+export async function decodeFile(file: File, sr: number, onStep?: (t: string) => void): Promise<Float32Array> {
+  const ab = await decodeAudio(file, sr, 1, onStep);
   const out = new Float32Array(ab.length);
   for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < ab.length; i++) out[i] += d[i] / ab.numberOfChannels; }
   return out;
 }
 
 /** Đọc file thành hai kênh trái/phải ở tần số lấy mẫu sr (dùng cho tách giọng, cần 44100 Hz stereo). */
-export async function decodeStereo(file: File, sr: number): Promise<[Float32Array, Float32Array]> {
-  const ab = await new OfflineAudioContext(2, 1, sr).decodeAudioData(await file.arrayBuffer());
+export async function decodeStereo(file: File, sr: number, onStep?: (t: string) => void): Promise<[Float32Array, Float32Array]> {
+  const ab = await decodeAudio(file, sr, 2, onStep);
   const l = ab.getChannelData(0).slice(), r = ab.numberOfChannels > 1 ? ab.getChannelData(1).slice() : l.slice();
   return [l, r];
 }
