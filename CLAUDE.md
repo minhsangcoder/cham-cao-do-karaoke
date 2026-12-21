@@ -11,6 +11,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `luyen-thanh/` (`/thanh`): `VocalPage` (ghép), `useVocalSession.ts` (chạy buổi luyện: micro, hẹn giờ đàn, chấm, đổi hướng), `settings.ts` (cài đặt + giá trị suy ra), `score.ts` (lịch nốt, chấm điểm), `draw.ts` (vẽ canvas), `SettingsPanel`, `ResultCard`, `HistoryTable`.
   - `hat-theo-not/` (`/hat`), `doan-not/` (`/dan`): mỗi mục một trang.
   - `hoc-nhac/` (`/hoc-nhac`): trang đầu cho chọn 1 trong 2 khóa (`HocNhacPage`). Khóa **Sổ tay** (`/hoc-nhac/so-tay`: `SoTayOverview`, `GroupView`, `HocNhacLessonPage` nhúng iframe tự cao theo nội dung) và khóa **Nhạc lý căn bản** (`/hoc-nhac/kiem-tra`) (`KiemTraPage`, `KiemTraLessonPage`, `LessonBlocks`, `QuizQuestion`). Bài tập cuối mỗi bài sổ tay: `ExerciseSection`; **Ôn tập** (`/hoc-nhac/on-tap`): `OnTapPage` + `reviewPool.ts`. `QuizRunner` làm một bộ câu hỏi (dùng chung), `shuffle.ts` xáo đáp án. `paths.ts`: đường dẫn. `progress.ts`: tiến độ (đọc, kiểm tra, bài tập).
+  - `nhac-cu/` (`/nhac-cu`): Học chơi nhạc cụ. `NhacCuPage` (chọn khóa Piano/Guitar, và `/nhac-cu/:khoa` danh sách bài), `NhacCuLessonPage` (`/nhac-cu/:khoa/:bai`, đọc + kiểm tra). `InstrumentBlocks` hiện khối bài (khối thường mượn `hoc-nhac/LessonBlocks`, thêm `ChordDiagram` sơ đồ hợp âm, tab, `Staff` khuông nhạc). Dùng lại `QuizRunner`, `ProgressCard` của hoc-nhac. `progress.ts`: điểm lưu ở khóa `KEYS.instrument`, mã bài dạng `piano/<bai>`.
   - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu), `sort.ts` (sắp xếp theo năm `start` hoặc tên).
   - `sfx/` (`/sfx`): tạo tiếng hiệu ứng cho game. `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn (nhóm hành động / puzzle), `sequence.ts` chuỗi combo và nhạc ngắn, `pack.ts` + `zip.ts` tải cả bộ ZIP, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu (khóa `sfx-thu-vien`); giao diện `SfxPage`, `ParamSliders`, `WaveView`, `SeriesPanel`, `SfxLibrary`.
   - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
@@ -18,6 +19,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 - `src/content/`: **nội dung dạng dữ liệu**, không có giao diện, mỗi mục một thư mục con.
   - `nhac-ly/`: bài Nhạc lý căn bản (`lessons/*.ts`, `index.ts`, `types.ts`), hiện trong nhóm Kiểm tra nhạc lý.
   - `hoc-nhac/`: tên và thứ tự 7 nhóm sổ tay (`index.ts`); `muc.gen.ts` là file sinh tự động. `bai-tap/`: bài tập và câu hỏi của từng bài sổ tay, mỗi phần một file, soạn bằng `chon()` / `bam()` ở `tao.ts` (đáp án đúng đặt đầu, lúc hiện tự xáo).
+  - `nhac-cu/`: khóa Piano (`piano/`) và Guitar (`guitar/`), mỗi bài một file, thứ tự ở `index.ts` của từng khóa. Kiểu ở `types.ts` (thêm khối `chords`, `tab`, `staff`). `tao.ts`: `chon`/`bam` cho câu hỏi, `nghe` câu hỏi có tiếng, `notes`/`quat`/`tiet`/`rai` tạo âm thanh guitar. Thế bấm hợp âm ở `guitar/hop-am.ts`.
   - `kien-thuc/`: dòng nhạc, mỗi nước một file (`viet-nam.ts`, `my.ts`...), kiểu ở `types.ts`.
   - `vocalises.ts`: mẫu luyện thanh, âm để hát, tầm giọng.
 - `src/lib/`: phần dùng chung, không có giao diện.

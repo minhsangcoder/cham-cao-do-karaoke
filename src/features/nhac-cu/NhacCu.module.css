@@ -1,0 +1,40 @@
+/* Mục Học chơi nhạc cụ (Piano, Guitar) */
+
+/* Trang chọn khóa và danh sách bài */
+.courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.course { text-decoration: none; gap: 12px; padding: 28px; }
+.course :global(.btn) { justify-self: start; margin-top: 4px; }
+.lesson { text-decoration: none; gap: 10px; }
+
+/* Khối ví dụ trong bài */
+.example { background: var(--surface-2); border-radius: var(--r-card); padding: 16px; display: grid; gap: 12px; }
+.tab { margin: 0; overflow-x: auto; font: 600 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--text); background: var(--card); border-radius: var(--r-sm); padding: 12px 14px; }
+
+/* Sơ đồ hợp âm guitar */
+.chords { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.chord { flex-direction: column; gap: 6px; padding: 12px 8px; border-radius: var(--r-card); background: var(--card); height: auto; }
+.chord:hover { background: var(--card-hover); box-shadow: var(--shadow-md); }
+.chord b { font-size: 18px; }
+.chord svg { width: 100%; max-width: 170px; }
+.line { stroke: var(--muted); stroke-width: 1.2; }
+.nut { fill: var(--text); }
+.dot { fill: var(--accent); }
+.open { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.mark { fill: var(--text); font: 700 17px var(--font); text-anchor: middle; }
+.finger { fill: var(--accent-ink); font: 800 10px var(--font); text-anchor: middle; }
+.fretNo { fill: var(--muted); font: 700 11px var(--font); }
+
+/* Khuông nhạc */
+.staffWrap { display: grid; gap: 10px; justify-items: start; }
+.staff { max-width: 100%; height: auto; background: var(--card); border-radius: var(--r-sm); }
+.clefSol { fill: var(--text); font: 56px serif; }
+.clefFa { fill: var(--text); font: 32px serif; }
+.note { cursor: pointer; }
+.note:hover .head { fill: var(--text); }
+.head { fill: var(--accent); }
+.noteName { fill: var(--muted-2); font: 600 10px var(--font); text-anchor: middle; }
+
+/* Thân bài: nút nghe nổi rõ trên nền thẻ, biểu tượng phát cỡ vừa */
+.body button:not([class]) { background: var(--card); }
+.body button:not([class]):hover { background: var(--card-hover); }
+.body button > svg:first-child { width: 18px; height: 18px; flex: none; }

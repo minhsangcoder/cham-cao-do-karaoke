@@ -13,6 +13,7 @@ export const KEYS = {
   music: 'hoc-nhac-tien-do',
   musicQuiz: 'hoc-nhac-bai-tap',
   sfx: 'sfx-thu-vien',
+  instrument: 'nhac-cu-tien-do',
 };
 /**
  * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
@@ -30,6 +31,7 @@ export const MERGE: Partial<Record<string, MergeRule>> = {
   [KEYS.lessons]: 'quiz',
   [KEYS.music]: 'done',
   [KEYS.musicQuiz]: 'quiz',
+  [KEYS.instrument]: 'quiz',
   [KEYS.sing]: 'tries',
   [KEYS.ear]: 'tries',
 };

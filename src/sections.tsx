@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconDuet, IconGame, IconGlobe, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
+import { IconDuet, IconGame, IconGlobe, IconGuitar, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -18,6 +18,7 @@ export interface Section {
 
 const ScorePage = lazy(() => import('./features/cham-bai/ScorePage'));
 const HocNhacPage = lazy(() => import('./features/hoc-nhac/HocNhacPage'));
+const NhacCuPage = lazy(() => import('./features/nhac-cu/NhacCuPage'));
 
 /** Thứ tự ở đây là thứ tự trên menu. */
 export const SECTIONS: Section[] = [
@@ -35,6 +36,13 @@ export const SECTIONS: Section[] = [
       ['/hoc-nhac/on-tap', lazy(() => import('./features/hoc-nhac/OnTapPage'))],
       ['/hoc-nhac/:nhom', HocNhacPage],
       ['/hoc-nhac/:nhom/:bai', lazy(() => import('./features/hoc-nhac/HocNhacLessonPage'))],
+    ],
+  },
+  {
+    path: '/nhac-cu', label: 'Học chơi nhạc cụ', icon: <IconGuitar />, page: NhacCuPage,
+    sub: [
+      ['/nhac-cu/:khoa', NhacCuPage],
+      ['/nhac-cu/:khoa/:bai', lazy(() => import('./features/nhac-cu/NhacCuLessonPage'))],
     ],
   },
   { path: '/kien-thuc', label: 'Kiến thức âm nhạc', icon: <IconGlobe />, page: lazy(() => import('./features/kien-thuc/KnowledgePage')) },
