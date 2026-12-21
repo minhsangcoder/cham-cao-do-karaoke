@@ -41,6 +41,7 @@ export default function PrivacyPage() {
           <li><b>GitHub Pages:</b> nơi chứa web.</li>
           <li><b>Google Fonts:</b> tải font chữ.</li>
           <li><b>Hugging Face:</b> tải mô hình AI tách giọng (chỉ khi bạn dùng tính năng này, tải một lần).</li>
+          <li><b>jsDelivr:</b> tải bộ chuyển đổi định dạng âm thanh (chỉ khi tệp bạn chọn là định dạng trình duyệt không tự đọc được, ví dụ ghi âm Lossless của iPhone). Tệp của bạn vẫn được chuyển ngay trên máy, không gửi đi.</li>
           <li><b>Firebase (Google):</b> đăng nhập và đồng bộ (chỉ khi bạn đăng nhập).</li>
         </ul>
         <p>Như mọi trang web, các dịch vụ này có thể ghi nhận địa chỉ IP và loại trình duyệt khi tải tài nguyên, theo chính sách riêng của họ. Web không đặt cookie quảng cáo hay công cụ theo dõi nào.</p>

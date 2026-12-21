@@ -20,16 +20,16 @@ export async function runCompare(x: CompareInput, step: Step): Promise<CompareOu
     user = (await aiVocals(x.mine, null, null, (t, p) => step('Bản của bạn: ' + t.toLowerCase(), p))).voice;
   } else {
     step('Đọc âm thanh bản bạn hát', 0);
-    user = await decodeFile(x.mine, SR).catch(() => { throw new Error('Không đọc được file bạn hát. Thử .mp4, .m4a, .mp3 hoặc .wav.'); });
+    user = await decodeFile(x.mine, SR, t => step(t, 0));
   }
   const userDur = user.length / SR;
   // 2. giọng ca sĩ
   let singer: Float32Array, offset = 0;
   if (x.src === 'acapella') {
-    step('Đọc giọng ca sĩ', 0); singer = await decodeFile(x.orig, SR);
+    step('Đọc giọng ca sĩ', 0); singer = await decodeFile(x.orig, SR, t => step(t, 0));
   } else if (x.src === 'minus') {
     step('Đọc bài gốc và karaoke', 0);
-    const [o, k] = await Promise.all([decodeFile(x.orig, SR), decodeFile(x.kar!, SR)]);
+    const [o, k] = await Promise.all([decodeFile(x.orig, SR, t => step(t, 0)), decodeFile(x.kar!, SR, t => step(t, 0))]);
     step('Trừ karaoke khỏi bài gốc', 0.5); await tick();
     singer = subtractKaraoke(o, k, SR);
   } else {
