@@ -1,0 +1,47 @@
+<!-- ===== Chế độ nhúng vào Cảm âm (thêm bởi scripts/hoc-nhac/import.py) =====
+     Mở trang với ?muc=<id> thì chỉ hiện mục đó, ẩn thanh bên; trang React lo mục lục và tiến độ.
+     Trao đổi với trang cha bằng postMessage:
+       cha → trang này: {type:'hoc-nhac:show', id, vid?, t?}  đổi sang mục khác (không tải lại trang)
+       trang này → cha: {type:'hoc-nhac:go', id, vid?, t?}    người học bấm link sang mục khác -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap');
+html.embed{--bg:#181818;--panel:#1f1f1f;--panel2:#2a2a2a;--line:#3d3d3d;--text:#fff;--muted:#b3b3b3;--accent:#ff6b4a;--hl:#ff6b4a}
+html.embed body{background:transparent;font-family:'Be Vietnam Pro','Helvetica Neue',Arial,sans-serif}
+html.embed #side,html.embed #menuBtn,html.embed .donebox,html.embed section>h2{display:none!important}
+html.embed main{margin:0;padding:0 0 40px;max-width:none}
+html.embed section{margin:0}
+html.embed section[hidden]{display:none!important}
+html.embed .key{background:rgba(255,107,74,.08)}
+html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+</style>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search); if(!q.has('muc')) return;
+  document.documentElement.classList.add('embed');
+  const secs=[...document.querySelectorAll('main section')], vsel=document.querySelector('#side .vsel');
+  let cur=null;
+  function show(id,vid,t){
+    const s=document.getElementById(id); if(!s||s.tagName!=='SECTION') return;
+    if(cur!==id){
+      try{ if(typeof stopSess==='function') stopSess(); }catch(e){}
+      try{ if(typeof MIC!=='undefined'&&MIC) document.getElementById('rmMic').click(); }catch(e){}
+      document.querySelectorAll('video').forEach(v=>{ try{ v.pause(); }catch(e){} });
+      secs.forEach(x=>{ x.hidden=x!==s; });
+      // ô chọn giọng mẫu nằm ở thanh bên (đã ẩn): đưa lên đầu những bài có nút 🎤
+      if(vsel){ if(s.textContent.includes('🎤')||s.querySelector('#room')) s.insertBefore(vsel,s.children[1]||null); else vsel.remove(); }
+      cur=id; window.scrollTo(0,0);
+    }
+    if(vid){ const a=document.createElement('a'); a.href='#'+id; a.dataset.vid=vid; a.dataset.t=t||0; a.hidden=true; s.appendChild(a); a.click(); a.remove(); }
+  }
+  // link sang mục khác: để trang cha đổi đường dẫn (giữ nút Quay lại của trình duyệt)
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]'); if(!a) return;
+    const id=a.getAttribute('href').slice(1), s=document.getElementById(id);
+    if(!s||s.tagName!=='SECTION'||id===cur) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    parent.postMessage({type:'hoc-nhac:go',id,vid:a.dataset.vid||null,t:a.dataset.t?+a.dataset.t:null},location.origin);
+  },true);
+  window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id,e.data.vid,e.data.t); });
+  show(q.get('muc'),q.get('vid'),q.get('t'));
+})();
+</script>
