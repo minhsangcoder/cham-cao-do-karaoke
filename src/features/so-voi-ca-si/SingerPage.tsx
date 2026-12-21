@@ -7,6 +7,7 @@ import TolSelect from '../../components/TolSelect';
 import { runCompare, type CompareOutput, type Src } from './runCompare';
 import ResultCard from './ResultCard';
 import PhraseTable from './PhraseTable';
+import ReviewCard from './ReviewCard';
 
 const SRC_HELP: Record<Src, string> = {
   ai: 'AI (htdemucs của Meta) tách giọng ca sĩ khỏi nhạc. Lần đầu phải tải mô hình khoảng 180 MB, nên dùng Wi-Fi; sau đó trình duyệt giữ lại. Máy có WebGPU (Chrome, Edge, Safari mới) tách nhanh, máy khác sẽ chậm.',
@@ -89,6 +90,7 @@ export default function SingerPage() {
         </div>
       </div>
 
+      {out && <ReviewCard r={out.res} off={out.offset} />}
       {out && <PhraseTable r={out.res} off={out.offset} tol={tol} />}
     </div>
   );
