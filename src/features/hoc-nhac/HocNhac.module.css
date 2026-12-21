@@ -1,0 +1,36 @@
+/* Mục Học nhạc (sổ tay + bài kiểm tra Nhạc lý căn bản) */
+
+/* Trang tổng và trang nhóm */
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.group { text-decoration: none; gap: 10px; }
+.groupHead { display: flex; gap: 12px; align-items: center; }
+.num { width: 36px; height: 36px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 800; flex: none; }
+.done .num { background: var(--accent); color: var(--accent-ink); }
+.list { display: grid; gap: 8px; }
+.item { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; }
+.item h3 { margin-bottom: 4px; }
+.overall { display: flex; gap: 14px; align-items: center; flex: 1 1 320px; }
+
+/* Vòng tiến độ, --p là phần trăm */
+.ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--card) 0); display: grid; place-items: center; flex: none; }
+.ring::after { content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); }
+
+/* Bài sổ tay (iframe) */
+.lessonPage { gap: 16px; }
+.lessonHead { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; }
+.frame { width: 100%; height: max(520px, calc(100dvh - 120px)); border: 0; border-radius: var(--r-card); background: transparent; display: block; }
+@media (max-width: 600px) {
+  .lessonHead :global(.btn), .lessonHead button { padding: 10px 14px; font-size: 13px; }
+}
+
+/* Bài kiểm tra Nhạc lý căn bản */
+.text { display: grid; gap: 12px; }
+.example { background: var(--surface-2); border-radius: var(--r-card); padding: 16px; display: grid; gap: 12px; }
+.playSmall { width: 40px; height: 40px; }
+.choice { display: grid; gap: 8px; }
+.choice button { justify-content: flex-start; text-align: left; border-radius: var(--r-card); padding: 14px 16px; font-weight: 600; line-height: 1.35; }
+.choice button.right { background: var(--accent); color: var(--accent-ink); }
+.choice button.wrong { background: #4a1c22; color: var(--negative); }
+.feedback { font-weight: 600; }
+.feedback span { font-weight: 400; }
+.score { font-size: 64px; }

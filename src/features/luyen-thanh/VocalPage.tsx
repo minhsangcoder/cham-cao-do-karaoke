@@ -1,0 +1,67 @@
+// Trang Luyện thanh: ghép cài đặt, khung vẽ, kết quả và lịch sử. Logic buổi luyện ở useVocalSession.ts.
+import { useEffect, useRef, useState } from 'react';
+import { newBus, noteName, playNote } from '../../lib/audio';
+import { KEYS, useStored, useStoredList } from '../../lib/storage';
+import { IconPlay } from '../../components/Icons';
+import { buildPlan } from './score';
+import { defaultSettings, derive, type VocalSettings } from './settings';
+import { drawVocal } from './draw';
+import { useVocalSession, type VocalResult } from './useVocalSession';
+import SettingsPanel from './SettingsPanel';
+import ResultCard from './ResultCard';
+import HistoryTable, { type HistItem } from './HistoryTable';
+import css from './LuyenThanh.module.css';
+
+export default function VocalPage() {
+  const [range, setRange] = useStored(KEYS.voice, { v: '48,67' });
+  const [settings, setSettings] = useState<VocalSettings>(() => defaultSettings(+range.v.split(',')[0]));
+  const cfg = derive(settings, range.v);
+  const [sum, setSum] = useState<VocalResult | null>(null);
+  const [hist, setHist] = useStoredList<HistItem>(KEYS.vocal);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const { running, live, err, start, stop } = useVocalSession(canvas, (res, c) => {
+    setSum(res);
+    setHist([{ name: c.v.name, date: new Date().toLocaleDateString('vi-VN'), percent: res.percent, hit: res.hit, total: res.total, avgCents: res.avgCents }, ...hist].slice(0, 50));
+  });
+
+  // Khi không hát: vẽ kết quả vừa xong, hoặc xem trước đầu bài theo cài đặt hiện tại.
+  useEffect(() => {
+    if (running || !canvas.current) return;
+    if (sum) drawVocal(canvas.current, sum.plan, -1, [], sum.scores, true, cfg.anyOct);
+    else drawVocal(canvas.current, buildPlan(cfg.v, cfg.root, cfg.nReps, cfg.bpm, cfg.descend && !cfg.adapt, cfg.lyrics));
+  });
+
+  function preview() {
+    const bus = newBus(), beat = 60 / cfg.bpm;
+    let t = 0;
+    playNote(cfg.root, t, 0.9, bus); t += 2 * beat;
+    for (const [s, b] of cfg.v.steps) { playNote(cfg.root + s, t, Math.max(0.3, b * beat), bus); t += b * beat; }
+  }
+
+  return (
+    <div className="page">
+      <header className="page-head">
+        <h1>Luyện thanh</h1>
+        <p className="muted">Chọn mẫu, bấm Bắt đầu rồi hát theo các thanh nốt chạy qua vạch trắng. Đường xanh là giọng bạn; nốt hát đúng chuyển cam, nốt lệch chuyển đỏ. Hết bài sẽ có điểm phần trăm.</p>
+      </header>
+
+      <div className="card stack">
+        <div className="row between">
+          <div><h2>{cfg.v.name}</h2><p className="small muted">Hát “{cfg.lyrics.join(' ')}” · {cfg.adapt ? 'tự điều chỉnh' : `${cfg.nReps} lượt`} từ {noteName(cfg.root)} · {cfg.bpm} BPM</p></div>
+          <div className="row">
+            <button type="button" className="btn-play" aria-label="Nghe mẫu" onClick={preview} disabled={running}><IconPlay /></button>
+            {running ? <button type="button" className="btn-outline" onClick={stop}>Dừng</button>
+              : <button type="button" className="btn-primary" onClick={() => { setSum(null); start(cfg); }}>Bắt đầu</button>}
+          </div>
+        </div>
+        <canvas ref={canvas} className={`chart ${css.canvas}`} aria-label="Các nốt cần hát và đường cao độ giọng của bạn" />
+        <p className="msg" aria-live="polite">{running ? live : sum ? `Xong! Đạt ${sum.percent}%` : 'Đeo tai nghe để micro chỉ nghe giọng bạn'}</p>
+        {err && <p className="error">{err}</p>}
+      </div>
+
+      {sum && <ResultCard sum={sum} />}
+      <SettingsPanel cfg={cfg} range={range.v} disabled={running} set={p => setSettings(s => ({ ...s, ...p }))} setRange={v => setRange({ v })} />
+      <HistoryTable hist={hist} />
+    </div>
+  );
+}

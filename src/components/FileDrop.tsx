@@ -10,7 +10,7 @@ export default function FileDrop({ id, label, file, setFile, hint }: { id: strin
         <input id={id} type="file" accept="video/*,audio/*" onChange={e => setFile(e.target.files?.[0] ?? null)} />
         {file && <b>{file.name}</b>}
       </span>
-      {hint && <p className="small muted" style={{ marginTop: 6 }}>{hint}</p>}
+      {hint && <p className="hint">{hint}</p>}
     </div>
   );
 }

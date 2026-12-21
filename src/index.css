@@ -41,6 +41,12 @@ p { margin: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .between { justify-content: space-between; }
 .scroll { overflow-x: auto; }
+.stack.tight { gap: 6px; }
+.center { text-align: center; }
+.row.center { justify-content: center; }
+.hint { font-size: 14px; color: var(--muted); margin-top: 6px; }       /* chú thích nhỏ dưới ô nhập */
+.steps { margin: 0; padding-left: 20px; line-height: 1.7; }             /* danh sách đánh số hướng dẫn */
+.bullets { margin: 0; padding-left: 20px; line-height: 1.6; }           /* danh sách gạch đầu dòng lời khuyên */
 
 /* Khung ứng dụng: thanh bên trên máy tính, thanh dưới trên điện thoại */
 .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); height: 100%; gap: 8px; padding: 8px; }
@@ -154,13 +160,6 @@ tr:hover td { background: #1c1c1c; }
 .lesson-body p, .lesson-body li { color: var(--muted-2); font-size: 16px; line-height: 1.65; }
 .lesson-body strong { color: var(--text); }
 .lesson-body ul { margin: 0; padding-left: 22px; }
-.example { background: var(--surface-2); border-radius: var(--r-card); padding: 16px; display: grid; gap: 12px; }
-.choice { display: grid; gap: 8px; }
-.choice button { justify-content: flex-start; text-align: left; border-radius: var(--r-card); padding: 14px 16px; font-weight: 600; line-height: 1.35; }
-.choice button.right { background: var(--accent); color: var(--accent-ink); }
-.choice button.wrong { background: #4a1c22; color: var(--negative); }
-.progress-ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--card) 0); display: grid; place-items: center; flex: none; }
-.progress-ring::after { content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); }
 
 canvas.chart { width: 100%; height: 280px; display: block; background: var(--surface-2); border-radius: var(--r-card); }
 
@@ -182,13 +181,3 @@ canvas.chart { width: 100%; height: 280px; display: block; background: var(--sur
 .prose ul { margin: 0; padding-left: 20px; }
 .prose a { color: var(--accent); }
 .acct a { color: var(--muted); }
-
-/* Kiến thức âm nhạc: thẻ dòng nhạc mở ra xem chi tiết */
-.genre { padding: 0; }
-.genre summary { list-style: none; cursor: pointer; padding: 20px; border-radius: var(--r-card); }
-.genre summary::-webkit-details-marker { display: none; }
-.genre summary:hover { background: var(--card); }
-.genre summary h3::after { content: " +"; color: var(--muted); font-weight: 400; }
-.genre[open] summary h3::after { content: " −"; }
-.genre-body { padding: 0 20px 20px; max-width: none; gap: 12px; }
-.genre-body a { color: var(--accent); white-space: nowrap; }
