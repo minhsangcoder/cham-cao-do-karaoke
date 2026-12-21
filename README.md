@@ -40,6 +40,12 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - Ba cách lấy giọng ca sĩ: AI tách giọng (htdemucs của Meta, giấy phép MIT, qua thư viện `demucs-web` + `onnxruntime-web`, mô hình ~180 MB tải từ Hugging Face một lần rồi trình duyệt giữ lại), file acapella có sẵn, hoặc bài gốc trừ bản karaoke cùng bản phối.
 - Chạy hoàn toàn trên máy người dùng. Máy có WebGPU tách nhanh; máy chỉ có CPU khoảng 3–4 giây xử lý cho mỗi giây nhạc, nên điền giây bắt đầu để chỉ tách đúng đoạn cần.
 
+### Phân tích bài hát
+- **Bản ca sĩ hát:** AI tách bài thành 4 lớp (giọng, trống, bass, còn lại), chép giai điệu và bass thành nốt (Đô Rê Mi và C D E), đo giọng hát lệch nhạc nền bao nhiêu cent (đúng tông chưa), kèm tông, BPM, hợp âm theo thời gian. Cuộn nốt và piano sáng phím chạy theo bản nhạc để bấm thử.
+- **Karaoke:** tông, BPM, vòng hợp âm, cách lấy tông trước khi hát; thử chép giai điệu nếu bản karaoke có đàn dẫn. Tách lớp bằng AI là tùy chọn.
+- Tải được file MIDI (giai điệu, bass, hợp âm) và WAV từng lớp đã tách. Mọi thứ chạy trên trình duyệt, cùng mô hình AI với So với ca sĩ.
+- Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng; trang chưa tự gọi tên từng nhạc cụ trong lớp "Còn lại".
+
 ### Đăng nhập và đồng bộ (Firebase)
 - Điền cấu hình web của project Firebase vào `src/lib/firebaseConfig.ts`. Để `null` thì web ẩn nút đăng nhập, dữ liệu chỉ lưu trên máy như cũ.
 - Đăng nhập Google, dữ liệu ở Firestore `users/{uid}/kv/{khóa}`. Firestore Rules phải chỉ cho chính chủ đọc/ghi:
