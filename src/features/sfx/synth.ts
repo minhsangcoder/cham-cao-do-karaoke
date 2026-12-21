@@ -5,6 +5,7 @@ import type { SfxParams } from './params';
 
 const OVERSAMPLE = 4;          // tính dày gấp 4 rồi lấy trung bình để bớt tiếng rè do răng cưa số
 const MAX_TAIL = 3;            // tiếng vọng kéo dài thêm tối đa 3 giây
+const BELL_RATIO = 3.5;        // tỉ lệ tần số sóng điều chế của tiếng chuông (không nguyên nên nghe như kim loại)
 
 /** Số ngẫu nhiên có hạt giống cố định: cùng thông số luôn ra cùng một tiếng. */
 function rng(seed: number) {
@@ -49,7 +50,7 @@ export function renderSfx(p: SfxParams, sr = 44100): Float32Array {
   const fs = sr * OVERSAMPLE, dt = 1 / fs;
   const rand = rng(12345);
 
-  let phase = 0, noise = 0, lfsr = 0x7f, pitchT = 0;
+  let phase = 0, modPhase = 0, noise = 0, lfsr = 0x7f, pitchT = 0;
   let low = 0, band = 0;                       // trạng thái bộ lọc cắt trên (SVF)
   let hpY = 0, hpX = 0;                        // trạng thái bộ lọc cắt dưới (một cực)
   const useLow = p.lowpass < 20000 || p.lowSweep < 0 || p.resonance > 0;
@@ -75,6 +76,7 @@ export function renderSfx(p: SfxParams, sr = 44100): Float32Array {
       phase += f * dt;
       const crossed = Math.floor(phase * 2) !== Math.floor(prev * 2);
       phase -= Math.floor(phase);
+      modPhase += f * BELL_RATIO * dt; modPhase -= Math.floor(modPhase);
       if (crossed) {
         noise = rand() * 2 - 1;
         const bit = (lfsr ^ (lfsr >> 1)) & 1;          // thanh ghi 7 bit kiểu máy chơi game cũ
@@ -91,6 +93,16 @@ export function renderSfx(p: SfxParams, sr = 44100): Float32Array {
         case 'sine': x = Math.sin(2 * Math.PI * phase); break;
         case 'noise': x = noise; break;
         case 'buzz': x = (lfsr & 1) ? 1 : -1; break;
+        case 'bell': {
+          // Điều tần (FM): sóng sin bị một sóng sin khác lệch tỉ lệ làm méo, ra tiếng kim loại; méo giảm dần nên tiếng trong lại.
+          const index = 0.4 + 3 * Math.exp(-t * 7);
+          x = Math.sin(2 * Math.PI * phase + index * Math.sin(2 * Math.PI * modPhase)); break;
+        }
+        case 'pluck':
+          // Gõ thanh gỗ: âm gốc + bồi âm bậc 4 tắt rất nhanh + tiếng "cộc" ngắn lúc gõ.
+          x = 0.65 * (Math.sin(2 * Math.PI * phase) + 0.6 * Math.exp(-t * 40) * Math.sin(8 * Math.PI * phase)
+            + (t < 0.004 ? noise * (1 - t / 0.004) * 0.5 : 0));
+          break;
       }
 
       // 3. Bao âm.

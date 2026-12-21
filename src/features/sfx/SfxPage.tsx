@@ -7,7 +7,9 @@ import SfxLibrary from './SfxLibrary';
 import { useSfxLibrary } from './library';
 import WaveView from './WaveView';
 import { DEFAULT, WAVES, normalize } from './params';
-import { PRESETS, fromPreset, mutate, randomSfx } from './presets';
+import { puzzlePack } from './pack';
+import { PRESETS, PRESET_GROUPS, fromPreset, mutate, randomSfx } from './presets';
+import SeriesPanel from './SeriesPanel';
 import { useSfxEditor } from './useSfxEditor';
 import { download, encodeWav, type Bits } from './wav';
 import css from './Sfx.module.css';
@@ -45,10 +47,18 @@ export default function SfxPage() {
 
       <section className="card stack">
         <h3>Kiểu tiếng</h3>
+        {PRESET_GROUPS.map(g => (
+          <div key={g.id} className="stack">
+            <p className="small muted">{g.label}</p>
+            <div className={css.presets}>
+              {PRESETS.filter(pr => pr.group === g.id).map(pr => <button key={pr.id} type="button" onClick={() => preset(pr.id)}>{pr.label}</button>)}
+            </div>
+          </div>
+        ))}
         <div className={css.presets}>
-          {PRESETS.map(pr => <button key={pr.id} type="button" onClick={() => preset(pr.id)}>{pr.label}</button>)}
           <button type="button" className="btn-outline" onClick={() => { ed.set(randomSfx()); setName(`ngau-nhien-${++count.current}`); }}>Ngẫu nhiên</button>
           <button type="button" className="btn-outline" onClick={() => ed.set(mutate(ed.p))}>Biến tấu nhẹ</button>
+          <button type="button" className="btn-outline" onClick={() => download(puzzlePack(sr, bits), 'bo-tieng-puzzle.zip')}>Tải trọn bộ puzzle (ZIP)</button>
         </div>
       </section>
 
@@ -57,7 +67,7 @@ export default function SfxPage() {
           <button type="button" className="btn-play" onClick={ed.play} aria-label="Nghe thử"><IconPlay /></button>
           <WaveView x={ed.samples} sr={sr} />
         </div>
-        <div className="seg" role="group" aria-label="Kiểu sóng">
+        <div className={`seg ${css.waves}`} role="group" aria-label="Kiểu sóng">
           {WAVES.map(w => (
             <button key={w.id} type="button" aria-pressed={ed.p.wave === w.id} onClick={() => ed.setOne('wave', w.id)}>{w.label}</button>
           ))}
@@ -81,6 +91,8 @@ export default function SfxPage() {
         </div>
         {msg && <p className="small muted" role="status">{msg}</p>}
       </section>
+
+      <SeriesPanel p={ed.p} sr={sr} bits={bits} name={name} />
 
       <ParamSliders p={ed.p} onChange={(k, v) => ed.setOne(k, v)} onReset={k => ed.setOne(k, DEFAULT[k])} />
 
