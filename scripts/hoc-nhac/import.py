@@ -9,7 +9,7 @@ Script làm 4 việc:
      (trang nhẹ hơn ~4 MB, ảnh chỉ tải khi mở đúng bài).
   2. Sửa vài câu chữ chỉ đúng khi mở file trên máy (thanh bên trái, thư mục video...).
   3. Thêm chế độ nhúng: mở với ?muc=<id> thì chỉ hiện một mục, để trang React nhúng bằng iframe.
-  4. Sinh src/content/hocNhac.gen.ts: danh sách mục (id, số, tên, nhóm, tóm tắt) cho trang React.
+  4. Sinh src/content/hoc-nhac/muc.gen.ts: danh sách mục (id, số, tên, nhóm, tóm tắt) cho trang React.
 Nếu đưa thêm thư mục hat-theo thì chép 8 video MP4 vào public/hoc-nhac/hat-theo.
 Sửa nội dung bài: sửa file HTML gốc rồi chạy lại script này.
 """
@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'hoc-nhac'
-GEN = ROOT / 'src' / 'content' / 'hocNhac.gen.ts'
+GEN = ROOT / 'src' / 'content' / 'hoc-nhac' / 'muc.gen.ts'
 EMBED = Path(__file__).resolve().parent / 'embed.html'
 
 

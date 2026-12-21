@@ -7,8 +7,8 @@ Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạ
 - **Luyện thanh** (`/thanh`): 6 mẫu luyện thanh lên dần theo lượt, nốt chạy theo thời gian, đàn hát cùng, chấm từng nốt bằng micro và cho điểm % cuối bài. Thêm mẫu ở `src/content/vocalises.ts`.
 - **Hát theo nốt** (`/hat`): phát một nốt, nghe micro, kim chỉ lệch bao nhiêu cent. Micro cần HTTPS (GitHub Pages là được).
 - **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
-- **Nhạc lý** (`/hoc`): bài học có ví dụ nghe được và bài kiểm tra cuối bài.
-- **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 31 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase.
+- **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 31 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo), cộng nhóm **Kiểm tra nhạc lý** (4 bài Nhạc lý căn bản có ví dụ nghe và bài kiểm tra cuối bài). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase. Link cũ `/hoc` tự chuyển sang nhóm Kiểm tra nhạc lý.
+- **Kiến thức âm nhạc** (`/kien-thuc`): các dòng nhạc Việt Nam và Mỹ, Anh, Hàn, Trung, Nhật, tìm không cần dấu.
 
 ## Chạy và build
 ```bash
@@ -19,13 +19,12 @@ npm run build    # xuất ra thư mục dist/
 Đẩy lên nhánh `main` thì GitHub Actions tự build và deploy lên GitHub Pages (Settings → Pages → Source: GitHub Actions).
 
 ## Cấu trúc
-Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu trữ và quy ước code: xem `CLAUDE.md`.
-- `src/lib/pitchCore.js`: lõi chấm cao độ (YIN + so phổ 10 cent). Kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
-- `src/lib/audio.ts`: tiếng đàn tổng hợp, đo cao độ thời gian thực.
-- `src/content/`: bài học. **Thêm bài mới**: tạo file trong `src/content/lessons/` theo kiểu `Lesson` ở `src/content/types.ts`, rồi thêm vào danh sách trong `src/content/index.ts`.
-- `src/pages/`: các trang. `src/components/Piano.tsx`: bàn phím đàn dùng chung.
-- `public/hoc-nhac/`: nội dung mục Học nhạc (trang tĩnh, nhúng bằng iframe, mở `?muc=<id>` chỉ hiện một bài). Sinh từ web gốc 1 file bằng `python3 scripts/hoc-nhac/import.py web-goc.html [thu-muc-hat-theo]`; tên các phần ở `src/content/hocNhac.ts`.
-- `DESIGN.md`: hệ thiết kế (tối, kiểu trình phát nhạc, màu nhấn san hô). Biến CSS ở `src/index.css`.
+Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu trữ và quy ước code: xem `CLAUDE.md`. Tóm tắt:
+- `src/features/<muc>/`: mỗi mục một thư mục (trang, phần xử lý, CSS riêng).
+- `src/content/`: nội dung dạng dữ liệu (bài Nhạc lý, mẫu luyện thanh, dòng nhạc, nhóm Học nhạc).
+- `src/lib/`: phần dùng chung (âm thanh, micro, lưu trữ, đồng bộ). `src/lib/pitchCore.js` là lõi chấm cao độ (YIN + so phổ 10 cent), kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
+- `public/hoc-nhac/`: nội dung sổ tay Học nhạc (trang tĩnh nhúng iframe), sinh bằng `python3 scripts/hoc-nhac/import.py web-goc.html [thu-muc-hat-theo]`.
+- `DESIGN.md`: quy tắc giao diện. Biến CSS ở `src/index.css`.
 
 ## Giới hạn
 - Karaoke không có giọng mẫu nên chấm bài hát là so với tông và hợp âm của beat, chưa chấm nhịp.

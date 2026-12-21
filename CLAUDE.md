@@ -3,36 +3,47 @@
 Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, HashRouter, deploy GitHub Pages khi đẩy lên `main` (`.github/workflows/deploy.yml`). Mọi xử lý âm thanh chạy trên trình duyệt. Đọc file này trước, chỉ mở file khác khi cần sửa đúng chỗ đó.
 
 ## Bản đồ thư mục
-- `src/sections.tsx`: **danh sách mục** (menu + đường dẫn + trang). Trang tải lười (lazy).
+- `src/sections.tsx`: **danh sách mục** (menu + đường dẫn + trang, tải lười). Cũng chứa chuyển hướng link cũ.
 - `src/App.tsx`: khung web (menu, vùng nội dung, chân trang). Ít khi cần sửa.
-- `src/pages/<Trang>.tsx`: mỗi mục một trang. CSS riêng của trang để ở `<Trang>.module.css` cạnh trang.
-- `src/components/`: thành phần dùng chung: `Piano` (bàn phím), `FileDrop` (thả file), `Account` (đăng nhập), `Icons` (icon SVG).
-- `src/content/`: **nội dung dạng dữ liệu**, không có giao diện.
-  - `lessons/*.ts` + `index.ts` + `types.ts`: khóa "Nhạc lý" (bài, ví dụ nghe, câu hỏi).
-  - `vocalises.ts`: mẫu luyện thanh. `genres.ts`: dòng nhạc (mục Kiến thức âm nhạc).
-  - `hocNhac.ts`: nhóm của mục "Học nhạc". `hocNhac.gen.ts` là file sinh tự động.
-- `src/lib/`: logic không có giao diện.
-  - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro.
-  - `pitchCore.js`: lõi chấm bài hát (có test `npm run test:core`). `vocalScore.ts`: chấm luyện thanh. `singerCompare.ts` + `sepWorker.ts`: so với ca sĩ (tách giọng AI).
+- `src/features/<muc>/`: **mỗi mục một thư mục**, tự chứa trang, phần xử lý và CSS riêng (`<Muc>.module.css`). Sửa một mục thì chỉ cần mở thư mục đó.
+  - `cham-bai/` (`/`): `ScorePage` (form), `PitchChart`, `PhraseTable`, `HistoryTable`, `advice.ts` (lời nhận xét).
+  - `so-voi-ca-si/` (`/ca-si`): `SingerPage` (form), `runCompare.ts` (cả quy trình), `separate.ts` + `sepWorker.ts` (AI tách giọng), `compare.ts` (so nốt), `CompareChart`, `ResultCard`, `PhraseTable`, `advice.ts`.
+  - `luyen-thanh/` (`/thanh`): `VocalPage` (ghép), `useVocalSession.ts` (chạy buổi luyện: micro, hẹn giờ đàn, chấm, đổi hướng), `settings.ts` (cài đặt + giá trị suy ra), `score.ts` (lịch nốt, chấm điểm), `draw.ts` (vẽ canvas), `SettingsPanel`, `ResultCard`, `HistoryTable`.
+  - `hat-theo-not/` (`/hat`), `doan-not/` (`/dan`): mỗi mục một trang.
+  - `hoc-nhac/` (`/hoc-nhac`): sổ tay 7 nhóm (`HocNhacPage`, `HocNhacLessonPage` nhúng iframe) + nhóm **Kiểm tra nhạc lý** (`KiemTraPage`, `KiemTraLessonPage`, `LessonBlocks`, `QuizQuestion`). `paths.ts`: đường dẫn. `progress.ts`: tiến độ cả hai loại bài.
+  - `kien-thuc/` (`/kien-thuc`): `KnowledgePage`, `GenreCard`, `search.ts` (tìm không dấu).
+  - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
+- `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account`, `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe).
+- `src/content/`: **nội dung dạng dữ liệu**, không có giao diện, mỗi mục một thư mục con.
+  - `nhac-ly/`: bài Nhạc lý căn bản (`lessons/*.ts`, `index.ts`, `types.ts`), hiện trong nhóm Kiểm tra nhạc lý.
+  - `hoc-nhac/`: tên và thứ tự 7 nhóm sổ tay (`index.ts`); `muc.gen.ts` là file sinh tự động.
+  - `kien-thuc/`: dòng nhạc, mỗi nước một file (`viet-nam.ts`, `my.ts`...), kiểu ở `types.ts`.
+  - `vocalises.ts`: mẫu luyện thanh, âm để hát, tầm giọng.
+- `src/lib/`: phần dùng chung, không có giao diện.
+  - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro. `canvas.ts`: canvas sắc nét + vẽ lại khi đổi cỡ.
+  - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa) và `MERGE` (cách gộp khi đồng bộ). `sync.ts` + `backend/`: đồng bộ Firebase.
-  - `progress.ts`, `hocNhacProgress.ts`: tiến độ học.
-- `public/hoc-nhac/`: mục "Học nhạc" (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`.
-- `DESIGN.md`: quy tắc giao diện. Biến CSS ở đầu `src/index.css`.
+- `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`.
+- `DESIGN.md`: quy tắc giao diện. Biến CSS và lớp dùng chung ở `src/index.css`.
 
 ## Không cần đọc
-`public/hoc-nhac/index.html` (khoảng 200 KB), `src/content/hocNhac.gen.ts`, `package-lock.json`, `dist/`, file ảnh/video. Muốn đổi nội dung "Học nhạc": sửa web gốc rồi chạy lại `python3 scripts/hoc-nhac/import.py <web-goc.html>`, không sửa tay file sinh ra.
+`public/hoc-nhac/index.html` (khoảng 200 KB), `src/content/hoc-nhac/muc.gen.ts`, `package-lock.json`, `dist/`, file ảnh/video. Muốn đổi nội dung sổ tay Học nhạc: sửa web gốc rồi chạy lại `python3 scripts/hoc-nhac/import.py <web-goc.html>`, không sửa tay file sinh ra.
 
 ## Làm việc thường gặp
-- **Thêm mục mới**: tạo `src/pages/TenPage.tsx` (export default), thêm icon vào `components/Icons.tsx` nếu cần, thêm một dòng vào `SECTIONS` trong `src/sections.tsx`.
-- **Thêm bài Nhạc lý**: tạo file trong `src/content/lessons/` theo kiểu `Lesson` (`content/types.ts`), thêm vào `LESSONS` ở `content/index.ts`.
+- **Thêm mục mới**: tạo `src/features/<muc>/<Ten>Page.tsx` (export default) và `<Muc>.module.css`, thêm icon vào `components/Icons.tsx` nếu cần, thêm một dòng vào `SECTIONS` trong `src/sections.tsx`.
+- **Thêm bài Nhạc lý (có kiểm tra)**: tạo file trong `src/content/nhac-ly/lessons/` theo kiểu `Lesson` (`content/nhac-ly/types.ts`), thêm vào `LESSONS` ở `content/nhac-ly/index.ts`. Bài tự hiện trong nhóm Kiểm tra nhạc lý.
+- **Thêm dòng nhạc**: thêm vào mảng `genres` trong file nước đó ở `src/content/kien-thuc/`.
 - **Lưu dữ liệu người dùng**: thêm khóa vào `KEYS` trong `lib/storage.ts` (tự đồng bộ khi đăng nhập), chọn cách gộp trong `MERGE` nếu là tiến độ. Dùng `useStored` / `useStoredList`. **Không đổi tên khóa cũ** (mất dữ liệu người dùng).
+- **Đổi đường dẫn**: giữ link cũ chạy được bằng một chuyển hướng trong `HIDDEN_ROUTES` (`sections.tsx`), như `/hoc` → `/hoc-nhac/kiem-tra`.
 - **Cần micro**: dùng `openMic()` / `closeMic()` / `MIC_ERROR` ở `lib/mic.ts`, không gọi `getUserMedia` trực tiếp.
 - **Phát nốt**: dùng `playNote`, `audioCtx` ở `lib/audio.ts`, không tạo AudioContext mới.
+- **Vẽ canvas**: dùng `fitCanvas` / `useResizeDraw` ở `lib/canvas.ts`; viết hàm vẽ thuần (nhận canvas + dữ liệu) tách khỏi component.
 
 ## Quy ước
-- Chữ trên giao diện và chú thích code viết tiếng Việt, câu đầy đủ, dễ hiểu cho người mới.
-- Mỗi file nên dưới khoảng 250 dòng. Trang dài thì tách logic ra `lib/` hoặc hook riêng, tách phần giao diện con ra component.
-- Nội dung (bài học, danh sách, bảng) để trong `src/content/` dưới dạng `.ts` có khai báo kiểu, không nhét vào trang. Mỗi file một chủ đề.
-- CSS: `index.css` chỉ giữ biến, khung và thành phần dùng chung. Style riêng một trang để ở CSS module cạnh trang. Tránh `style={{...}}` cho thứ lặp lại.
+- Chữ trên giao diện và chú thích code viết tiếng Việt, câu đầy đủ, dễ hiểu cho người mới. Mỗi file mở đầu bằng một dòng chú thích nói file làm gì.
+- Mỗi file nên dưới khoảng 200 dòng. Trang chỉ ghép các phần; logic không cần giao diện để trong file `.ts` riêng (hook `useXxx.ts`, `advice.ts`, `draw.ts`...), phần giao diện lớn tách thành component cùng thư mục.
+- Thứ chỉ một mục dùng thì để trong thư mục mục đó. Hai mục trở lên dùng thì chuyển lên `components/` hoặc `lib/`.
+- Nội dung (bài học, danh sách, bảng) để trong `src/content/` dạng `.ts` có khai báo kiểu, không nhét vào trang. Mỗi file một chủ đề.
+- CSS: `index.css` chỉ giữ biến, khung, thành phần và lớp tiện ích dùng chung (`.stack`, `.stack.tight`, `.row`, `.center`, `.hint`, `.steps`, `.bullets`...). Style riêng một mục để ở CSS module của mục. Không dùng `style={{...}}`, trừ giá trị tính lúc chạy (chiều rộng %, vị trí kim).
 - Không thêm thư viện mới nếu tự viết được gọn. Không gửi âm thanh của người dùng lên server.
 - Trước khi mở PR: `npm run build` và `npm run lint` phải qua. Mỗi PR một việc.
