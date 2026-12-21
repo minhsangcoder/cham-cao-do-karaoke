@@ -182,3 +182,13 @@ canvas.chart { width: 100%; height: 280px; display: block; background: var(--sur
 .prose ul { margin: 0; padding-left: 20px; }
 .prose a { color: var(--accent); }
 .acct a { color: var(--muted); }
+
+/* Kiến thức âm nhạc: thẻ dòng nhạc mở ra xem chi tiết */
+.genre { padding: 0; }
+.genre summary { list-style: none; cursor: pointer; padding: 20px; border-radius: var(--r-card); }
+.genre summary::-webkit-details-marker { display: none; }
+.genre summary:hover { background: var(--card); }
+.genre summary h3::after { content: " +"; color: var(--muted); font-weight: 400; }
+.genre[open] summary h3::after { content: " −"; }
+.genre-body { padding: 0 20px 20px; max-width: none; gap: 12px; }
+.genre-body a { color: var(--accent); white-space: nowrap; }
