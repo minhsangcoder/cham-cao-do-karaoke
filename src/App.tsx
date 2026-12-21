@@ -13,7 +13,7 @@ export default function App() {
   return (
     <div className="app">
       <aside className="side">
-        <div className="brand"><i>♪</i>Cảm âm</div>
+        <div className="brand" title="Music-Voice Gym"><i>♪</i>MV Gym</div>
         <nav className="nav">
           {SECTIONS.map(s => <NavLink key={s.path} to={s.path} end={s.path === '/'}>{s.icon}{s.label}</NavLink>)}
         </nav>
