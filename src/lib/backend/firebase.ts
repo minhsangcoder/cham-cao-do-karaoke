@@ -2,8 +2,8 @@
 // Dữ liệu: users/{uid}/kv/{khóa} = { v, t }. Rules chỉ cho chính chủ đọc/ghi.
 // Tốn lượt: mỗi lần mở web khi đã đăng nhập đọc 1 lượt cho mỗi khóa (tối đa 6), mỗi lần lưu ghi 1 lượt.
 import { initializeApp, type FirebaseOptions } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
-import { collection, doc, initializeFirestore, onSnapshot, persistentLocalCache, setDoc } from 'firebase/firestore';
+import { deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
+import { collection, deleteDoc, doc, getDocs, initializeFirestore, onSnapshot, persistentLocalCache, setDoc } from 'firebase/firestore';
 import type { Entry, SyncBackend } from './types';
 
 export function firebaseBackend(config: FirebaseOptions): SyncBackend {
@@ -36,5 +36,16 @@ export function firebaseBackend(config: FirebaseOptions): SyncBackend {
       }, onErr);
     },
     put: (uid, key, e) => setDoc(doc(db, 'users', uid, 'kv', key), e),
+    async deleteAccount(uid) {
+      const s = await getDocs(collection(db, 'users', uid, 'kv'));
+      await Promise.all(s.docs.map(d => deleteDoc(d.ref)));
+      const u = auth.currentUser; if (!u) return;
+      try { await deleteUser(u); }
+      catch (e) {
+        if ((e as { code?: string }).code !== 'auth/requires-recent-login') throw e;
+        await reauthenticateWithPopup(u, new GoogleAuthProvider()); // Google yêu cầu đăng nhập lại trước khi xóa
+        await deleteUser(u);
+      }
+    },
   };
 }

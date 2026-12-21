@@ -13,4 +13,6 @@ export interface SyncBackend {
   /** Nghe dữ liệu của người dùng. Lần gọi đầu nhận toàn bộ, sau đó chỉ nhận mục thay đổi. Trả về hàm hủy. */
   watch(uid: string, cb: (changes: Map<string, Entry>, first: boolean) => void, onErr: (e: Error) => void): () => void;
   put(uid: string, key: string, e: Entry): Promise<void>;
+  /** Xóa mọi dữ liệu của người dùng trên server rồi xóa luôn tài khoản đăng nhập. */
+  deleteAccount(uid: string): Promise<void>;
 }

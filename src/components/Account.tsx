@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { firebaseConfig } from '../lib/firebaseConfig';
 import type { SyncState } from '../lib/sync';
 
@@ -20,6 +21,7 @@ export default function Account() {
     return (
       <div className="acct">
         <button type="button" className="btn-outline" onClick={() => mod.login()}>Đăng nhập để đồng bộ</button>
+        <Link to="/rieng-tu" className="tiny muted">Quyền riêng tư</Link>
         {s.status === 'error' && <p className="error small">{s.msg}</p>}
       </div>
     );
@@ -36,6 +38,10 @@ export default function Account() {
           <p className="small muted">Kết quả chấm, luyện thanh, luyện cảm âm và tiến độ học được lưu vào tài khoản này, đăng nhập ở máy khác là có.</p>
           {s.status === 'error' && <p className="error small">{s.msg}</p>}
           <button type="button" className="btn-outline" onClick={() => { setOpen(false); mod.logout(); }}>Đăng xuất</button>
+          <Link to="/rieng-tu" className="small" onClick={() => setOpen(false)}>Chính sách quyền riêng tư</Link>
+          <button type="button" className="btn-outline danger" onClick={() => {
+            if (confirm('Xóa toàn bộ dữ liệu đã đồng bộ và xóa tài khoản trên web này? Dữ liệu trên máy đang dùng vẫn giữ lại.')) { setOpen(false); mod.deleteAccount(); }
+          }}>Xóa tài khoản và dữ liệu</button>
         </div>
       )}
     </div>

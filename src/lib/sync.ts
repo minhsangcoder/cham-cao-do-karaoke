@@ -109,3 +109,11 @@ export async function login() {
   try { await backend?.login(); } catch (e) { set({ status: 'error', msg: (e as Error).message }); }
 }
 export async function logout() { flush(); await backend?.logout(); }
+/** Xóa dữ liệu trên tài khoản và xóa tài khoản. Dữ liệu trên máy này vẫn giữ. */
+export async function deleteAccount() {
+  if (!backend || !uid) return;
+  const id = uid;
+  stopWatch?.(); stopWatch = null; setSaveHook(null); ready = false; dirty.clear();
+  try { await backend.deleteAccount(id); localStorage.removeItem(LINKED); }
+  catch (e) { set({ status: 'error', msg: 'Chưa xóa được: ' + (e as Error).message }); }
+}
