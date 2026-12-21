@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ tay Nhạc lí cho Producer</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+  --text:#e6e8ee; --muted:#9aa3b2; --accent:#7c9cff; --accent2:#ffb86b;
+  --good:#5fd39a; --bad:#ff6b7a; --hl:#7c9cff;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:16px}
+a{color:var(--accent)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+#side{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 14px;z-index:20;transition:transform .2s}
+#side h1{font-size:18px;margin:0 0 4px}
+#side .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+#search{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin-bottom:10px}
+#prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+#prog i{display:block;height:100%;background:var(--good);width:0}
+#progtxt{font-size:12px;color:var(--muted);margin-bottom:10px}
+#nav a{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;color:var(--text);text-decoration:none;font-size:14px}
+#nav a:hover{background:var(--panel2)}
+#nav a.active{background:var(--panel2);color:var(--accent)}
+#nav a .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+#nav a.done .dot{background:var(--good)}
+#nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 8px 4px}
+main{margin-left:280px;padding:28px 40px 120px;max-width:1100px}
+#menuBtn{display:none;position:fixed;top:10px;left:10px;z-index:30;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 28px;margin-bottom:24px;scroll-margin-top:16px}
+section>h2{margin:0 0 6px;font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section>h2 .num{color:var(--accent);font-weight:700}
+.donebox{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.donebox input{accent-color:var(--good);width:16px;height:16px}
+h3{margin:22px 0 8px;font-size:18px;color:var(--accent2)}
+.lead{color:var(--muted);margin-top:0}
+.tip,.warn,.key{border-radius:10px;padding:12px 16px;margin:14px 0;border-left:4px solid}
+.tip{background:rgba(95,211,154,.08);border-color:var(--good)}
+.warn{background:rgba(255,107,122,.08);border-color:var(--bad)}
+.key{background:rgba(124,156,255,.08);border-color:var(--accent)}
+.tip b:first-child,.warn b:first-child,.key b:first-child{display:block;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+tr:hover td{background:rgba(255,255,255,.02)}
+.tablewrap{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h4{margin:0 0 6px;font-size:15px}
+.tool{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+select,button,input[type=number]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:14px;font-family:inherit}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);color:#0b0d12;border-color:var(--accent);font-weight:600}
+button.on{background:var(--accent2);color:#111;border-color:var(--accent2)}
+.pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:3px;font-weight:600}
+.pill.play{cursor:pointer}
+.pill.play:hover{border-color:var(--accent)}
+.out{font-size:15px;margin:8px 0}
+.muted{color:var(--muted)}
+/* piano */
+.piano{position:relative;height:150px;display:flex;user-select:none;margin:8px 0;border-radius:0 0 8px 8px;overflow:hidden}
+.wk{flex:1;background:#f4f4f6;border:1px solid #888;border-top:none;border-radius:0 0 6px 6px;position:relative;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:11px;color:#555}
+.wk.hl{background:#a9bcff}.wk.root{background:#ffcf8f}
+.wk.down{background:#cfd8ff}
+.bk{position:absolute;top:0;height:60%;background:#1b1d22;border:1px solid #000;border-radius:0 0 4px 4px;z-index:2;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:9px;color:#aaa;padding-bottom:4px}
+.bk.hl{background:#4f6fe0;color:#fff}.bk.root{background:#e08a2a;color:#fff}
+.bk.down{background:#555}
+/* seq */
+.seq{display:grid;grid-template-columns:90px repeat(16,1fr);gap:4px;margin:10px 0}
+.seq .lab{font-size:13px;color:var(--muted);display:flex;align-items:center}
+.seq .st{height:30px;border-radius:5px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.seq .st.beat{border-color:#3a4150;background:#151821}
+.seq .st.on{background:var(--accent);border-color:var(--accent)}
+.seq .st.now{outline:2px solid var(--accent2)}
+/* freq table */
+.ft td{cursor:pointer;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:nowrap}
+.ft td:hover{background:rgba(124,156,255,.15)}
+.ft td.c4{background:rgba(255,184,107,.15)}
+/* spectrum */
+.spec{position:relative;height:auto;margin:16px 0}
+.band{display:flex;height:56px;border-radius:8px;overflow:hidden}
+.band div{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#0b0d12;text-align:center;line-height:1.2;padding:2px}
+.axis{position:relative;height:22px;font-size:11px;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.rangechart{position:relative;margin:10px 0}
+.rc-row{display:flex;align-items:center;height:26px}
+.rc-name{width:170px;font-size:13px;flex:none}
+.rc-track{position:relative;flex:1;height:14px;background:var(--bg);border-radius:7px}
+.rc-bar{position:absolute;top:0;height:14px;border-radius:7px;font-size:10px;color:#0b0d12;display:flex;align-items:center;justify-content:space-between;padding:0 6px;white-space:nowrap;overflow:hidden}
+/* circle */
+#cof text{cursor:pointer;user-select:none}
+#cof path{cursor:pointer;transition:fill .15s}
+.quiz-ans button{margin:3px}
+.correct{color:var(--good);font-weight:700}.wrong{color:var(--bad);font-weight:700}
+.staff{background:#fbfbf7;border-radius:8px;padding:6px;max-width:100%}
+ol li,ul li{margin:3px 0}
+@media (max-width:900px){
+  #side{transform:translateX(-100%)} #side.open{transform:none}
+  #menuBtn{display:block}
+  main{margin-left:0;padding:60px 14px 80px}
+  section{padding:18px 16px}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .rc-name{width:110px;font-size:12px}
+  .seq{grid-template-columns:60px repeat(16,1fr);gap:2px}
+}
+/* ===== v2: figures with numbered callouts ===== */
+figure.shot,figure.doc{margin:14px 0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.shotwrap{position:relative;display:block;cursor:zoom-in;line-height:0}
+.shotwrap img{width:100%;height:auto;border-radius:6px;display:block}
+figure.doc .shotwrap{max-width:820px;margin:0 auto}
+.callout{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#ffb86b;color:#111;font:700 14px/26px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #111,0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+figure figcaption{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.55}
+ol.legend{margin:10px 0 0;padding-left:0;list-style:none;counter-reset:lg;font-size:14.5px}
+ol.legend li{counter-increment:lg;position:relative;padding-left:34px;margin:6px 0}
+ol.legend li::before{content:counter(lg);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:#ffb86b;color:#111;font-weight:700;font-size:13px;text-align:center;line-height:24px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lb.open{display:flex}
+#lb .shotwrap{width:min(96vw,1600px);cursor:zoom-out}
+#lb .shotwrap img{max-height:94vh;object-fit:contain}
+.step{border-left:3px solid var(--accent);padding:2px 0 2px 18px;margin:22px 0}
+.step>h3{margin-top:4px}
+/* ===== v2: song tables, chips ===== */
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 8px;margin:2px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.chip.now{background:var(--accent2);color:#111;border-color:var(--accent2)}
+.chip.sep{border:none;background:none;color:var(--muted);padding:1px 2px}
+button.sm{padding:4px 9px;font-size:13px}
+td.nw{white-space:nowrap}
+.songs a{color:var(--text);text-decoration:underline dotted var(--muted)}
+.songs a:hover{color:var(--accent)}
+.vsel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin:0 0 10px}
+.vsel select{padding:3px 6px;font-size:13px}
+/* ===== v2: sing room ===== */
+.singround{text-align:center;font-weight:700;min-height:26px}
+.singbig{font-size:84px;font-weight:800;text-align:center;line-height:1.1;min-height:96px;color:var(--accent)}
+.singsub{text-align:center;color:var(--muted);min-height:24px}
+.singchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.singchips .c{min-width:52px;text-align:center;padding:5px 7px;border-radius:8px;background:var(--bg);border:1px solid var(--line);position:relative}
+.singchips .c b{display:block;font-size:17px}
+.singchips .c small{color:var(--muted);font-size:11px}
+.singchips .c i{position:absolute;top:-17px;left:2px;font-style:normal;font-size:12px;font-weight:700;color:var(--accent2)}
+.singchips .c.now{background:var(--accent2);color:#111;border-color:var(--accent2)}
+.singchips .c.now small{color:#333}
+.singchips .c.past{opacity:.45}
+.meter{position:relative;height:34px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:10px auto 4px;max-width:560px;overflow:hidden}
+.meter .zone{position:absolute;left:45.5%;width:9%;top:0;bottom:0;background:rgba(95,211,154,.18)}
+.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--good)}
+.meter .needle{position:absolute;top:5px;bottom:5px;width:12px;margin-left:-6px;border-radius:6px;background:var(--muted);left:50%;transition:left .08s;display:none}
+.meter .lab{position:absolute;font-size:11px;color:var(--muted);top:9px}
+/* ===== v2: video ===== */
+.vlib{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.vlist button{display:block;width:100%;text-align:left;margin-bottom:6px;line-height:1.35}
+.vlist button.on{border-color:var(--accent);background:var(--panel)}
+video{width:100%;max-height:70vh;background:#000;border-radius:8px;display:block}
+.chap{display:flex;gap:10px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:14px}
+.chap:hover{background:var(--panel)}
+.chap .t{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);min-width:46px}
+.mp4grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.mp4grid .card video{max-height:240px}
+.mp4grid .card p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.energy{width:100%;height:auto;background:var(--panel2);border-radius:10px;margin:8px 0}
+.checklist label{display:flex;gap:10px;align-items:flex-start;padding:5px 4px;border-radius:6px;cursor:pointer}
+.checklist label:hover{background:var(--panel)}
+.checklist input{margin-top:5px;accent-color:var(--good);flex:none;width:16px;height:16px}
+.checklist h4{margin:16px 0 4px;color:var(--accent2);font-size:15px}
+@media (max-width:900px){.vlib,.mp4grid{grid-template-columns:1fr}.singbig{font-size:60px}}
+.tool select{max-width:100%}
+
+</style>
+</head>
+<body>
+<button id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰ Mục lục</button>
+<aside id="side">
+  <h1>🎹 Sổ tay Nhạc lí</h1>
+  <div class="sub">Từ nốt nhạc đến mix &amp; master, dành cho người tự làm nhạc · bản 2, 12/2026</div>
+  <input id="search" placeholder="Tìm bài (vd: hợp âm, EQ...)">
+  <div id="prog"><i></i></div>
+  <div id="progtxt"></div>
+  <div class="vsel" title="Giọng dùng cho mọi nút 🎤 trong trang">🎤 Giọng mẫu
+    <select id="gVoice"><option value="nam">Nam</option><option value="nu">Nữ</option></select>
+    <label title="Đô di động: chủ âm giọng trưởng luôn hát là Đô, giọng thứ là La"><input type="checkbox" id="gMov"> Đô di động</label>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<main>
+
+<!-- ============ 0 ============ -->
+<section id="lotrinh" data-grp="Bắt đầu">
+<h2><span class="num">0</span> Lộ trình học</h2>
+<p class="lead">Trang này gom những gì cần để tự viết và sản xuất một bài nhạc: lí thuyết (nốt, quãng, âm giai, hợp âm), sáng tác (vòng hợp âm, giai điệu, nhịp, cấu trúc, phát triển demo thành bài), kỹ thuật (EQ, compression, stereo, mix, master), Ableton từng bước bằng ảnh, thư viện video bài giảng và phòng hát theo. Mỗi phần lí thuyết đều có ví dụ bài Việt và nút nghe.</p>
+<div class="grid3">
+  <div class="card"><h4>Tuần 1–2: Nền tảng</h4>Âm thanh, tên nốt, nhịp. Mỗi ngày hát theo gam Đô trưởng 5 phút ở mục <a href="#hattheo">Hát theo</a>.</div>
+  <div class="card"><h4>Tuần 3–4: Hòa âm</h4>Quãng (nhớ bằng bài quen), âm giai và tông của bài Việt, hợp âm, vòng hợp âm của các bài Vpop.</div>
+  <div class="card"><h4>Tuần 5–6: Ableton</h4>Xem video 1–5 (giao diện, beat, bass, giai điệu, hợp âm) cùng mục <a href="#abletonanh">Ableton từng bước bằng ảnh</a>. Làm lại theo từng bước.</div>
+  <div class="card"><h4>Tuần 7–8: Sáng tác</h4>Giai điệu, trống, cấu trúc. Phát triển một demo 1 phút thành bài 3–4 phút theo mục <a href="#demo">Từ demo đến bài hoàn chỉnh</a>.</div>
+  <div class="card"><h4>Tuần 9–10: Mix</h4>Video 7–8 (EQ, sidechain, compressor, delay, reverb) và các mục EQ, Compression, Stereo, Mix.</div>
+  <div class="card"><h4>Tuần 11–12: Master và phát hành</h4>Video 9, mục Mastering, rồi đi hết <a href="#phathanh">checklist phát hành</a>.</div>
+</div>
+<div class="key"><b>Có gì mới trong bản này</b>
+<ul style="margin:4px 0">
+<li>Ví dụ bài Việt cho quãng, tông, hợp âm, vòng hợp âm và nâng tông, mỗi ví dụ có nút nghe và link tìm bản gốc.</li>
+<li>Giọng hát mẫu Đô Rê Mi (nam và nữ): bấm 🎤 ở bất kỳ đâu để nghe hát tên nốt, kèm 8 video MP4 hát theo và Phòng hát có micro đo cao độ.</li>
+<li>Ableton từng bước bằng 15 ảnh cắt từ video bài giảng, có đánh số; thư viện 9 video có mục lục thời gian.</li>
+<li>Mục mới: phát triển demo 1 phút, nhạc free hợp pháp và bản quyền, checklist hoàn thiện và phát hành, nguồn tham khảo.</li>
+</ul></div>
+<div class="tip"><b>Cách dùng trang</b>Bấm vào phím đàn, viên hợp âm hay ô bảng tần số để nghe. Nút 🎤 cho giọng mẫu hát (chọn giọng Nam/Nữ ở đầu bài). Bấm “Đánh dấu đã học” ở mỗi bài để theo dõi tiến độ; đăng nhập thì tiến độ được lưu vào tài khoản. Trên máy tính, các phím <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd> chơi đàn giống chế độ bàn phím máy tính của Ableton. Bấm vào ảnh để phóng to, phím <kbd>Esc</kbd> để đóng.</div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section id="amthanh" data-grp="Nền tảng">
+<h2><span class="num">1</span> Âm thanh, tần số và cao độ</h2>
+<p>Âm thanh là dao động của không khí. Số lần dao động mỗi giây gọi là <b>tần số</b>, đo bằng <b>Hertz (Hz)</b>. Tai người nghe được khoảng <b>20 Hz đến 20.000 Hz (20 kHz)</b>.</p>
+<ul>
+<li><b>Cao độ (pitch)</b>: tần số càng cao, nốt nghe càng cao. Chuẩn quốc tế: nốt <b>La 4 (A4) = 440 Hz</b>.</li>
+<li><b>Quãng tám (octave)</b>: nhân đôi tần số thì được cùng nốt ở quãng tám trên. A3 = 220 Hz, A4 = 440 Hz, A5 = 880 Hz.</li>
+<li><b>Âm lượng</b>: biên độ dao động, đo bằng <b>decibel (dB)</b>. Trong phần mềm, 0 dBFS là mức tối đa; vượt qua sẽ bị méo (clip).</li>
+<li><b>Âm sắc (timbre)</b>: cùng nốt La nhưng piano khác guitar vì mỗi nhạc cụ có các <b>bồi âm (harmonics/overtones)</b> khác nhau, nằm ở bội số của tần số gốc (440, 880, 1320, 1760 Hz...). Đây là lý do EQ có thể chỉnh “màu” âm thanh.</li>
+<li><b>Hệ bình quân 12 cung (12-TET)</b>: mỗi quãng tám chia làm 12 nửa cung bằng nhau. Công thức: <code>f = 440 × 2^((n − 69) / 12)</code>, với n là số MIDI (A4 = 69, C4 = 60).</li>
+</ul>
+<div class="tool">
+  <div class="row"><b>Thử nghe tần số:</b>
+    <input type="number" id="hzIn" value="440" min="20" max="20000" style="width:110px"> Hz
+    <button class="pri" onclick="playHz(+hzIn.value)">▶ Phát</button>
+    <button onclick="hzIn.value=110;playHz(110)">110</button>
+    <button onclick="hzIn.value=220;playHz(220)">220</button>
+    <button onclick="hzIn.value=440;playHz(440)">440</button>
+    <button onclick="hzIn.value=880;playHz(880)">880</button>
+    <span id="hzNote" class="muted"></span>
+  </div>
+  <div class="muted" style="font-size:13px">Để ý: 220, 440, 880 nghe “cùng một nốt” ở các độ cao khác nhau. Đó là quãng tám.</div>
+</div>
+<h3>Dạng sóng và bồi âm: vì sao cùng nốt La mà khác tiếng</h3>
+<p>Mọi âm thanh có cao độ đều gồm <b>tần số gốc</b> (quyết định nốt) cộng với các <b>bồi âm</b> ở 2×, 3×, 4×… tần số gốc. Tỉ lệ to nhỏ của các bồi âm quyết định âm sắc. Synth tạo âm thanh từ 4 dạng sóng cơ bản, hãy bấm nghe cùng một nốt (La 3, 220 Hz):</p>
+<div class="row">
+  <button onclick="playWave('sine')">▶ Sine (tròn, chỉ có gốc)</button>
+  <button onclick="playWave('triangle')">▶ Triangle (mềm)</button>
+  <button onclick="playWave('square')">▶ Square (rỗng, “8-bit”)</button>
+  <button onclick="playWave('sawtooth')">▶ Saw (sáng, dày)</button>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Dạng sóng</th><th>Bồi âm</th><th>Nghe như / dùng cho</th></tr>
+<tr><td>Sine</td><td>Chỉ có tần số gốc</td><td>Sub-bass, 808, tiếng “ù” sạch</td></tr>
+<tr><td>Triangle</td><td>Chỉ bồi âm lẻ (3, 5, 7…), nhỏ rất nhanh</td><td>Sáo, lead mềm</td></tr>
+<tr><td>Square</td><td>Chỉ bồi âm lẻ, giảm chậm hơn</td><td>Clarinet, game 8-bit, bass rỗng</td></tr>
+<tr><td>Saw</td><td>Đủ mọi bồi âm (2, 3, 4…)</td><td>Lead, pad, supersaw EDM, dây (strings)</td></tr>
+</table></div>
+<figure class="doc" data-doc="overtones"><figcaption>Tần số gốc và các bồi âm: dây đàn rung cả chiều dài (gốc) và đồng thời rung theo 1/2, 1/3, 1/4 chiều dài (bồi âm). Ảnh trong tài liệu của bạn.</figcaption></figure>
+<figure class="doc" data-doc="waves"><figcaption>Phổ bồi âm của 4 dạng sóng sine, square, triangle, saw. Bên trái là hình sóng, bên phải là các vạch bồi âm. Ảnh trong tài liệu của bạn.</figcaption></figure>
+<figure class="doc" data-doc="clip"><figcaption>Clipping: khi tín hiệu vượt 0 dBFS, đỉnh sóng bị cắt phẳng. Sóng sine bị cắt sinh thêm bồi âm lạ, nghe rè và méo. Vì vậy luôn chừa headroom ở mỗi track và ở master.</figcaption></figure>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="notnhac" data-grp="Nền tảng">
+<h2><span class="num">2</span> Tên nốt và bàn phím đàn</h2>
+<p>Có 7 nốt tự nhiên, lặp lại theo quãng tám. Hai cách gọi:</p>
+<div class="tablewrap"><table>
+<tr><th>Ký hiệu chữ</th><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td></tr>
+<tr><th>Tên Việt (Solfège)</th><td>Đô</td><td>Rê</td><td>Mi</td><td>Fa</td><td>Son (Sol)</td><td>La</td><td>Si</td></tr>
+</table></div>
+<ul>
+<li><b>Nửa cung (semitone, half step)</b>: khoảng cách giữa 2 phím liền nhau trên đàn (kể cả phím đen). <b>Một cung (whole step)</b> = 2 nửa cung.</li>
+<li>Giữa E–F và B–C <b>không có phím đen</b>, nên chúng chỉ cách nhau nửa cung. Các cặp còn lại cách nhau 1 cung.</li>
+<li><b>Dấu thăng ♯ (sharp)</b> nâng nốt lên nửa cung, <b>dấu giáng ♭ (flat)</b> hạ xuống nửa cung, <b>dấu bình ♮</b> trả về nốt tự nhiên.</li>
+<li><b>Nốt trùng âm (enharmonic)</b>: C♯ và D♭ là cùng một phím, chỉ khác cách gọi tùy giọng (tông).</li>
+<li>Số sau tên nốt là quãng tám: <b>C4 = Đô giữa (middle C)</b>, khoảng 261,6 Hz.</li>
+</ul>
+<div class="warn"><b>Lưu ý trong Ableton</b>Ableton Live gọi Đô giữa (MIDI 60) là <b>C3</b>, trong khi chuẩn khoa học và nhiều phần mềm khác (Logic, FL Studio) gọi là C4/C5. Khi đọc tài liệu, hãy nhìn số MIDI hoặc tần số để không nhầm quãng tám.</div>
+<div class="tool">
+  <div class="row"><b>Đàn ảo</b>
+    <label><input type="checkbox" id="lblVN"> Hiện tên Việt</label>
+    <span class="muted" id="lastNote">Bấm phím hoặc gõ A W S E D F T G Y H U J K</span>
+  </div>
+  <div class="piano" id="piano0"></div>
+</div>
+<h3>🎤 Hát theo: Đô Rê Mi Fa Son La Si</h3>
+<p>Tên nốt tiếng Việt cũng chính là “lời” để luyện hát (solfège). Bấm từng nốt để nghe giọng mẫu hát đúng cao độ, rồi hát lại. Chọn giọng Nam/Nữ ở thanh bên trái.</p>
+<div class="tool">
+  <div class="row" id="solfBtns"></div>
+  <div class="row">
+    <button class="pri" onclick="singScaleQuick('C','major')">🎤 Hát gam Đô trưởng lên – xuống</button>
+    <button onclick="roomGo('kcbv')">🎤 Kìa con bướm vàng (hát tên nốt)</button>
+    <button onclick="roomGo('cmsn')">🎤 Chúc mừng sinh nhật (hát tên nốt)</button>
+  </div>
+  <div class="muted" style="font-size:13px">Giọng mẫu là giọng máy: giọng đọc tiếng Việt được chỉnh thành nốt nhạc, cao độ lệch dưới 5 cent (1/20 nửa cung). Giọng nam hát thấp hơn giọng nữ 1 quãng 8, cả hai đều đúng nốt.</div>
+</div>
+<div class="tip"><b>Ví dụ bài Việt để nhớ tên nốt</b>
+<ul style="margin:4px 0">
+<li><b>Kìa con bướm vàng</b> (giai điệu dân ca Pháp Frère Jacques): Đô Rê Mi Đô · Đô Rê Mi Đô · Mi Fa Son · Mi Fa Son. Bốn nốt đầu là 4 bậc đầu tiên của gam Đô trưởng.</li>
+<li><b>Chúc mừng sinh nhật</b> ở tông Fa: Đô Đô Rê Đô Fa Mi · Đô Đô Rê Đô Son Fa. Câu 3 nhảy từ Đô lên Đô cao (quãng 8).</li>
+<li>Muốn có video để hát theo trên điện thoại? Xem mục <a href="#hattheo">Hát theo và luyện cao độ</a>.</li>
+</ul></div>
+<div class="key"><b>Đô cố định và Đô di động</b><b>Đô cố định</b> (cách dạy phổ biến ở Việt Nam): Đô luôn là C, Rê luôn là D…, nốt thăng/giáng vẫn hát tên gốc (Fa♯ hát “Fa”). <b>Đô di động</b>: chủ âm của giọng trưởng luôn hát là Đô (ở Son trưởng thì G hát “Đô”), giọng thứ thì chủ âm hát là La. Đô di động giúp nghe ra chức năng của nốt trong mọi tông. Bật/tắt ở thanh bên trái.</div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="bangtanso" data-grp="Nền tảng">
+<h2><span class="num">3</span> Bảng tần số của các nốt</h2>
+<p class="lead">Dùng để biết nốt nằm ở tần số nào khi EQ, chỉnh kick/808 cho đúng tông, hoặc tìm tần số cộng hưởng. Bấm vào ô để nghe. Ô cam là C4 (Đô giữa).</p>
+<div class="tablewrap"><table class="ft" id="freqTable"></table></div>
+<div class="tip"><b>Mẹo cho producer</b>Kick và 808 nên được chỉnh (tune) theo nốt chủ của bài. Ví dụ bài ở giọng Fa thứ (Fm): nốt F1 ≈ 43,7 Hz, F2 ≈ 87,3 Hz. Nếu sub-bass đánh nốt E1 (41,2 Hz) thì đó là vùng sub thấp nhất mà phần lớn loa nhỏ còn khó tái tạo.</div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="nhip" data-grp="Nền tảng">
+<h2><span class="num">4</span> Trường độ, nhịp và tempo</h2>
+<h3>Trường độ nốt</h3>
+<div class="tablewrap"><table>
+<tr><th>Tên Việt</th><th>Tên Anh (Mỹ)</th><th>Số phách (nhịp 4/4)</th><th>Trong piano roll ở 4/4</th></tr>
+<tr><td>Nốt tròn</td><td>Whole note</td><td>4</td><td>1 ô nhịp (1 bar)</td></tr>
+<tr><td>Nốt trắng</td><td>Half note</td><td>2</td><td>1/2 bar</td></tr>
+<tr><td>Nốt đen</td><td>Quarter note</td><td>1</td><td>1/4 (1 beat)</td></tr>
+<tr><td>Nốt móc đơn</td><td>Eighth note</td><td>1/2</td><td>1/8</td></tr>
+<tr><td>Nốt móc kép</td><td>Sixteenth note</td><td>1/4</td><td>1/16 (lưới mặc định thường dùng cho trống)</td></tr>
+<tr><td>Chấm dôi</td><td>Dotted</td><td>+50% độ dài</td><td>Nốt đen chấm = 1,5 phách</td></tr>
+<tr><td>Liên ba</td><td>Triplet</td><td>3 nốt trong thời gian của 2</td><td>Lưới 1/8T, 1/16T (hi-hat trap)</td></tr>
+</table></div>
+<h3>Nhịp (time signature)</h3>
+<ul>
+<li><b>4/4</b>: 4 phách mỗi ô nhịp, nốt đen = 1 phách. Hầu hết pop, EDM, hip-hop, ballad.</li>
+<li><b>3/4</b>: 3 phách (valse, một số ballad). <b>6/8</b>: 2 nhóm × 3 móc đơn, cảm giác “đung đưa” (nhiều bài ballad, R&amp;B chậm).</li>
+<li><b>Phách mạnh, phách yếu</b> ở 4/4: phách 1 mạnh nhất, phách 3 mạnh vừa, phách 2 và 4 yếu. Snare/clap trong pop và EDM thường rơi vào <b>phách 2 và 4 (backbeat)</b>.</li>
+<li><b>Nghịch phách (syncopation)</b>: nhấn vào chỗ yếu hoặc giữa phách, tạo cảm giác groove. <b>Swing</b>: đẩy các nốt lẻ (off-beat) trễ một chút; trong Ableton dùng Groove Pool.</li>
+</ul>
+<h3>Tempo (BPM)</h3>
+<div class="tablewrap"><table>
+<tr><th>Thể loại</th><th>BPM thường gặp</th></tr>
+<tr><td>Ballad, Vpop buồn</td><td>60–80</td></tr>
+<tr><td>Hip-hop / Boom bap</td><td>85–95</td></tr>
+<tr><td>R&amp;B, Lo-fi</td><td>70–95</td></tr>
+<tr><td>Pop</td><td>95–125</td></tr>
+<tr><td>Deep house / House</td><td>118–128</td></tr>
+<tr><td>Progressive house (vd: Strobe ≈ 128)</td><td>126–130</td></tr>
+<tr><td>Trap</td><td>130–160 (cảm giác half-time 65–80)</td></tr>
+<tr><td>Dubstep</td><td>140 (half-time)</td></tr>
+<tr><td>Drum &amp; Bass</td><td>170–176</td></tr>
+</table></div>
+<div class="key"><b>Công thức hữu ích</b>1 phách (ms) = 60.000 ÷ BPM. Ở 120 BPM: 1 phách = 500 ms, 1/8 = 250 ms, 1/16 = 125 ms. Dùng để chỉnh delay và release của compressor cho “thở” theo nhịp.</div>
+<div class="tool"><div class="row"><b>Máy tính thời gian delay:</b> <input type="number" id="bpmIn" value="120" style="width:90px"> BPM <button onclick="calcDelay()">Tính</button></div><div id="delayOut" class="out"></div></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="khuong" data-grp="Nền tảng">
+<h2><span class="num">5</span> Đọc khuông nhạc và piano roll</h2>
+<p>Bạn không bắt buộc phải đọc bản nhạc giỏi để làm nhạc điện tử, vì phần lớn thời gian bạn làm việc trong <b>piano roll</b>. Nhưng biết đọc cơ bản giúp học từ sách và hiểu các nhạc cụ thật.</p>
+<div class="grid2">
+<div>
+<svg class="staff" viewBox="0 0 420 150" width="100%">
+  <g stroke="#333" stroke-width="1.2">
+    <line x1="10" y1="40" x2="410" y2="40"/><line x1="10" y1="55" x2="410" y2="55"/><line x1="10" y1="70" x2="410" y2="70"/><line x1="10" y1="85" x2="410" y2="85"/><line x1="10" y1="100" x2="410" y2="100"/>
+  </g>
+  <text x="14" y="98" font-size="62" fill="#222">𝄞</text>
+  <g fill="#222" font-size="11" font-family="sans-serif">
+  <!-- notes: C4 y=115, D4 107.5, E4 100, F4 92.5, G4 85, A4 77.5, B4 70, C5 62.5 -->
+  <line x1="88" y1="115" x2="112" y2="115" stroke="#333"/>
+  <ellipse cx="100" cy="115" rx="7" ry="5"/><text x="94" y="140">C4</text>
+  <ellipse cx="135" cy="107.5" rx="7" ry="5"/><text x="129" y="140">D4</text>
+  <ellipse cx="170" cy="100" rx="7" ry="5"/><text x="164" y="140">E4</text>
+  <ellipse cx="205" cy="92.5" rx="7" ry="5"/><text x="199" y="140">F4</text>
+  <ellipse cx="240" cy="85" rx="7" ry="5"/><text x="234" y="140">G4</text>
+  <ellipse cx="275" cy="77.5" rx="7" ry="5"/><text x="269" y="140">A4</text>
+  <ellipse cx="310" cy="70" rx="7" ry="5"/><text x="304" y="140">B4</text>
+  <ellipse cx="345" cy="62.5" rx="7" ry="5"/><text x="339" y="140">C5</text>
+  </g>
+</svg>
+<p class="muted" style="font-size:13px">Khóa Son (𝄞): các dòng kẻ từ dưới lên là E G B D F (“<b>E</b>very <b>G</b>ood <b>B</b>oy <b>D</b>oes <b>F</b>ine”), các khe là F A C E.</p>
+</div>
+<div>
+<ul>
+<li><b>Khóa Son (Treble)</b>: cho giai điệu, giọng hát, tay phải piano.</li>
+<li><b>Khóa Fa (Bass)</b>: cho bass, tay trái piano. Dòng kẻ từ dưới lên: G B D F A; khe: A C E G.</li>
+<li><b>Hóa biểu (key signature)</b>: các dấu ♯/♭ đầu khuông cho biết giọng của bài (xem bài Vòng quãng 5).</li>
+<li><b>Vạch nhịp</b> chia ô nhịp; số nhịp (4/4) đặt ngay sau khóa.</li>
+</ul>
+</div>
+</div>
+<h3>Piano roll trong DAW</h3>
+<ul>
+<li>Trục dọc = cao độ (mỗi hàng là 1 nửa cung, phím đàn ở bên trái). Trục ngang = thời gian (ô nhịp, phách, lưới).</li>
+<li><b>Velocity</b> (0–127) = lực đánh, ảnh hưởng âm lượng và âm sắc. Đừng để tất cả nốt cùng velocity, đặc biệt hi-hat và piano, nghe sẽ “máy”.</li>
+<li><b>Quantize</b> kéo nốt về lưới. Quantize 100% cho EDM; quantize 50–70% hoặc chơi tay cho cảm giác người thật.</li>
+<li>Bật <b>Fold</b> và <b>Scale</b> trong Ableton (Live 11+) để chỉ hiện các nốt thuộc âm giai, viết giai điệu không bao giờ “lạc tông”.</li>
+</ul>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="quang" data-grp="Hòa âm">
+<h2><span class="num">6</span> Quãng (Intervals)</h2>
+<p class="lead">Quãng là khoảng cách giữa 2 nốt, đo bằng số nửa cung. Đây là “viên gạch” của âm giai và hợp âm. Cách nhớ nhanh nhất là gắn mỗi quãng với câu mở đầu của một bài quen: bấm ▶ để nghe 2 nốt bằng piano, 🎤 để giọng mẫu hát tên 2 nốt, bấm tên bài để tìm bản gốc trên YouTube.</p>
+<div class="row"><label><input type="checkbox" id="intDown"> Nghe quãng đi xuống (nốt cao trước)</label></div>
+<div class="tablewrap songs"><table id="intTable"></table></div>
+<div class="tip"><b>Ví dụ bài Việt</b>Đồng âm: <b>Chúc mừng sinh nhật</b> (2 nốt đầu giống nhau), <b>Trống cơm</b>. Quãng 2 trưởng đi lên: <b>Kìa con bướm vàng</b> (Đô → Rê), <b>Đêm Thánh vô cùng</b>. Quãng 2 trưởng đi xuống: <b>Noel đầu tiên</b>. Quãng 4 đúng đi lên: <b>Một con vịt</b>. Danh sách bài gợi nhớ theo <a href="https://www.musicca.com/vi/bai-hat-luyen-quang" target="_blank" rel="noopener">Musicca</a>; nút ▶ và 🎤 chỉ phát 2 nốt của quãng, không phát bài hát. Video hát theo 12 quãng: <a href="#hattheo">hat-theo/05-12-quang.mp4</a>.</div>
+<ul>
+<li><b>Thuận (consonant)</b>: 3, 6, 5 đúng, 8, nghe êm. <b>Nghịch (dissonant)</b>: 2 thứ, 7 trưởng, tritone, nghe căng, muốn “giải quyết”.</li>
+<li><b>Đảo quãng</b>: lật nốt dưới lên trên. Quãng + quãng đảo = 9 (3 ↔ 6, 2 ↔ 7, 4 ↔ 5); trưởng ↔ thứ, đúng ↔ đúng.</li>
+</ul>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="amgiai" data-grp="Hòa âm">
+<h2><span class="num">7</span> Âm giai (Scales) và giọng (Key)</h2>
+<p>Âm giai là chuỗi nốt theo một công thức cung/nửa cung. Bài nhạc ở “giọng Đô trưởng” nghĩa là dùng chủ yếu các nốt của âm giai Đô trưởng và có C là nốt “về nhà” (chủ âm).</p>
+<div class="tablewrap"><table>
+<tr><th>Âm giai</th><th>Công thức (C = cung, n = nửa cung)</th><th>Cảm giác / dùng khi</th></tr>
+<tr><td><b>Trưởng (Major)</b></td><td>C C n C C C n</td><td>Vui, sáng, tươi. Pop, nhạc thiếu nhi, quốc ca</td></tr>
+<tr><td><b>Thứ tự nhiên (Natural minor)</b></td><td>C n C C n C C</td><td>Buồn, sâu. Ballad, EDM, trap, Vpop</td></tr>
+<tr><td>Thứ hòa âm (Harmonic minor)</td><td>C n C C n (C+n) n</td><td>Kịch tính, phương Đông. Bậc 7 nâng lên tạo hợp âm V trưởng</td></tr>
+<tr><td>Thứ giai điệu (Melodic minor)</td><td>C n C C C C n</td><td>Jazz, giai điệu đi lên mượt</td></tr>
+<tr><td>Ngũ cung trưởng (Major pentatonic)</td><td>Bậc 1 2 3 5 6</td><td>Rất dễ viết hook, không có nốt “sai”. Nhạc Á Đông, country</td></tr>
+<tr><td>Ngũ cung thứ (Minor pentatonic)</td><td>Bậc 1 ♭3 4 5 ♭7</td><td>Solo guitar, rap flow, hook EDM</td></tr>
+<tr><td>Blues</td><td>Ngũ cung thứ + ♭5</td><td>Blues, rock, hip-hop</td></tr>
+<tr><td>Dorian</td><td>Thứ với bậc 6 nâng</td><td>Buồn nhưng “cool”: funk, house, lo-fi</td></tr>
+<tr><td>Phrygian</td><td>Thứ với bậc 2 hạ</td><td>Tối, Tây Ban Nha, metal, techno đen tối</td></tr>
+<tr><td>Lydian</td><td>Trưởng với bậc 4 nâng</td><td>Mơ màng, nhạc phim, “bay bổng”</td></tr>
+<tr><td>Mixolydian</td><td>Trưởng với bậc 7 hạ</td><td>Rock, funk, cảm giác “không kết hẳn”</td></tr>
+</table></div>
+<div class="tool">
+  <div class="row"><b>Dựng âm giai:</b>
+    <select id="scRoot"></select>
+    <select id="scType"></select>
+    <button class="pri" onclick="playScale()">▶ Nghe</button>
+    <button onclick="singPicked()">🎤 Giọng mẫu hát gam này</button>
+  </div>
+  <div id="scOut" class="out"></div>
+  <div class="piano" id="piano1"></div>
+</div>
+<h3>Tên các bậc</h3>
+<div class="tablewrap"><table>
+<tr><th>Bậc</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+<tr><th>Tên</th><td>Chủ âm (Tonic)</td><td>Thượng chủ (Supertonic)</td><td>Trung âm (Mediant)</td><td>Hạ át (Subdominant)</td><td>Át âm (Dominant)</td><td>Hạ trung (Submediant)</td><td>Cảm âm (Leading tone)</td></tr>
+</table></div>
+<div class="key"><b>Giọng song song (relative)</b>Mỗi giọng trưởng có một giọng thứ dùng chung đúng các nốt, bắt đầu từ bậc 6. C trưởng ↔ A thứ; D trưởng ↔ B thứ; G trưởng ↔ E thứ. Bài của bạn ở Bm cũng dùng chung nốt với D trưởng.</div>
+<h3>Tông của các bài Việt quen thuộc</h3>
+<p>Bấm ▶ để nghe hợp âm chủ và gam của tông đó, 🎤 để giọng mẫu hát gam, bấm tên bài để tìm bản gốc. Nghe hợp âm chủ trước, rồi mở bài: bạn sẽ thấy câu kết của điệp khúc thường “về nhà” đúng ở hợp âm đó.</p>
+<div class="tablewrap songs"><table id="keySongs"></table></div>
+<div class="warn"><b>Vì sao tông trên mạng hay “lệch” với bản thu?</b>Tông ở đây lấy theo sheet hợp âm phổ biến trên Hợp Âm Chuẩn (và Hooktheory với See tình). Sheet guitar hay ghi thế bấm dễ (thế Đô, La thứ) rồi kẹp capo; ca sĩ cũng thường hạ/nâng tông khi hát live. Muốn chắc, hãy tự kiểm tra: bật bản gốc, bấm thử các nốt trên đàn ảo, nốt nghe “yên” nhất ở cuối điệp khúc là chủ âm.</div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="hopam" data-grp="Hòa âm">
+<h2><span class="num">8</span> Hợp âm (Chords)</h2>
+<p>Hợp âm là 3 nốt trở lên vang cùng lúc. Hợp âm cơ bản (<b>hợp âm ba, triad</b>) được xây bằng cách chồng các quãng 3: nốt gốc (1) + bậc 3 + bậc 5.</p>
+<div class="tablewrap"><table>
+<tr><th>Loại</th><th>Ký hiệu (gốc C)</th><th>Công thức</th><th>Nửa cung từ gốc</th><th>Màu sắc</th></tr>
+<tr><td>Trưởng</td><td>C</td><td>1 3 5</td><td>0 4 7</td><td>Sáng, ổn định</td></tr>
+<tr><td>Thứ</td><td>Cm</td><td>1 ♭3 5</td><td>0 3 7</td><td>Buồn</td></tr>
+<tr><td>Giảm</td><td>Cdim (C°)</td><td>1 ♭3 ♭5</td><td>0 3 6</td><td>Căng, bất ổn</td></tr>
+<tr><td>Tăng</td><td>Caug (C+)</td><td>1 3 ♯5</td><td>0 4 8</td><td>Lơ lửng, bí ẩn</td></tr>
+<tr><td>Sus2 / Sus4</td><td>Csus2 / Csus4</td><td>1 2 5 / 1 4 5</td><td>0 2 7 / 0 5 7</td><td>Mở, chờ đợi, không trưởng không thứ</td></tr>
+<tr><td>7 trưởng</td><td>Cmaj7</td><td>1 3 5 7</td><td>0 4 7 11</td><td>Mơ màng, lo-fi, R&amp;B</td></tr>
+<tr><td>7 thứ</td><td>Cm7</td><td>1 ♭3 5 ♭7</td><td>0 3 7 10</td><td>Mềm, buồn nhẹ, rất hay dùng trong ballad/R&amp;B</td></tr>
+<tr><td>7 át (dominant)</td><td>C7</td><td>1 3 5 ♭7</td><td>0 4 7 10</td><td>Muốn chuyển tiếp, blues</td></tr>
+<tr><td>Nửa giảm</td><td>Cm7♭5 (Cø)</td><td>1 ♭3 ♭5 ♭7</td><td>0 3 6 10</td><td>Bậc ii trong giọng thứ, jazz</td></tr>
+<tr><td>Add9</td><td>Cadd9</td><td>1 3 5 9</td><td>0 4 7 14</td><td>Trưởng nhưng “lấp lánh”, pop/Vpop</td></tr>
+<tr><td>9 thứ</td><td>Cm9</td><td>1 ♭3 5 ♭7 9</td><td>0 3 7 10 14</td><td>Neo-soul, lo-fi, deep house</td></tr>
+</table></div>
+<div class="tool">
+  <div class="row"><b>Dựng hợp âm:</b>
+    <select id="chRoot"></select>
+    <select id="chType"></select>
+    <select id="chInv"><option value="0">Thế gốc</option><option value="1">Đảo 1</option><option value="2">Đảo 2</option></select>
+    <button class="pri" onclick="playChordUI(false)">▶ Cùng lúc</button>
+    <button onclick="playChordUI(true)">▶ Rải (arpeggio)</button>
+  </div>
+  <div id="chOut" class="out"></div>
+  <div class="piano" id="piano2"></div>
+</div>
+<h3>Thế đảo (Inversions) và voicing</h3>
+<ul>
+<li><b>Thế gốc</b>: nốt gốc ở dưới cùng (C-E-G). <b>Đảo 1</b>: bậc 3 ở dưới (E-G-C). <b>Đảo 2</b>: bậc 5 ở dưới (G-C-E).</li>
+<li><b>Hợp âm có bass riêng (slash chord)</b>: C/G nghĩa là hợp âm C, bass chơi nốt G. Dùng để bassline đi xuống mượt: C – G/B – Am.</li>
+<li><b>Voice leading</b>: khi đổi hợp âm, giữ nốt chung và di chuyển các nốt còn lại ít nhất có thể. Nghe chuyên nghiệp hơn hẳn so với nhảy cả bàn tay.</li>
+<li>Trong mix, giữ hợp âm (pad, piano) ở khoảng C3–C5, để vùng dưới cho bass. Hợp âm chồng nhiều nốt ở quá thấp sẽ đục (muddy).</li>
+</ul>
+<h3>Màu hợp âm trong bài Việt</h3>
+<p>Cùng một vòng hợp âm, chỉ cần đổi loại hợp âm là bài mang màu khác. Bấm ▶ để nghe từng ví dụ (đánh theo sheet phổ biến):</p>
+<div class="tablewrap songs"><table id="chordColors"></table></div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="vonghopam" data-grp="Hòa âm">
+<h2><span class="num">9</span> Hợp âm trong giọng và vòng hợp âm</h2>
+<p>Lấy từng nốt của âm giai làm gốc, chồng quãng 3 chỉ bằng nốt trong âm giai, ta được 7 <b>hợp âm thuận giọng (diatonic)</b>. Ghi bằng số La Mã: chữ hoa = trưởng, chữ thường = thứ, ° = giảm.</p>
+<div class="tablewrap"><table>
+<tr><th>Giọng trưởng</th><td>I</td><td>ii</td><td>iii</td><td>IV</td><td>V</td><td>vi</td><td>vii°</td></tr>
+<tr><th>Giọng thứ</th><td>i</td><td>ii°</td><td>III</td><td>iv</td><td>v (hoặc V)</td><td>VI</td><td>VII</td></tr>
+</table></div>
+<div class="tool">
+  <div class="row"><b>Hợp âm trong giọng:</b>
+    <select id="dkRoot"></select>
+    <select id="dkMode"><option value="major">Trưởng</option><option value="minor">Thứ</option></select>
+    <label><input type="checkbox" id="dk7"> Hợp âm 7</label>
+  </div>
+  <div id="dkOut"></div>
+</div>
+<h3>Chức năng hợp âm</h3>
+<ul>
+<li><b>Chủ (Tonic)</b>: I, vi, iii. Cảm giác ổn định, “ở nhà”.</li>
+<li><b>Hạ át (Subdominant / Pre-dominant)</b>: IV, ii. Rời nhà, chuẩn bị.</li>
+<li><b>Át (Dominant)</b>: V, vii°. Căng, muốn quay về I. Câu kết V → I gọi là <b>kết chính (authentic cadence)</b>.</li>
+</ul>
+<h3>Vòng hợp âm phổ biến</h3>
+<div class="tool">
+  <div class="row"><b>Vòng:</b> <select id="pgSel" style="max-width:100%"></select>
+    <b>Tông:</b> <select id="pgRoot"></select>
+    <b>BPM</b> <input type="number" id="pgBpm" value="90" style="width:70px">
+    <button class="pri" id="pgPlay" onclick="playProg()">▶ Nghe</button>
+  </div>
+  <div id="pgOut" class="out"></div>
+  <div class="piano" id="piano3"></div>
+</div>
+<div class="tip"><b>Thủ thuật sáng tác nhanh</b>
+<ul style="margin:4px 0">
+<li><b>Mượn hợp âm (borrowed chord)</b>: trong giọng trưởng, mượn iv (thứ) từ giọng thứ song song. VD trong C: C – F – <b>Fm</b> – C. Nghe rất “tình cảm”.</li>
+<li><b>Át phụ (secondary dominant)</b>: chơi V của hợp âm đích. VD muốn tới Am, chơi E (hoặc E7) trước: C – E – Am – F.</li>
+<li><b>Thêm 7, 9, sus</b> cho vòng cơ bản: C → Cmaj7, Am → Am9, G → Gsus4 – G. Cùng vòng nhưng nghe “đắt” hơn.</li>
+<li><b>Đổi nhịp đổi hợp âm (harmonic rhythm)</b>: verse đổi hợp âm mỗi 2 ô, chorus mỗi 1 ô, tạo cảm giác dâng lên.</li>
+</ul></div>
+<h3>Vòng hợp âm trong bài Việt</h3>
+<p>Mỗi dòng là vòng hợp âm theo sheet phổ biến (Hợp Âm Chuẩn), kèm số La Mã để thấy công thức chung. Bấm ▶ để nghe, viên hợp âm sáng lên theo nhạc. Thử chơi lại các vòng này với giai điệu của bạn.</p>
+<div class="tablewrap songs"><table id="vnProg"></table></div>
+<div class="key"><b>Rút ra công thức</b>Rất nhiều bài Vpop dùng 4 khung: <b>I – vi – IV – V</b> (Hơn cả yêu), <b>IV – V – iii – vi</b> “Royal Road” (Nơi này có anh, Ánh nắng của anh), <b>i – v – VI – VII</b> (Lạc trôi, Waiting for you), <b>ii – V – I – vi</b> (Ngày đầu tiên). Phần khác biệt nằm ở màu hợp âm (7, add9, sus4), bass đi xuống (slash chord) và hợp âm mượn (Fm trong tông Đô).</div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="vongquang5" data-grp="Hòa âm">
+<h2><span class="num">10</span> Vòng quãng 5 (Circle of Fifths)</h2>
+<div class="grid2">
+<div><svg id="cof" viewBox="0 0 400 400" width="100%"></svg></div>
+<div>
+<p>Đi theo chiều kim đồng hồ, mỗi bước lên một quãng 5 đúng và thêm một dấu thăng. Ngược chiều thì thêm một dấu giáng. Vòng trong là giọng thứ song song. Bấm vào một giọng:</p>
+<div id="cofOut" class="card">Chọn một giọng trên vòng tròn.</div>
+<ul style="font-size:14px">
+<li>Thứ tự dấu thăng: <b>F♯ C♯ G♯ D♯ A♯ E♯ B♯</b></li>
+<li>Thứ tự dấu giáng: <b>B♭ E♭ A♭ D♭ G♭ C♭ F♭</b></li>
+<li>Các giọng <b>cạnh nhau</b> trên vòng chỉ khác 1 nốt, chuyển giọng (modulation) giữa chúng nghe tự nhiên.</li>
+<li>Ba ô liền nhau (vd F – C – G) chính là IV – I – V của giọng ở giữa.</li>
+</ul>
+</div>
+</div>
+<h3>Nâng tông (key change) trong bài Việt</h3>
+<p>Nâng tông là đổi sang tông cao hơn, thường ở điệp khúc cuối, để bài “bùng” lên. Hai kiểu hay gặp nhất là nâng <b>1 cung</b> (đi 2 bước trên vòng quãng 5) và nâng <b>½ cung</b>.</p>
+<ul>
+<li><b>Hơn cả yêu</b>: Son trưởng lên La trưởng (1 cung) trước điệp khúc thứ 2.</li>
+<li><b>Đi về nhà</b>: Fa trưởng lên Son trưởng (1 cung).</li>
+<li><b>Em gái mưa</b>, <b>Waiting for you</b>: nâng ½ cung ở đoạn cuối (Waiting for you: La thứ lên La♯ thứ).</li>
+</ul>
+<div class="tool"><div class="row">
+<button class="pri" onclick="playChordLine('G Em C D G Em C D A F#m D E A'.split(' '),100,2,null)">▶ I – vi – IV – V ở Son rồi nâng lên La</button>
+<button onclick="playChordLine('Am Em F G Am Em F G A#m Fm F# G# A#m'.split(' '),100,2,null)">▶ Nâng ½ cung: La thứ → La♯ thứ</button>
+</div></div>
+<div class="tip"><b>Làm trong Ableton</b>Chọn tất cả clip MIDI của đoạn cần nâng, nhấn <kbd>↑</kbd> 2 lần (1 cung) hoặc 1 lần (½ cung). Clip audio (giọng thu sẵn): mở Clip View, chỉnh <b>Transpose</b> +2 st hoặc +1 st. Chèn 1 hợp âm át của tông mới (vd E hoặc E7 trước La trưởng) để chuyển mượt hơn.</div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="giaidieu" data-grp="Sáng tác">
+<h2><span class="num">11</span> Giai điệu, hook và bassline</h2>
+<h3>Viết giai điệu (melody)</h3>
+<ul>
+<li><b>Đặt nốt hợp âm vào phách mạnh</b>: phách 1 và 3 nên rơi vào nốt thuộc hợp âm đang chơi (1, 3, 5). Các nốt khác dùng làm nốt lướt ở phách yếu.</li>
+<li><b>Đi liền bậc là chính, nhảy quãng để nhấn</b>: phần lớn giai điệu hay đi từng bậc; một cú nhảy quãng 5, 6 vào đúng chữ quan trọng tạo cao trào. Sau cú nhảy lớn, thường đi ngược lại từng bậc.</li>
+<li><b>Lặp lại và biến tấu</b>: motif ngắn (2–4 nốt) lặp lại, lần 2 đổi đuôi, lần 4 khác hẳn (công thức A A A′ B).</li>
+<li><b>Có điểm cao nhất (climax)</b>: chorus nên chứa nốt cao nhất bài, đặt ở chữ “đắt” nhất.</li>
+<li><b>Khoảng lặng</b>: để chỗ thở. Câu hát dài liên tục làm người nghe mệt.</li>
+<li><b>Chủ âm cuối câu</b> tạo cảm giác kết; kết ở bậc 2 hoặc 5 tạo cảm giác còn tiếp.</li>
+</ul>
+<h3>Hook</h3>
+<ul>
+<li>Ngắn (1–2 ô nhịp), dễ hát, lặp nhiều lần. Có thể là câu hát, riff synth, hay một âm thanh đặc trưng (vocal chop).</li>
+<li>Nhịp điệu của hook quan trọng ngang cao độ: thử gõ hook bằng một nốt duy nhất, nếu vẫn nhận ra là nhịp đã tốt.</li>
+<li>Âm giai ngũ cung rất dễ ra hook bắt tai.</li>
+</ul>
+<h3>Bassline</h3>
+<ul>
+<li>Bắt đầu đơn giản: bass chơi <b>nốt gốc</b> của hợp âm, đổi cùng lúc với hợp âm.</li>
+<li>Thêm chuyển động: nốt 5, quãng 8, nốt lướt dẫn sang hợp âm tiếp theo (vd từ C sang Am đi C – B – A).</li>
+<li><b>Bass và kick phải “thương lượng”</b>: hoặc bass tránh chỗ kick (off-beat bass trong house), hoặc dùng sidechain để kick vượt lên.</li>
+<li>Sub-bass nên <b>đơn âm (mono)</b> và chỉ chơi 1 nốt mỗi lúc.</li>
+</ul>
+<h3>Lời Việt và giai điệu</h3>
+<div class="key"><b>Thanh điệu tiếng Việt</b>Tiếng Việt có dấu nên giai điệu phải “thuận dấu”: chữ dấu sắc, hỏi thường hợp nốt đi lên hoặc cao; chữ dấu huyền, nặng hợp nốt đi xuống hoặc thấp; thanh ngang linh hoạt. Nếu đặt chữ “mà” lên nốt nhảy cao, người nghe dễ nghe thành “má”. Sau khi viết, hãy hát chậm từng câu để kiểm tra.</div>
+<div class="tip"><b>Luyện tai giai điệu bằng cách hát</b>Trước khi viết giai điệu trong Ableton, hãy hát được nó. Bắt đầu bằng 2 bài thiếu nhi trong <a href="#hattheo">Phòng hát</a>, rồi hát nốt hợp âm của vòng Bm – G – D – A (bài “Em à, 3 giờ sáng”): nốt dài và nốt cuối câu nên rơi vào các nốt này.</div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="trong" data-grp="Sáng tác">
+<h2><span class="num">12</span> Nhịp trống (Drum patterns)</h2>
+<p class="lead">Mỗi hàng là 1 ô nhịp 4/4 chia 16 bước (1/16). Ô viền đậm là đầu mỗi phách. Bấm ô để bật/tắt, chọn mẫu có sẵn để học.</p>
+<div class="tool">
+  <div class="row">
+    <select id="drPreset"></select>
+    <b>BPM</b> <input type="number" id="drBpm" value="124" style="width:70px">
+    <button class="pri" id="drPlay" onclick="toggleDrums()">▶ Chạy</button>
+    <button onclick="clearDrums()">Xóa</button>
+  </div>
+  <div class="seq" id="seq"></div>
+  <div id="drInfo" class="muted" style="font-size:14px"></div>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Thể loại</th><th>Kick</th><th>Snare / Clap</th><th>Hi-hat</th></tr>
+<tr><td>House / EDM</td><td>Mỗi phách (four-on-the-floor)</td><td>Phách 2, 4</td><td>Open hat ở giữa phách (“&amp;”)</td></tr>
+<tr><td>Pop / Ballad</td><td>Phách 1, 3 (+ nốt móc trước phách 3)</td><td>Phách 2, 4</td><td>Móc đơn đều</td></tr>
+<tr><td>Hip-hop boom bap</td><td>1, “&amp;” của 2, 3 lệch</td><td>2, 4</td><td>Móc đơn có swing</td></tr>
+<tr><td>Trap</td><td>Thưa, theo 808</td><td>Phách 3 (half-time)</td><td>1/16, cuộn 1/32, liên ba</td></tr>
+<tr><td>Drum &amp; Bass</td><td>1, “&amp;” của 3</td><td>2, 4</td><td>Móc đơn nhanh, break</td></tr>
+</table></div>
+<div class="tip"><b>Làm trống nghe “người” hơn</b>Đổi velocity hi-hat (mạnh ở phách, nhẹ ở giữa), thêm swing 10–20%, ghost note snare nhỏ, và thay đổi nhẹ ở ô nhịp thứ 4 hoặc thứ 8 (fill).</div>
+<figure class="doc" data-doc="edm"><figcaption>Bản đồ các nhánh nhạc điện tử (EDM): mỗi nhánh có tempo và mẫu trống đặc trưng. Dùng để tìm bài tham chiếu cùng thể loại với bài của bạn. Ảnh trong tài liệu của bạn.</figcaption></figure>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="cautruc" data-grp="Sáng tác">
+<h2><span class="num">13</span> Cấu trúc bài hát</h2>
+<div class="grid2">
+<div class="card"><h4>Pop / Ballad / Vpop</h4>
+<ol>
+<li>Intro (4–8 ô)</li><li>Verse 1 (8–16 ô): kể chuyện, năng lượng thấp</li><li>Pre-Chorus (4–8 ô): dâng lên, tạo chờ đợi</li><li>Chorus (8–16 ô): hook, cao nhất</li><li>Verse 2</li><li>Pre-Chorus</li><li>Chorus</li><li>Bridge / Rap (8 ô): màu mới, hợp âm mới</li><li>Chorus cuối (thường nâng tông hoặc thêm lớp)</li><li>Outro</li>
+</ol></div>
+<div class="card"><h4>EDM (House, Progressive, Future Bass)</h4>
+<ol>
+<li>Intro (16–32 ô, chủ yếu trống cho DJ mix)</li><li>Breakdown / Verse (16 ô): bớt trống, giai điệu, giọng hát</li><li>Build-up (8–16 ô): snare roll, riser, filter mở dần, pitch lên</li><li>Drop (16–32 ô): kick + bass + lead đầy đủ</li><li>Breakdown 2</li><li>Build-up 2</li><li>Drop 2 (biến tấu)</li><li>Outro (16–32 ô)</li>
+</ol></div>
+</div>
+<ul>
+<li>Các phần thường dài <b>bội số của 4 hoặc 8 ô nhịp</b>. Người nghe cảm nhận được chu kỳ này, phá chu kỳ có chủ đích mới hay.</li>
+<li><b>Quản lý năng lượng</b>: thêm hoặc bớt 1 lớp nhạc cụ mỗi 4–8 ô để bài luôn “có gì mới”.</li>
+<li><b>Chuyển đoạn (transition)</b>: fill trống, cymbal crash ở phách 1 của đoạn mới, reverse cymbal, riser, white noise sweep, tắt hết 1 phách trước drop.</li>
+<li>Strobe của deadmau5 là ví dụ cực đoan: intro và build kéo dài nhiều phút, các lớp được thêm vào cực chậm. Nghe và đếm số ô nhịp của từng phần là bài tập rất tốt.</li>
+</ul>
+<div class="tip"><b>Bài tập phân tích</b>Kéo một bài tham chiếu vào Ableton, bật Warp đúng BPM, rồi đặt locator (marker) ở đầu mỗi phần. Bạn sẽ có “bản đồ” để xếp bài của mình.</div>
+<div class="key"><b>Có demo 1 phút rồi?</b>Xem mục <a href="#demo">Từ nhạc free hoặc demo 1 phút đến bài hoàn chỉnh</a>: bản đồ bài tự tính thời lượng theo BPM, đường năng lượng và các bước kéo dài bài.</div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="demo" data-grp="Sáng tác">
+<h2><span class="num">14</span> Từ nhạc free hoặc demo 1 phút đến bài hoàn chỉnh</h2>
+<p class="lead">Bạn có một loop/beat free hoặc một demo khoảng 1 phút (thường chỉ là 1 vòng hợp âm, 1 câu hook và trống). Phần này hướng dẫn biến nó thành bài 3–4 phút theo từng bước, kèm các mẹo lấy từ video Cymatics trong thư viện.</p>
+
+<div class="step"><h3>Bước 1. Kiểm tra quyền sử dụng</h3>
+<ul>
+<li>Đọc giấy phép của loop/beat (xem mục <a href="#banquyen">Nhạc free hợp pháp và bản quyền</a>). “Free download” trên YouTube thường chỉ là <b>free for non-profit</b>: muốn phát hành kiếm tiền phải mua lease hoặc quyền độc quyền.</li>
+<li>Lưu link và chụp màn hình trang giấy phép ngay khi tải, phòng khi bị khiếu nại sau này.</li>
+</ul></div>
+
+<div class="step"><h3>Bước 2. Phân tích demo</h3>
+<ol>
+<li><b>Tempo</b>: kéo file vào Arrangement View, Ableton tự đoán BPM khi bật Warp. Bật metronome để kiểm tra; nếu lệch, chỉnh Warp Marker hoặc chuột phải vào clip → <i>Set 1.1.1 Here</i> ở phách đầu.</li>
+<li><b>Tông</b>: bấm thử các nốt trầm trên đàn ảo hoặc bàn phím MIDI cùng lúc với demo; nốt nghe “yên” nhất ở cuối câu thường là chủ âm. Đối chiếu bảng hợp âm trong giọng ở mục 9.</li>
+<li><b>Vòng hợp âm và độ dài</b>: đếm số ô nhịp. 1 phút ở 72 BPM là 18 ô (nhịp 4/4), ở 120 BPM là 30 ô, ở 140 BPM là 35 ô.</li>
+<li><b>Lấy lại nốt</b>: bản Standard/Suite có Convert Harmony / Melody / Drums to New MIDI Track (chuột phải vào clip audio). Kết quả tốt nhất với file WAV, ít nhạc cụ.</li>
+</ol>
+<div class="tool"><div class="row"><b>Bản đồ bài theo tempo:</b> BPM <input type="number" id="dmBpm" value="72" style="width:80px"> <button onclick="renderMap()">Tính lại</button> <span class="muted">(1 ô nhịp 4/4 = 240 ÷ BPM giây)</span></div>
+<div class="tablewrap"><table id="dmMap"></table></div>
+<div id="dmSvg"></div></div>
+</div>
+
+<div class="step"><h3>Bước 3. Lên bản đồ bài</h3>
+<p>Bảng trên là một bố cục ballad/Vpop phổ biến. Đường năng lượng phải có lên có xuống: Verse thấp, Chorus cao, Bridge đổi màu, Break gần như im lặng trước Chorus cuối. Đặt <b>Locator</b> ở đầu mỗi đoạn (chuột phải lên thước thời gian → Add Locator) và đặt tên theo bảng.</p></div>
+
+<div class="step"><h3>Bước 4. Kéo dài bằng cách “trừ dần” (subtractive arrangement)</h3>
+<ol>
+<li>Trong Arrangement View, chọn đoạn demo và nhấn <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>D</kbd> cho tới khi đủ độ dài cả bài.</li>
+<li>Ở từng đoạn, xóa bớt clip: Verse chỉ giữ 2–3 lớp, Chorus giữ tất cả, Break gần như trống. Cách này nhanh hơn nhiều so với viết thêm từ đầu.</li>
+<li>Mỗi 4 hoặc 8 ô thay đổi một chi tiết: thêm/bớt một lớp, đổi nhịp hi-hat, đổi thế đảo hợp âm, thêm fill trống.</li>
+</ol></div>
+
+<div class="step"><h3>Bước 5. Viết phần còn thiếu</h3>
+<ul>
+<li><b>Verse</b>: giai điệu thấp, nhiều chữ, gần giọng nói. <b>Chorus</b>: cao hơn, ít chữ, nốt dài, chứa hook.</li>
+<li>Nếu demo chỉ có 1 vòng hợp âm: giữ vòng nhưng đổi điểm bắt đầu (Bm – G – D – A thành G – D – A – Bm), đổi nhịp đổi hợp âm, hoặc thêm át phụ/hợp âm mượn ở pre-chorus (vd Em – F♯ trong Si thứ).</li>
+<li><b>Bridge</b>: đổi màu bằng vòng mới (vd Gmaj7 – A6 – F♯m7 – Bm7), sang giọng song song, hoặc chỉ giữ giọng và piano.</li>
+<li><b>Hook nhạc cụ</b> ở intro và interlude: lấy câu hook hát, chơi lại bằng lead hoặc guitar.</li>
+</ul></div>
+
+<div class="step"><h3>Bước 6. Biến tấu phần lặp lại (mẹo từ video Cymatics)</h3>
+<ul>
+<li>Nhân đôi một clip rồi automation cutoff filter khác nhau: có 2 tiếng khác nhau từ 1 âm sắc (<a href="#video" data-vid="vC" data-t="82">1:22</a>).</li>
+<li>Viết nhịp bằng một nốt (F0) với nốt 1/8 và 1/4, rồi tạo chuyển động bằng LFO rate và pitch bend (<a href="#video" data-vid="vC" data-t="135">2:15</a>, <a href="#video" data-vid="vC" data-t="272">4:32</a>).</li>
+<li>Vẽ automation bằng phím <kbd>B</kbd>, nhân đôi automation bằng <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>D</kbd> (<a href="#video" data-vid="vC" data-t="212">3:32</a>).</li>
+<li>Nửa sau của đoạn lặp: tăng macro octave để câu thứ 2 khác câu thứ 1 (<a href="#video" data-vid="vC" data-t="885">14:45</a>).</li>
+<li>Pre-drop: vài nốt đen cộng Auto Filter quét lên trước khi vào đoạn mạnh (<a href="#video" data-vid="vC" data-t="336">5:35</a>).</li>
+<li>Sub-bass đi theo nhịp của các lớp bass trên, và theo giai điệu ở đoạn chuyển (<a href="#video" data-vid="vC" data-t="1045">17:25</a>).</li>
+<li>Gắn chuỗi master tạm khi phần to nhất (drop/chorus) đã xong để biết bài đang đứng ở đâu (<a href="#video" data-vid="vC" data-t="992">16:32</a>).</li>
+</ul></div>
+
+<div class="step"><h3>Bước 7. Chuyển đoạn (transition)</h3>
+<ul>
+<li>Fill trống ở ô cuối mỗi đoạn; crash ở phách 1 của đoạn mới.</li>
+<li>Riser hoặc white noise dâng lên 2–4 ô trước chorus; reverse cymbal 1 ô.</li>
+<li>Ngắt hẳn 1 phách hoặc nửa ô ngay trước chorus/drop: khoảng lặng làm cú vào mạnh hơn.</li>
+<li>Low-pass filter đóng dần cuối verse, mở ra khi vào chorus.</li>
+</ul></div>
+
+<div class="step"><h3>Bước 8. So với bài tham chiếu</h3>
+<p>Chọn 1–2 bài cùng thể loại (vd ballad Vpop: Hơn cả yêu, Có chàng trai viết lên cây). Kéo vào một track riêng, đặt locator để so độ dài từng đoạn, mật độ nhạc cụ và độ to (nhớ hạ bài tham chiếu xuống cho bằng độ to bài mình). Tắt track này khi xuất file.</p></div>
+
+<div class="warn"><b>Lỗi hay gặp khi kéo dài demo</b>Lặp y nguyên 3–4 lần (người nghe chán sau khoảng 16 ô); chorus không khác verse về năng lượng; intro quá dài (30 giây đầu trên nền tảng nghe nhạc rất quan trọng); dùng loop của người khác làm phần chính mà không có quyền; không lưu theo phiên bản (hãy Save As “ten-bai_v2”, “ten-bai_v3”…).</div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section id="banquyen" data-grp="Sáng tác">
+<h2><span class="num">15</span> Nhạc, sample free hợp pháp và bản quyền</h2>
+<p class="lead">“Free” trên mạng có nhiều nghĩa. Trước khi dùng một sample, loop hay beat, cần biết bạn được làm gì: dùng miễn phí, phải ghi tên tác giả, được phát hành kiếm tiền, hay chỉ để tập.</p>
+<div class="tablewrap"><table>
+<tr><th>Loại giấy phép / nguồn</th><th>Phát hành kiếm tiền?</th><th>Ghi tên tác giả?</th><th>Ghi chú</th></tr>
+<tr><td>CC0 (phạm vi công cộng)</td><td>Được</td><td>Không cần</td><td>Tự do nhất. Freesound có nhiều âm thanh CC0.</td></tr>
+<tr><td>CC BY (Attribution)</td><td>Được</td><td>Bắt buộc</td><td>Ghi tên tác giả và link trong mô tả bài/video.</td></tr>
+<tr><td>CC BY-NC (NonCommercial)</td><td>Không</td><td>Bắt buộc</td><td>Chỉ dùng cho bài không kiếm tiền.</td></tr>
+<tr><td>Sampling+ (giấy phép cũ trên Freesound)</td><td>Hạn chế</td><td>Bắt buộc</td><td>Tránh dùng cho bài thương mại nếu không chắc.</td></tr>
+<tr><td>Looperman</td><td>Được</td><td>Không cần</td><td>Royalty-free; không được bán lại loop nguyên gốc. Được đăng ký Content ID cho bài của bạn nhưng không được dùng nó để đánh bản quyền chính đoạn loop.</td></tr>
+<tr><td>Sample pack mua/tặng, gói có sẵn của Ableton</td><td>Thường được</td><td>Thường không</td><td>Đọc điều khoản của từng gói.</td></tr>
+<tr><td>Beat “free for non-profit” trên YouTube</td><td>Không, phải mua lease</td><td>Có (prod. by …)</td><td>Lease thường giới hạn số lượt stream, bán hàng.</td></tr>
+<tr><td>YouTube Audio Library</td><td>Được trong video YouTube (có bật kiếm tiền)</td><td>Một số bài (CC) cần ghi trong mô tả</td><td>Không bị Content ID; điều khoản không nói về việc dùng ngoài YouTube, nên không coi là nguồn để phát hành bài nhạc.</td></tr>
+</table></div>
+<div class="key"><b>Royalty-free không có nghĩa là hết bản quyền</b>Royalty-free chỉ nghĩa là không phải trả tiền theo mỗi lần sử dụng. Người tạo vẫn giữ bản quyền và đặt điều kiện. Luôn đọc trang điều khoản (Terms/License) trước khi tải.</div>
+<h3>Cover, remix, sample bài có sẵn</h3>
+<ul>
+<li><b>Cover</b> (hát lại bài người khác): tác giả vẫn giữ quyền với giai điệu và lời. Đăng lên YouTube có thể bị Content ID chia doanh thu hoặc chặn; phát hành cover lên Spotify/Apple Music cần giấy phép (một số nhà phân phối bán kèm giấy phép cover cho thị trường Mỹ).</li>
+<li><b>Remix, sample</b> một đoạn thu âm của bài khác: cần xin phép cả chủ bản ghi âm và tác giả. Không có “quy tắc 5 giây” hay “10 giây” nào được miễn trừ.</li>
+<li>Giai điệu dân gian và nhạc cổ điển lâu đời (Bach, Beethoven…) đã thuộc phạm vi công cộng, nhưng một bản thu hay bản phối cụ thể vẫn có thể có bản quyền. Vì vậy video hát theo của trang này chỉ dùng giai điệu dân gian/công cộng và tự tổng hợp âm thanh.</li>
+</ul>
+<h3>Bảo vệ bài của bạn tại Việt Nam</h3>
+<ul>
+<li>Quyền tác giả phát sinh tự động khi tác phẩm được sáng tạo và thể hiện dưới một hình thức vật chất nhất định, không bắt buộc đăng ký (Luật Sở hữu trí tuệ 2005, Điều 6).</li>
+<li>Đăng ký tại <b>Cục Bản quyền tác giả</b> giúp có bằng chứng khi tranh chấp. Theo hướng dẫn năm 2022: lệ phí 100.000 đồng cho tác phẩm âm nhạc, khoảng 15 ngày làm việc, nộp trực tiếp hoặc qua bưu điện tại Hà Nội, Đà Nẵng, TP.HCM. Kiểm tra lại phí và thủ tục hiện hành trước khi nộp.</li>
+<li>Thời hạn bảo hộ tác phẩm âm nhạc: suốt cuộc đời tác giả và 50 năm sau khi tác giả mất (Điều 27). Luật sửa đổi số 131/2025/QH15 có hiệu lực từ 1/4/2026, nên khi cần chính xác hãy đọc văn bản hợp nhất mới nhất.</li>
+<li>Giữ bằng chứng sáng tác: file project có ngày tháng, các bản demo, split sheet có chữ kí của đồng tác giả.</li>
+<li><b>VCPMC</b> (Trung tâm Bảo vệ Quyền tác giả Âm nhạc Việt Nam) là tổ chức đại diện tập thể phi lợi nhuận: thu và phân phối tiền bản quyền khi bài của bạn được sử dụng, giữ lại phí quản lý khoảng 5–25%. Đọc kỹ hợp đồng ủy quyền trước khi ký.</li>
+</ul>
+<h3>Plugin và nhạc cụ miễn phí hợp pháp</h3>
+<div class="tablewrap"><table>
+<tr><th>Tên</th><th>Loại</th><th>Dùng để</th></tr>
+<tr><td>Vital</td><td>Synth wavetable</td><td>Lead, bass, pad hiện đại (bản free đủ dùng)</td></tr>
+<tr><td>Surge XT</td><td>Synth mã nguồn mở</td><td>Rất nhiều preset, mọi thể loại</td></tr>
+<tr><td>Dexed</td><td>Synth FM (mô phỏng Yamaha DX7)</td><td>Electric piano, bell, bass thập niên 80</td></tr>
+<tr><td>Spitfire LABS</td><td>Nhạc cụ thu thật</td><td>Piano, strings, pad mộc</td></tr>
+<tr><td>Valhalla Supermassive</td><td>Reverb/delay</td><td>Không gian lớn, đuôi dài</td></tr>
+<tr><td>TDR Nova</td><td>EQ động</td><td>Giảm chói, xì theo lúc</td></tr>
+<tr><td>Youlean Loudness Meter</td><td>Đồng hồ đo</td><td>LUFS, true peak</td></tr>
+</table></div>
+<div class="warn"><b>Tránh phần mềm crack</b>Dễ dính mã độc, không được cập nhật, và vi phạm bản quyền. Bộ thiết bị có sẵn của Ableton cộng các plugin miễn phí ở trên đã đủ để làm một bài hoàn chỉnh.</div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section id="nhaccu" data-grp="Sản xuất">
+<h2><span class="num">16</span> Quãng âm của nhạc cụ và giọng hát</h2>
+<p class="lead">Biết mỗi nhạc cụ chiếm vùng nào giúp sắp xếp (arrange) không bị chồng lấn, và biết nên EQ ở đâu. Biểu đồ theo thang tần số log, chỉ tính nốt gốc (bồi âm còn vang cao hơn nhiều).</p>
+<div class="rangechart" id="rangeChart"></div>
+<div class="tablewrap"><table>
+<tr><th>Giọng hát</th><th>Quãng xấp xỉ</th></tr>
+<tr><td>Nam trầm (Bass)</td><td>E2 – E4</td></tr>
+<tr><td>Nam trung (Baritone)</td><td>A2 – A4</td></tr>
+<tr><td>Nam cao (Tenor)</td><td>C3 – C5</td></tr>
+<tr><td>Nữ trầm (Alto)</td><td>F3 – F5</td></tr>
+<tr><td>Nữ trung (Mezzo)</td><td>A3 – A5</td></tr>
+<tr><td>Nữ cao (Soprano)</td><td>C4 – C6</td></tr>
+</table></div>
+<div class="key"><b>Chọn tông cho ca sĩ</b>Tìm nốt thấp nhất và cao nhất người hát thoải mái, rồi chọn tông sao cho verse nằm ở vùng giữa và nốt cao nhất của chorus chạm gần đỉnh (nhưng không căng). Trong Ableton, dời cả clip MIDI lên/xuống bằng <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> (1 quãng tám) hoặc <kbd>↑</kbd>/<kbd>↓</kbd> (nửa cung).</div>
+<figure class="doc" data-doc="range_vn"><figcaption>Quãng âm của các nhạc cụ trên bàn phím (biểu đồ của ADAM Muzic, chú thích tiếng Việt). Ảnh trong tài liệu của bạn.</figcaption></figure>
+</section>
+
+<!-- ============ 17 ============ -->
+<section id="eq" data-grp="Sản xuất">
+<h2><span class="num">17</span> EQ: cân bằng tần số</h2>
+<p>EQ (equalizer) tăng hoặc giảm âm lượng ở từng vùng tần số. Mục tiêu khi mix: mỗi nhạc cụ có “chỗ đứng” riêng trên phổ tần, không giẫm lên nhau.</p>
+<div class="spec">
+  <div class="band" id="bandBar"></div>
+  <div class="axis" id="bandAxis"></div>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Vùng</th><th>Tần số</th><th>Nghe như</th><th>Quá nhiều</th><th>Quá ít</th></tr>
+<tr><td>Sub-bass</td><td>20–60 Hz</td><td>Cảm nhận bằng cơ thể, rung</td><td>Ù, chiếm headroom</td><td>Thiếu lực ở club</td></tr>
+<tr><td>Bass</td><td>60–250 Hz</td><td>Độ dày, ấm, lực kick</td><td>Đục, ồm (boomy)</td><td>Mỏng</td></tr>
+<tr><td>Trung trầm (Low-mid)</td><td>250–500 Hz</td><td>Thân âm</td><td>Bùn (muddy), “trong hộp” (boxy)</td><td>Rỗng</td></tr>
+<tr><td>Trung (Mid)</td><td>500 Hz–2 kHz</td><td>Lõi của hầu hết nhạc cụ và giọng</td><td>Mũi (nasal), như điện thoại</td><td>Xa, chìm</td></tr>
+<tr><td>Trung cao (Upper-mid)</td><td>2–4 kHz</td><td>Độ rõ, tấn công, tai nhạy nhất ở đây</td><td>Gắt, chói, mệt tai</td><td>Thiếu rõ</td></tr>
+<tr><td>Presence</td><td>4–6 kHz</td><td>Gần, nổi bật</td><td>Sắc, xì</td><td>Xa</td></tr>
+<tr><td>Brilliance / Air</td><td>6–20 kHz</td><td>Lấp lánh, không khí, độ “đắt”</td><td>Xì (sibilance 5–8 kHz), rít</td><td>Tối, đục</td></tr>
+</table></div>
+<h3>Bảng tra EQ theo nhạc cụ</h3>
+<div class="tablewrap"><table>
+<tr><th>Nhạc cụ</th><th>Cắt thấp (HPF)</th><th>Điểm cần biết</th></tr>
+<tr><td>Kick</td><td>~30 Hz (bỏ rung vô ích)</td><td>50–80 Hz: lực (thump). 250–400 Hz: boxy, thường cắt. 2–5 kHz: tiếng “click” giúp kick xuyên mix</td></tr>
+<tr><td>Snare</td><td>~80–100 Hz</td><td>150–250 Hz: thân. 400–900 Hz: boxy. 5–8 kHz: độ giòn (snap)</td></tr>
+<tr><td>Hi-hat / Cymbal</td><td>300–500 Hz</td><td>8–12 kHz: sáng. Cẩn thận 3–5 kHz gắt</td></tr>
+<tr><td>Bass / 808</td><td>~30 Hz</td><td>40–100 Hz: nốt gốc. 700 Hz–1,5 kHz: độ “gằn” để nghe được trên loa điện thoại</td></tr>
+<tr><td>Giọng hát</td><td>80–100 Hz (nam), 100–150 Hz (nữ)</td><td>200–400 Hz: đục. 1–2 kHz: mũi. 3–5 kHz: rõ lời. 5–8 kHz: xì, dùng de-esser. 10–12 kHz: air</td></tr>
+<tr><td>Guitar mộc</td><td>80–100 Hz</td><td>100–250 Hz: boom. 2–5 kHz: tiếng gảy. 8–10 kHz: lấp lánh</td></tr>
+<tr><td>Guitar điện</td><td>80–100 Hz</td><td>200–400 Hz: dày. 1–3 kHz: lực. Cắt từ 8–10 kHz nếu gắt</td></tr>
+<tr><td>Piano / Keys</td><td>60–100 Hz (khi có bass)</td><td>200–500 Hz: đục. 2–5 kHz: tấn công</td></tr>
+<tr><td>Pad / Synth nền</td><td>150–300 Hz</td><td>Cắt mạnh low để nhường bass, cắt bớt 2–5 kHz để nhường giọng</td></tr>
+</table></div>
+<h3>Các loại filter và nguyên tắc</h3>
+<ul>
+<li><b>High-pass (Low-cut)</b>: chặn tần số dưới điểm cắt. Dùng cho gần như mọi track trừ kick và bass.</li>
+<li><b>Low-pass (High-cut)</b>: chặn phía trên. Làm âm tối/xa; mở dần low-pass là kỹ thuật build-up kinh điển.</li>
+<li><b>Bell (Peak)</b>: tăng/giảm quanh 1 điểm. <b>Q</b> càng cao, vùng tác động càng hẹp.</li>
+<li><b>Shelf</b>: nâng/hạ cả vùng phía trên hoặc phía dưới một điểm.</li>
+<li><b>Cắt trước, tăng sau</b>; cắt hẹp, tăng rộng.</li>
+<li><b>Kỹ thuật “boost and sweep”</b>: tăng một bell hẹp +10 dB, quét để tìm tần số xấu, rồi cắt nó xuống.</li>
+<li>So sánh khi bật/tắt EQ ở <b>cùng âm lượng</b>, vì tai luôn thích bản to hơn.</li>
+<li>EQ trong ngữ cảnh cả bài, đừng solo quá lâu.</li>
+</ul>
+<h3>13 vùng EQ có tên gọi (theo tài liệu “EQ ranges”)</h3>
+<div class="tablewrap"><table>
+<tr><th>Tên</th><th>Tần số</th><th>Nghĩa</th></tr>
+<tr><td>Rumble</td><td>25–40 Hz</td><td>Rung, ầm: thường cắt trừ kick/sub</td></tr>
+<tr><td>Bottom</td><td>60–90 Hz</td><td>Đáy, lực của kick và bass</td></tr>
+<tr><td>Boom</td><td>100–170 Hz</td><td>Tiếng “bùm”, độ dày</td></tr>
+<tr><td>Warmth</td><td>130–220 Hz</td><td>Ấm</td></tr>
+<tr><td>Mud</td><td>250–450 Hz</td><td>Đục, bùn: vùng hay phải cắt</td></tr>
+<tr><td>Honk</td><td>450 Hz–1 kHz</td><td>Mũi, “tù và”</td></tr>
+<tr><td>Whack</td><td>1–2 kHz</td><td>Tiếng đập, độ “đánh”</td></tr>
+<tr><td>Crunch</td><td>2–4 kHz</td><td>Giòn, gắt nếu nhiều</td></tr>
+<tr><td>Edge</td><td>3,5–6 kHz</td><td>Cạnh sắc, độ nổi</td></tr>
+<tr><td>Sibilance</td><td>4–10 kHz</td><td>Tiếng xì “s”, “x”</td></tr>
+<tr><td>Definition</td><td>6–10 kHz</td><td>Độ rõ nét</td></tr>
+<tr><td>Piercing</td><td>8–12,5 kHz</td><td>Chói, đâm tai</td></tr>
+<tr><td>Air</td><td>15–20 kHz</td><td>Không khí, độ “thoáng”</td></tr>
+</table></div>
+<h3>Mẹo đáng nhớ từ “77 mẹo EQ” (bản dịch của Bảo Kun)</h3>
+<ul>
+<li><b>High-pass theo nhạc cụ</b>: kick khoảng 32 Hz, snare khoảng 100 Hz, bass không cao hơn 40 Hz, guitar khoảng 100 Hz, giọng hát khoảng 100 Hz.</li>
+<li><b>Cắt tốt hơn tăng</b>; tăng thì rộng (Q thấp), cắt thì hẹp (Q cao). Tìm tần số xấu bằng boost-and-sweep rồi mới cắt.</li>
+<li><b>Kick</b>: 60–100 Hz là lực, 150–250 Hz là thân, 300–600 Hz là tiếng “hộp” (thường cắt), 2,5–3 kHz là tiếng đập của dùi.</li>
+<li><b>Bass</b>: bồi âm quanh 200, 400, 600 Hz giúp bass vẫn nghe được trên loa điện thoại.</li>
+<li><b>Giọng hát</b>: khoảng 200 Hz đục, 300 Hz “hộp”, 900 Hz–1 kHz giọng mũi, 1,2–1,5 kHz giúp giọng nổi lên, khoảng 3 kHz rõ lời, khoảng 5 kHz làm giọng đẹp, khoảng 7 kHz là tiếng xì (dùng de-esser).</li>
+</ul>
+<div class="tip"><b>Xem trong video</b>Bài 7 (Mixing): <a href="#video" data-vid="v7" data-t="74">EQ Eight 8 band (1:14)</a>, <a href="#video" data-vid="v7" data-t="124">các loại filter (2:04)</a>, <a href="#video" data-vid="v7" data-t="369">Freq/Gain/Q (6:09)</a>, <a href="#video" data-vid="v7" data-t="431">cắt chỗ chói khoảng −3 dB (7:11)</a>. Ảnh từng bước ở <a href="#abletonanh">Ableton bằng ảnh, bước 6</a>.</div>
+</section>
+
+<!-- ============ 18 ============ -->
+<section id="comp" data-grp="Sản xuất">
+<h2><span class="num">18</span> Compression: nén động</h2>
+<p>Compressor giảm khoảng cách giữa phần to và phần nhỏ (dải động, dynamic range). Dùng để làm âm thanh đều, chắc, “dính” vào mix, hoặc tạo nhịp “thở”.</p>
+<div class="tablewrap"><table>
+<tr><th>Thông số</th><th>Ý nghĩa</th></tr>
+<tr><td><b>Threshold</b></td><td>Ngưỡng bắt đầu nén. Tín hiệu vượt ngưỡng mới bị giảm.</td></tr>
+<tr><td><b>Ratio</b></td><td>Mức nén. 4:1 nghĩa là vượt ngưỡng 4 dB thì chỉ ra 1 dB. Từ 10:1 trở lên gần như limiter.</td></tr>
+<tr><td><b>Attack</b></td><td>Bao lâu sau khi vượt ngưỡng thì bắt đầu nén. Attack chậm (10–30 ms) giữ lại cú đánh đầu (transient), làm trống “punch” hơn. Attack nhanh làm mềm, tròn.</td></tr>
+<tr><td><b>Release</b></td><td>Bao lâu để thôi nén. Nên “thở” theo nhịp bài; quá nhanh gây méo, quá chậm làm bẹp.</td></tr>
+<tr><td><b>Knee</b></td><td>Hard knee: nén đột ngột. Soft knee: nén từ từ, tự nhiên hơn.</td></tr>
+<tr><td><b>Makeup gain</b></td><td>Bù lại âm lượng bị giảm.</td></tr>
+<tr><td><b>Gain reduction (GR)</b></td><td>Đồng hồ cho biết đang nén bao nhiêu dB. Thường 2–6 dB là đủ.</td></tr>
+<tr><td><b>Dry/Wet (Parallel)</b></td><td>Trộn tín hiệu gốc với tín hiệu nén mạnh: giữ được độ động mà vẫn dày.</td></tr>
+</table></div>
+<h3>Thông số khởi điểm</h3>
+<div class="tablewrap"><table>
+<tr><th>Nguồn</th><th>Ratio</th><th>Attack</th><th>Release</th><th>GR</th></tr>
+<tr><td>Giọng hát</td><td>3:1–4:1</td><td>5–20 ms</td><td>50–100 ms</td><td>3–6 dB (có thể dùng 2 comp nối tiếp)</td></tr>
+<tr><td>Kick</td><td>4:1</td><td>10–30 ms</td><td>50–100 ms</td><td>3–5 dB</td></tr>
+<tr><td>Snare</td><td>4:1</td><td>5–15 ms</td><td>~100 ms</td><td>3–5 dB</td></tr>
+<tr><td>Bass</td><td>4:1–6:1</td><td>10–30 ms</td><td>50–150 ms</td><td>3–6 dB</td></tr>
+<tr><td>Drum bus (glue)</td><td>2:1–4:1</td><td>10–30 ms</td><td>Auto / theo nhịp</td><td>2–4 dB</td></tr>
+<tr><td>Mix bus</td><td>1,5:1–2:1</td><td>10–30 ms</td><td>Auto</td><td>1–2 dB</td></tr>
+</table></div>
+<h3>Sidechain compression</h3>
+<p>Compressor trên track bass/pad được “nghe” tín hiệu của kick. Mỗi lần kick đánh, bass bị nén xuống, tạo khoảng trống cho kick và hiệu ứng “bơm” (pumping) đặc trưng của EDM. Trong Ableton: thêm Compressor vào track bass → mở mục Sidechain → chọn track kick ở Audio From. Ratio cao, attack nhanh, release theo nhịp (vd 100–200 ms ở 124 BPM).</p>
+<div class="tip"><b>Các thiết bị liên quan</b>Limiter: chặn đỉnh tuyệt đối, dùng cuối chuỗi master. Gate/Expander: tắt tiếng nhỏ (tiếng ồn) giữa các câu hát. De-esser: compressor chỉ tác động lên vùng 5–8 kHz để giảm tiếng xì “s”. Multiband compressor: nén riêng từng dải tần (Ableton có Multiband Dynamics, OTT là preset nổi tiếng).</div>
+<h3>Đọc hiểu compressor bằng hình</h3>
+<figure class="doc" data-doc="comp_controls"><figcaption>Các nút cơ bản của compressor: threshold, ratio, attack, release, knee, makeup gain (slide song ngữ trong tài liệu của bạn).</figcaption></figure>
+<div class="grid2">
+<figure class="doc" data-doc="comp_ratio"><figcaption>Threshold và ratio: phần tín hiệu vượt ngưỡng bị giảm theo tỉ lệ. Ratio càng lớn, đường càng nằm ngang (∞:1 là limiter).</figcaption></figure>
+<figure class="doc" data-doc="comp_knee"><figcaption>Hard knee nén ngay khi chạm ngưỡng; soft knee nén từ từ quanh ngưỡng, nghe tự nhiên hơn.</figcaption></figure>
+</div>
+<h3>Bốn kiểu compressor kinh điển</h3>
+<div class="tablewrap"><table>
+<tr><th>Kiểu</th><th>Ví dụ nổi tiếng</th><th>Tính cách</th><th>Hay dùng cho</th></tr>
+<tr><td>VCA</td><td>dbx 160, SSL bus</td><td>Nhanh, chính xác, “punch”</td><td>Trống, drum bus, mix bus</td></tr>
+<tr><td>FET</td><td>UREI/Universal Audio 1176</td><td>Rất nhanh (attack 20–800 µs), có màu, hung hăng</td><td>Giọng rap/rock, trống, bass</td></tr>
+<tr><td>Optical (Opto)</td><td>Teletronix LA-2A</td><td>Chậm, mượt, tự nhiên</td><td>Giọng hát, bass</td></tr>
+<tr><td>Tube / Vari-Mu</td><td>Fairchild 670, Manley Vari-Mu</td><td>Êm, ấm, “keo”</td><td>Mix bus, mastering</td></tr>
+</table></div>
+<ul>
+<li>Theo tài liệu Compression: attack nhanh khoảng 20–800 micro giây, chậm khoảng 10–100 ms; release từ 40–60 ms đến 2–5 giây.</li>
+<li>Ratio 2:1–5:1 là nén nhẹ đến vừa, 8:1 là mạnh, 20:1 hoặc ∞:1 là limiter. Điểm bắt đầu an toàn: ratio 2:1–5:1, giảm khoảng 5 dB.</li>
+<li>Trong Ableton: <b>Compressor</b> (đa năng, có sidechain), <b>Glue Compressor</b> (mô phỏng bus compressor kiểu SSL), <b>Multiband Dynamics</b> (nén theo dải, preset OTT).</li>
+</ul>
+<div class="tip"><b>Xem trong video</b>Bài 7: <a href="#video" data-vid="v7" data-t="474">sidechain bass né kick (7:54)</a>, <a href="#video" data-vid="v7" data-t="519">bật Sidechain, Audio From = Kick (8:39)</a>, <a href="#video" data-vid="v7" data-t="532">threshold (8:52)</a>, <a href="#video" data-vid="v7" data-t="588">ratio (9:48)</a>, <a href="#video" data-vid="v7" data-t="610">attack/release (10:10)</a>. Cymatics: <a href="#video" data-vid="vC" data-t="1115">sidechain cho snare (18:35)</a>.</div>
+</section>
+
+<!-- ============ 19 ============ -->
+<section id="stereo" data-grp="Sản xuất">
+<h2><span class="num">19</span> Stereo, panning và không gian</h2>
+<p>Mix có 3 chiều: <b>trái–phải</b> (panning, stereo width), <b>cao–thấp</b> (tần số, EQ) và <b>gần–xa</b> (âm lượng, reverb, độ sáng).</p>
+<svg viewBox="0 0 600 260" width="100%" style="background:var(--panel2);border-radius:10px">
+  <g font-size="12" fill="#9aa3b2" font-family="sans-serif">
+    <text x="10" y="20">Cao (tần số)</text><text x="10" y="250">Thấp</text>
+    <text x="265" y="250">Giữa (mono)</text><text x="20" y="135">Trái</text><text x="550" y="135">Phải</text>
+  </g>
+  <line x1="300" y1="25" x2="300" y2="235" stroke="#2a2f3a"/>
+  <g font-family="sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+    <rect x="250" y="200" width="100" height="26" rx="6" fill="#ff6b7a"/><text x="300" y="218" fill="#111">Kick + Sub-bass</text>
+    <rect x="260" y="168" width="80" height="26" rx="6" fill="#ffb86b"/><text x="300" y="186" fill="#111">Bass</text>
+    <rect x="255" y="118" width="90" height="26" rx="6" fill="#7c9cff"/><text x="300" y="136" fill="#111">Vocal chính</text>
+    <rect x="265" y="148" width="70" height="18" rx="6" fill="#c3a6ff"/><text x="300" y="161" fill="#111" font-size="11">Snare</text>
+    <rect x="120" y="135" width="90" height="26" rx="6" fill="#5fd39a"/><text x="165" y="153" fill="#111">Guitar L</text>
+    <rect x="390" y="135" width="90" height="26" rx="6" fill="#5fd39a"/><text x="435" y="153" fill="#111">Guitar R</text>
+    <rect x="80" y="80" width="440" height="26" rx="6" fill="rgba(124,156,255,.35)"/><text x="300" y="98" fill="#e6e8ee">Pad / Synth nền (rộng)</text>
+    <rect x="370" y="40" width="80" height="24" rx="6" fill="#8be9fd"/><text x="410" y="57" fill="#111">Hi-hat</text>
+    <rect x="60" y="40" width="480" height="24" rx="6" fill="none" stroke="#8be9fd" stroke-dasharray="4"/><text x="150" y="57" fill="#8be9fd">Reverb / Air</text>
+  </g>
+</svg>
+<ul>
+<li><b>Giữa (mono)</b>: kick, sub-bass, bass, snare, giọng chính. Năng lượng lớn nhất phải ở giữa.</li>
+<li><b>Hai bên</b>: guitar, piano đôi, bè, percussion, hi-hat (hơi lệch), FX.</li>
+<li><b>Càng thấp càng hẹp</b>: dưới ~120–150 Hz nên gần như mono. Ableton Utility có nút <b>Bass Mono</b> (Live 11+). Ảnh stereo của Strobe minh họa điều này: phần trầm tụ ở giữa, phần cao tỏa rộng hai bên.</li>
+<li><b>Double tracking</b>: thu 2 lần cùng một đoạn guitar hoặc bè, pan trái và phải, nghe rộng hơn hẳn so với copy-paste.</li>
+<li><b>Hiệu ứng Haas</b>: trễ một kênh 10–30 ms tạo cảm giác rộng, nhưng có thể mất tiếng khi nghe mono.</li>
+<li><b>Kiểm tra mono</b>: thường xuyên bật mono (Utility → Width 0%) để chắc rằng mix không bị mất phần nào trên loa điện thoại hay loa Bluetooth.</li>
+</ul>
+<h3>Reverb và Delay</h3>
+<ul>
+<li>Dùng reverb/delay trên <b>kênh return (send)</b> để nhiều track dùng chung một “căn phòng”, mix gắn kết hơn và tiết kiệm CPU.</li>
+<li><b>Pre-delay</b> 20–60 ms giữ giọng hát rõ, phía trước reverb.</li>
+<li>EQ kênh reverb: cắt dưới 200–400 Hz và trên 8–10 kHz để không đục và không xì.</li>
+<li>Delay theo nhịp: 1/4, 1/8 chấm (dotted 1/8) là lựa chọn kinh điển cho vocal và lead.</li>
+<li>Xa = nhỏ hơn + nhiều reverb hơn + ít treble hơn. Gần = to, khô, sáng.</li>
+</ul>
+<figure class="doc" data-doc="strobe"><figcaption>Ảnh stereo của bài Strobe (deadmau5): phần trầm tụ thành cột hẹp ở giữa, phần cao tỏa rộng sang hai bên. Mix của bạn nên có “hình” tương tự. Ảnh trong tài liệu của bạn.</figcaption></figure>
+<h3>Mẹo panning và không gian (theo Mixing Handlist, Bảo Kun)</h3>
+<ul>
+<li>Kick, snare, bass, giọng chính ở giữa; các nhạc cụ còn lại chia trái/phải sao cho năng lượng hai bên cân nhau.</li>
+<li>Hi-hat và tom đặt theo vị trí của bộ trống (chọn góc nhìn khán giả hoặc góc tay trống và giữ nhất quán).</li>
+<li>Hai bản thu guitar/bè giống nhau: pan một trái một phải để rộng.</li>
+<li>Hiệu ứng Haas: trễ một bên khoảng 12 ms để làm rộng, nhưng luôn kiểm tra mono.</li>
+<li>Reverb: pre-delay 20–200 ms tùy tempo; EQ kênh reverb cắt dưới khoảng 200 Hz và trên khoảng 12 kHz.</li>
+<li>Delay: slapback ngắn cho giọng rock/rap, delay theo nhịp (1/4, 1/8, 1/8 chấm), ping-pong để đẩy sang hai bên.</li>
+</ul>
+<div class="tip"><b>Xem trong video</b>Bài 8 (Delay, Reverb): <a href="#video" data-vid="v8" data-t="49">tạo return track (0:49)</a>, <a href="#video" data-vid="v8" data-t="58">Ping Pong Delay (0:58)</a>, <a href="#video" data-vid="v8" data-t="154">feedback (2:34)</a>, <a href="#video" data-vid="v8" data-t="362">predelay (6:02)</a>, <a href="#video" data-vid="v8" data-t="398">decay (6:38)</a>, <a href="#video" data-vid="v8" data-t="576">“4 hiệu ứng = 80%” (9:36)</a>.</div>
+</section>
+
+<!-- ============ 20 ============ -->
+<section id="mix" data-grp="Sản xuất">
+<h2><span class="num">20</span> Quy trình mix</h2>
+<ol>
+<li><b>Sắp xếp và đặt tên</b>: tô màu, gom nhóm (Drums, Bass, Music, Vocals, FX), dọn track thừa.</li>
+<li><b>Gain staging</b>: mỗi track đỉnh khoảng −10 đến −6 dBFS, master khi chưa có plugin đỉnh khoảng −6 dBFS. Chừa headroom cho mastering.</li>
+<li><b>Cân âm lượng và pan thô</b> chỉ bằng fader. 70% chất lượng mix nằm ở bước này.</li>
+<li><b>EQ trừ</b>: high-pass, cắt vùng đục, dọn chồng lấn.</li>
+<li><b>Compression</b> cho các track cần ổn định, rồi bus compression.</li>
+<li><b>EQ cộng</b> để tô màu, <b>saturation</b> để thêm ấm và độ nghe được trên loa nhỏ.</li>
+<li><b>Không gian</b>: reverb, delay qua return.</li>
+<li><b>Automation</b>: âm lượng, filter, send thay đổi theo từng đoạn để bài “sống”.</li>
+<li><b>So với bài tham chiếu</b> ở cùng độ to (giảm bản tham chiếu xuống cho bằng).</li>
+<li><b>Nghe trên nhiều thiết bị</b>: tai nghe, loa, điện thoại, xe hơi. Nghỉ tai 10 phút mỗi giờ.</li>
+</ol>
+<div class="warn"><b>Lỗi phổ biến của người mới</b>Bass quá to trong tai nghe nhưng biến mất trên loa nhỏ; quá nhiều reverb; vocal chìm; mọi thứ đều rộng stereo nên mix mất tâm; tăng EQ quá tay; mix ở âm lượng quá lớn (hãy mix nhỏ, khoảng mức nói chuyện).</div>
+<h3>Bổ sung từ Mixing Handlist và video</h3>
+<ul>
+<li><b>Mix thô trước</b>: hạ hết fader, đưa lên từng nhóm theo thứ tự quan trọng (giọng hoặc kick, rồi bass, trống, nhạc cụ chính, nền). Chưa dùng plugin cho đến khi cân âm lượng xong.</li>
+<li><b>Gate/Expander nhẹ</b> (Handlist gợi ý ratio khoảng 1,3:1) để giảm tiếng ồn giữa các câu mà không cắt cụt đuôi.</li>
+<li><b>4 hiệu ứng chiếm 80% việc mix</b>: EQ, compressor, delay, reverb (video 8, 9:36). Thành thạo 4 thứ này trước khi mua plugin.</li>
+<li><b>So sánh A/B</b>: bật/tắt một plugin ở cùng âm lượng để biết nó có làm hay hơn thật không (video 7, 11:28).</li>
+<li>Gom track thành nhóm (Cmd/Ctrl+G) rồi đặt Utility để chỉnh gain cả nhóm, như video Cymatics làm với nhóm bass.</li>
+</ul>
+</section>
+
+<!-- ============ 21 ============ -->
+<section id="master" data-grp="Sản xuất">
+<h2><span class="num">21</span> Mastering và độ to (LUFS)</h2>
+<p>Mastering là bước cuối: cân bằng tổng thể, làm bài đủ to và nhất quán trên mọi nền tảng.</p>
+<ul>
+<li><b>LUFS (Loudness Units Full Scale)</b>: đơn vị đo độ to cảm nhận. <b>Integrated LUFS</b> = trung bình cả bài; <b>Short-term</b> = 3 giây; <b>Momentary</b> = 400 ms.</li>
+<li><b>True Peak (dBTP)</b>: đỉnh thực sau khi chuyển đổi sang analog/nén lossy. Nên ≤ −1 dBTP.</li>
+<li><b>LRA</b> (Loudness Range): độ biến thiên độ to trong bài.</li>
+</ul>
+<div class="tablewrap"><table>
+<tr><th>Nền tảng</th><th>Mức chuẩn hóa (normalization)</th></tr>
+<tr><td>Spotify</td><td>−14 LUFS integrated (mặc định); khuyến nghị true peak ≤ −1 dBTP (≤ −2 dBTP nếu master to hơn −14 LUFS)</td></tr>
+<tr><td>YouTube</td><td>khoảng −14 LUFS</td></tr>
+<tr><td>Apple Music</td><td>khoảng −16 LUFS</td></tr>
+</table></div>
+<div class="key"><b>Hiểu đúng về chuẩn hóa</b>Nếu bạn master to −8 LUFS, Spotify sẽ giảm bài xuống khoảng −14 LUFS. Bài quá nén sẽ nghe bẹp hơn bài có độ động tốt ở cùng độ to. Nhiều bài EDM và pop thương mại vẫn master quanh −7 đến −10 LUFS vì thẩm mỹ, nhưng với người mới, nhắm khoảng −10 đến −14 LUFS là an toàn. Dùng một plugin đo loudness (Youlean Loudness Meter có bản miễn phí) để đọc các thông số này.</div>
+<h3>Chuỗi master cơ bản</h3>
+<ol>
+<li>EQ nhẹ (±1–2 dB), cắt sub dưới 20–30 Hz.</li>
+<li>Glue compressor 1,5:1–2:1, GR 1–2 dB.</li>
+<li>Saturation nhẹ (tùy chọn).</li>
+<li>Stereo: giữ low mono, có thể mở rộng nhẹ phần cao.</li>
+<li>Limiter: ceiling −1 dBTP, đẩy gain đến khi đạt LUFS mong muốn mà không méo.</li>
+<li>Xuất WAV 24-bit (hoặc 16-bit có dither cho CD), đúng sample rate của project (44,1 hoặc 48 kHz).</li>
+</ol>
+<h3>Quy trình 14 bước (theo “Bí thuật Mastering” của John Rogers, Bảo Kun dịch)</h3>
+<ol>
+<li>Phòng nghe và loa ổn định, nghe ở mức vừa phải.</li>
+<li>Hoàn thiện mix trước: mastering không sửa được mix dở.</li>
+<li>Đỉnh của bản mix khoảng −4 đến −6 dB, không có limiter trên master.</li>
+<li>Bounce ra WAV (24-bit hoặc 32-bit float), đúng sample rate.</li>
+<li>Nghỉ tai, tốt nhất là sang hôm sau.</li>
+<li>Mở project mới chỉ để master, kèm 1–2 bài tham chiếu.</li>
+<li>Ghi lại ấn tượng đầu tiên: thiếu trầm? chói? nhỏ?</li>
+<li>Phân tích bằng mắt: spectrum, đồng hồ LUFS, stereo.</li>
+<li>Nén nhẹ toàn bài, chỉ giảm 1–2 dB.</li>
+<li>EQ hoặc multiband để cân tần số (thay đổi nhỏ).</li>
+<li>Saturation, mở rộng stereo nếu cần (giữ trầm mono).</li>
+<li>Limiter: đẩy độ to, limiter chỉ nên giảm khoảng 2–4 dB.</li>
+<li>Kiểm tra đồng hồ: LUFS, true peak, độ động.</li>
+<li>Bounce bản cuối và nghe lại trên nhiều thiết bị.</li>
+</ol>
+<div class="tablewrap"><table>
+<tr><th>Thể loại</th><th>Mức RMS tham khảo (Mixing Handlist)</th></tr>
+<tr><td>Electronica / EDM</td><td>−8 đến −12 dB</td></tr>
+<tr><td>Pop, R&amp;B</td><td>−10 đến −14 dB</td></tr>
+<tr><td>Rock</td><td>−12 đến −16 dB</td></tr>
+<tr><td>Acoustic</td><td>−14 đến −20 dB</td></tr>
+</table></div>
+<ul>
+<li>Chừa 3–6 dB headroom khi gửi bản mix cho người master.</li>
+<li>Độ to giữa verse và chorus nên chênh khoảng 6 dB, không quá 10 dB.</li>
+<li><b>Bit depth</b>: làm việc ở 24-bit hoặc 32-bit float; 16-bit chỉ cho CD (thêm dither). <b>Sample rate</b>: 44,1 hoặc 48 kHz là đủ, giữ nguyên theo project. <b>Buffer</b>: thấp (64–256) khi thu âm để không trễ, cao (1024) khi mix để máy không giật.</li>
+</ul>
+<h3>Đọc số đo thật: ví dụ trong tài liệu của bạn</h3>
+<p>File <code>expose-readings_SPOTIFY…txt</code> đo bản master “SIÊU PHẨM” bằng phần mềm Expose:</p>
+<div class="tablewrap"><table>
+<tr><th>Chỉ số</th><th>Giá trị</th><th>Nhận xét</th></tr>
+<tr><td>Integrated loudness</td><td>−13,5 LUFS</td><td>Gần mức −14 LUFS của Spotify: ổn</td></tr>
+<tr><td>Short-term max</td><td>−8,8 LUFS</td><td>Đoạn to nhất khá to</td></tr>
+<tr><td>True peak</td><td><b>+0,88 dBTP</b></td><td>Vượt 0 dB: dễ méo khi chuyển sang MP3/AAC</td></tr>
+<tr><td>Dynamic range (DR)</td><td>8,8</td><td>Bình thường cho pop/EDM</td></tr>
+<tr><td>Loudness range (LRA)</td><td>9,8 LU</td><td>Có độ động giữa các đoạn</td></tr>
+</table></div>
+<div class="key"><b>Cách sửa</b>Expose gợi ý hạ output của limiter 1,88 dB để true peak về −1 dBTP. Cách gọn hơn: bật chế độ True Peak (hoặc đặt ceiling −1 dB) trên limiter rồi bounce lại. Độ to giảm rất ít, mà file an toàn trên mọi nền tảng.</div>
+<div class="tip"><b>Xem trong video</b>Bài 9 (Mastering): <a href="#video" data-vid="v9" data-t="89">đỉnh master −12 đến −6 dB (1:29)</a>, <a href="#video" data-vid="v9" data-t="170">cắt dưới 40 Hz, trên 17,5 kHz (2:50)</a>, <a href="#video" data-vid="v9" data-t="263">chỉnh tối đa ±3 dB (4:23)</a>, <a href="#video" data-vid="v9" data-t="398">Glue Compressor / Multiband (6:38)</a>, <a href="#video" data-vid="v9" data-t="752">Limiter (12:32)</a>.</div>
+</section>
+
+<!-- ============ 22 ============ -->
+<section id="phathanh" data-grp="Sản xuất">
+<h2><span class="num">22</span> Hoàn thiện và phát hành: checklist</h2>
+<p class="lead">Đi hết danh sách trước khi đưa bài lên mạng. Dấu tick được lưu trong trình duyệt, dùng lại cho bài sau bằng nút “Bỏ hết tick”.</p>
+<div class="tool checklist" id="relList">
+<h4>1. Âm thanh</h4>
+<label><input type="checkbox">Nghe lại cả bài từ đầu đến cuối ở âm lượng nhỏ, trên tai nghe, loa và điện thoại.</label>
+<label><input type="checkbox">Bật mono kiểm tra (Utility → Mono): giọng, bass, kick vẫn rõ.</label>
+<label><input type="checkbox">Độ to tham khảo khoảng −14 LUFS integrated; true peak ≤ −1 dBTP (≤ −2 dBTP nếu bài to hơn −14 LUFS).</label>
+<label><input type="checkbox">Không có tiếng click, pop, tiếng thở thừa hay nốt sai; đầu và cuối bài gọn, fade out tự nhiên.</label>
+<label><input type="checkbox">So với 1–2 bài tham chiếu ở cùng độ to.</label>
+<h4>2. Xuất file</h4>
+<label><input type="checkbox">Export Audio/Video (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>): WAV, 24-bit, đúng sample rate của project (44,1 hoặc 48 kHz), tắt Normalize.</label>
+<label><input type="checkbox">Nếu nhờ người khác master: xuất thêm bản mix không có limiter, chừa 3–6 dB headroom.</label>
+<label><input type="checkbox">Xuất stems (All Individual Tracks hoặc theo nhóm: trống, bass, nhạc, giọng) để sau này làm bản beat, karaoke, remix.</label>
+<label><input type="checkbox">Xuất bản Instrumental, và một đoạn 15–30 giây hay nhất cho video ngắn.</label>
+<h4>3. Lưu trữ</h4>
+<label><input type="checkbox">File → Collect All and Save: gom mọi sample vào thư mục project.</label>
+<label><input type="checkbox">Sao lưu 3-2-1: 3 bản, trên 2 loại thiết bị, 1 bản ngoài nhà (cloud).</label>
+<label><input type="checkbox">Ghi chú BPM, tông, plugin và preset đã dùng.</label>
+<h4>4. Thông tin bài (metadata)</h4>
+<label><input type="checkbox">Tên bài và tên nghệ sĩ viết giống hệt nhau ở mọi nơi; ghi đủ người sáng tác nhạc, lời, producer.</label>
+<label><input type="checkbox">Split sheet: tỉ lệ sở hữu giữa các đồng tác giả, có chữ kí.</label>
+<label><input type="checkbox">Mã ISRC cho bản ghi và UPC cho single/album (nhà phân phối thường cấp miễn phí).</label>
+<label><input type="checkbox">Thể loại, ngôn ngữ, lời bài hát, đánh dấu explicit nếu có lời thô tục.</label>
+<h4>5. Ảnh bìa</h4>
+<label><input type="checkbox">Ảnh vuông 1:1. Spotify nhận 640–10.000 px, JPG/PNG/TIFF, màu sRGB; nhiều nhà phân phối yêu cầu 3000 × 3000 px.</label>
+<label><input type="checkbox">Bạn có quyền dùng ảnh và font; không chèn logo nền tảng, URL, số điện thoại.</label>
+<h4>6. Phát hành và quảng bá</h4>
+<label><input type="checkbox">Chọn nhà phân phối (vd DistroKid, TuneCore, CD Baby, ONErpm): so phí, tỉ lệ chia doanh thu và danh sách nền tảng (Spotify, Apple Music, YouTube Music, TikTok, và các nền tảng Việt nếu bạn cần).</label>
+<label><input type="checkbox">Đặt ngày phát hành trước ít nhất 2–4 tuần.</label>
+<label><input type="checkbox">Pitch bài cho biên tập viên Spotify trong Spotify for Artists ít nhất 7 ngày trước ngày phát hành (mỗi lần 1 bài chưa phát hành). Không chắc được chọn vào playlist, nhưng bài sẽ vào Release Radar của người theo dõi.</label>
+<label><input type="checkbox">Chuẩn bị video ngắn 15–30 giây (TikTok, Reels, Shorts), link pre-save, ảnh/visualizer.</label>
+<h4>7. Bản quyền và tiền</h4>
+<label><input type="checkbox">Cân nhắc đăng ký quyền tác giả và ủy quyền VCPMC (xem mục <a href="#banquyen">Bản quyền</a>).</label>
+<label><input type="checkbox">Chỉ bật Content ID khi bạn sở hữu toàn bộ âm thanh trong bài (không có beat lease hay loop dùng chung).</label>
+<div class="row" style="margin-top:10px"><span id="relCount" class="muted"></span> <button onclick="relReset()">Bỏ hết tick</button></div>
+</div>
+</section>
+
+<!-- ============ 23 ============ -->
+<section id="ableton" data-grp="Ableton Live">
+<h2><span class="num">23</span> Ableton Live cơ bản</h2>
+<div class="grid2">
+<div class="card"><h4>Session View</h4>Lưới clip theo cột track, chơi theo hàng (scene). Dùng để thử ý tưởng, ghép loop, biểu diễn live.</div>
+<div class="card"><h4>Arrangement View</h4>Dòng thời gian từ trái sang phải. Dùng để xếp bài hoàn chỉnh, automation, xuất file.</div>
+</div>
+<h3>Thiết bị (devices) có sẵn đáng học trước</h3>
+<div class="tablewrap"><table>
+<tr><th>Nhóm</th><th>Thiết bị</th><th>Dùng để</th></tr>
+<tr><td>Nhạc cụ</td><td>Drum Rack, Simpler/Sampler, Wavetable, Operator, Drift (Live 11.3+)</td><td>Trống, sample, synth lead/pad/bass</td></tr>
+<tr><td>MIDI effect</td><td>Arpeggiator, Chord, Scale, Note Length</td><td>Tạo arp, chồng hợp âm từ 1 nốt, khóa âm giai</td></tr>
+<tr><td>EQ / Filter</td><td>EQ Eight, Auto Filter, Channel EQ</td><td>EQ, sweep filter build-up</td></tr>
+<tr><td>Dynamics</td><td>Compressor, Glue Compressor, Limiter, Multiband Dynamics, Gate, Drum Buss</td><td>Nén, sidechain, OTT, punch trống</td></tr>
+<tr><td>Không gian</td><td>Reverb, Hybrid Reverb, Delay, Echo</td><td>Reverb, delay</td></tr>
+<tr><td>Màu</td><td>Saturator, Roar (Live 12), Pedal, Overdrive</td><td>Ấm, méo, độ nghe được</td></tr>
+<tr><td>Tiện ích</td><td>Utility, Tuner, Spectrum</td><td>Gain, mono, width, xem phổ</td></tr>
+</table></div>
+<h3>Phím tắt hay dùng (macOS; Windows thay <kbd>Cmd</kbd> bằng <kbd>Ctrl</kbd>)</h3>
+<div class="tablewrap"><table>
+<tr><th>Phím</th><th>Chức năng</th><th>Phím</th><th>Chức năng</th></tr>
+<tr><td><kbd>Tab</kbd></td><td>Đổi Session ↔ Arrangement</td><td><kbd>Space</kbd></td><td>Play / Stop</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>T</kbd></td><td>Thêm audio track</td><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td>Thêm MIDI track</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>D</kbd></td><td>Nhân đôi</td><td><kbd>Cmd</kbd>+<kbd>E</kbd></td><td>Cắt clip tại con trỏ</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>J</kbd></td><td>Gộp (consolidate) clip</td><td><kbd>Cmd</kbd>+<kbd>L</kbd></td><td>Lặp vùng đang chọn</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>G</kbd></td><td>Gom track thành nhóm</td><td><kbd>Cmd</kbd>+<kbd>R</kbd></td><td>Đổi tên</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>U</kbd></td><td>Quantize</td><td><kbd>B</kbd></td><td>Bật/tắt chế độ vẽ (Draw)</td></tr>
+<tr><td><kbd>M</kbd></td><td>Bàn phím máy tính thành đàn MIDI</td><td><kbd>F9</kbd></td><td>Ghi âm (Arrangement)</td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td>Xuất audio/video</td><td><kbd>Cmd</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd></td><td>Thu hẹp/nới rộng lưới, triplet, bật/tắt snap</td></tr>
+</table></div>
+<div class="tip"><b>Quy trình gợi ý trong Ableton</b>1) Đặt BPM và chọn Scale cho clip. 2) Viết vòng hợp âm 4–8 ô bằng piano. 3) Thêm trống và bass. 4) Viết giai điệu/hook. 5) Nhân bản thành các phần trong Arrangement, xóa/bớt lớp để tạo verse, build, chorus. 6) Thêm transition và automation. 7) Mix, rồi master.</div>
+<h3>Phiên bản và bản quyền phần mềm (cập nhật 12/2026)</h3>
+<ul>
+<li><b>Live 12</b> là bản ổn định hiện tại. Ableton đã công bố <b>Live 13</b> ngày 10/11/2026, đang thử nghiệm công khai (public beta), dự kiến phát hành đầu năm 2027: thêm Step Sequencer, tích hợp ARA 2 (Melodyne Essential đi kèm bản Suite), 32 Macro, rack chia dải (Multiband) và Mid/Side, các thiết bị mới như Drum Synth, Looplet, Clipper, Transient Shaper. Người mua Live 12 được nâng cấp Live 13 miễn phí.</li>
+<li>Các bản: <b>Intro</b> (tối đa 16 track và 16 scene, không có Convert Audio to MIDI), <b>Standard</b> (không giới hạn track, có chuyển audio sang MIDI), <b>Suite</b> (đủ nhạc cụ, hiệu ứng và Max for Live). Có bản dùng thử 30 ngày.</li>
+<li>Video bài giảng dùng Live bản cũ trên macOS: giao diện hơi khác nhưng thao tác giống. Trên Windows thay <kbd>Cmd</kbd> bằng <kbd>Ctrl</kbd>, <kbd>Option</kbd> bằng <kbd>Alt</kbd>.</li>
+</ul>
+<h3>Phím tắt dùng trong các video</h3>
+<div class="tablewrap"><table>
+<tr><th>Phím</th><th>Chức năng</th><th>Video</th></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd></td><td>Tạo MIDI clip trống ở ô đang chọn</td><td><a href="#video" data-vid="v2" data-t="23">Bài 2, 0:23</a></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>D</kbd></td><td>Nhân đôi nốt, clip hoặc automation</td><td><a href="#video" data-vid="v2" data-t="170">Bài 2, 2:50</a></td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd></td><td>Ngắn/dài nốt đang chọn</td><td><a href="#video" data-vid="v3" data-t="396">Bài 3, 6:36</a></td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></td><td>Lên/xuống 1 quãng 8</td><td><a href="#video" data-vid="v3" data-t="396">Bài 3, 6:36</a></td></tr>
+<tr><td><kbd>↑</kbd>/<kbd>↓</kbd></td><td>Lên/xuống nửa cung</td><td>Bài 3</td></tr>
+<tr><td><kbd>Option</kbd>/<kbd>Alt</kbd> + kéo</td><td>Kéo ra một bản copy</td><td><a href="#video" data-vid="v4" data-t="347">Bài 4, 5:47</a></td></tr>
+<tr><td><kbd>Cmd</kbd>+<kbd>A</kbd></td><td>Chọn tất cả (rồi kéo gain nhiều track cùng lúc)</td><td><a href="#video" data-vid="v9" data-t="111">Bài 9, 1:51</a></td></tr>
+<tr><td><kbd>B</kbd></td><td>Chế độ vẽ (bút chì) cho nốt và automation</td><td><a href="#video" data-vid="vC" data-t="212">Cymatics, 3:32</a></td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>Option</kbd>+click macro</td><td>Đổi vùng điều khiển macro sang một chiều (unipolar)</td><td><a href="#video" data-vid="vC" data-t="181">Cymatics, 3:01</a></td></tr>
+</table></div>
+<div class="key"><b>Chuyển audio thành MIDI</b>Bản Standard/Suite: chuột phải vào clip audio (hoặc menu Create) → <b>Convert Harmony to New MIDI Track</b> (hợp âm, nạp piano), <b>Convert Melody to New MIDI Track</b> (giai điệu, nạp synth), <b>Convert Drums to New MIDI Track</b> (trống, nạp Drum Rack). Kết quả tốt nhất khi nguồn rõ tiếng đánh, chỉ một nhạc cụ, dùng WAV thay vì MP3. Hữu ích khi bạn muốn lấy lại hợp âm hay giai điệu từ một demo.</div>
+</section>
+
+<!-- ============ 24 ============ -->
+<section id="abletonanh" data-grp="Ableton Live">
+<h2><span class="num">24</span> Ableton từng bước bằng ảnh</h2>
+<p class="lead">Ảnh cắt từ các video bài giảng trong thư mục của bạn, có số đánh dấu. Bấm vào ảnh để phóng to. Mỗi bước có link tới đúng phút trong video (mục Thư viện video).</p>
+<div class="key"><b>Trước khi bắt đầu</b>Video dùng Ableton bản cũ trên macOS. Trên Windows thay <kbd>Cmd</kbd> bằng <kbd>Ctrl</kbd>, <kbd>Option</kbd> bằng <kbd>Alt</kbd>. Live 12 có màu và vị trí vài nút khác, thao tác giống nhau. Nhớ: Ableton gọi Đô giữa là C3 (chuẩn khoa học là C4).</div>
+
+<div class="step"><h3>Bước 1. Làm quen giao diện</h3>
+<p>Mở Ableton sẽ thấy <b>Session View</b>: mỗi cột là một track, mỗi ô là một clip. Rê chuột lên bất kỳ nút nào và nhìn ô Info View ở góc dưới trái để biết nút đó làm gì.</p>
+<figure class="shot" data-k="v1_22">
+<ol class="legend">
+<li>Tempo (BPM) và metronome: bấm vào số để gõ BPM, nút tròn bật/tắt tiếng gõ nhịp.</li>
+<li>Transport: Play, Stop, Record, nút ghi chồng (+) và vòng lặp.</li>
+<li>Browser, mục Categories: Sounds, Drums, Instruments, Audio Effects, MIDI Effects, Plug-ins, Samples…</li>
+<li>Places: thư mục của bạn. Bấm “Add Folder…” để thêm thư mục chứa sample.</li>
+<li>Ô clip: bấm ▶ trên ô để phát clip, mỗi cột là một track.</li>
+<li>Vào/ra của track: chọn nguồn thu và nơi gửi âm thanh.</li>
+<li>Sends A/B: gửi một phần tín hiệu sang kênh Return (reverb, delay dùng chung).</li>
+<li>Volume (fader) và pan của track.</li>
+<li>Bật/tắt track (số track), Solo (S), Arm ghi âm (●).</li>
+<li>Return track A, B: nơi đặt hiệu ứng dùng chung.</li>
+<li>Master: kênh tổng của cả bài.</li>
+<li>Info View: giải thích chỗ con trỏ đang chỉ.</li>
+<li>Detail View: thiết bị (device) hoặc nội dung clip của track đang chọn.</li>
+</ol>
+<figcaption>Session View. Xem trong video: <a href="#video" data-vid="v1" data-t="17">bài 1 từ 0:17</a>.</figcaption></figure>
+<p>Nhấn <kbd>Tab</kbd> để sang <b>Arrangement View</b>: dòng thời gian từ trái sang phải, nơi xếp thành bài hoàn chỉnh.</p>
+<figure class="shot" data-k="v1_165">
+<ol class="legend">
+<li>Thước thời gian: số ô nhịp (1, 2, 3…). Kéo trên thước để chọn vùng lặp.</li>
+<li>Làn track: clip nằm ngang theo thời gian.</li>
+<li>Đầu track: tên, bật/tắt, Solo, Arm.</li>
+<li>Return và Master trong Arrangement.</li>
+<li>Danh sách sample trong Browser: kéo thả thẳng vào làn track.</li>
+</ol>
+<figcaption>Arrangement View. Xem: <a href="#video" data-vid="v1" data-t="148">bài 1 từ 2:28</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 2. Làm beat bằng Drum Rack</h3>
+<ol>
+<li>Tạo MIDI track (<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>), chọn một ô rồi nhấn <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> để tạo MIDI clip trống.</li>
+<li>Vào Browser → Drums, kéo một bộ trống (kit) vào track.</li>
+<li>Nhấp đúp vào clip để mở MIDI Note Editor, nhấp đúp lên lưới để thêm nốt.</li>
+</ol>
+<figure class="shot" data-k="v2_50">
+<ol class="legend">
+<li>Mục Drums trong Browser.</li>
+<li>Danh sách bộ trống (kit): kéo vào track MIDI.</li>
+<li>Drum Rack: mỗi pad là một tiếng (kick, snare, hat…). Kéo sample khác vào pad để thay tiếng.</li>
+</ol>
+<figcaption>Xem: <a href="#video" data-vid="v2" data-t="37">bài 2 từ 0:37</a>.</figcaption></figure>
+<figure class="shot" data-k="v2_300">
+<ol class="legend">
+<li>Thước và dấu vòng lặp (loop brace): kéo để đổi độ dài clip.</li>
+<li>Tên pad (Kick, Snare, Hat…) thay cho phím đàn.</li>
+<li>Nốt MIDI: nhấp đúp để thêm hoặc xóa.</li>
+<li>Velocity (cột đỏ): kéo lên xuống để nốt mạnh/nhẹ, nghe “người” hơn.</li>
+<li>Hộp Clip/Notes: tên, độ dài, transpose của clip.</li>
+<li>Lưới 1/16: chuột phải lên lưới để đổi.</li>
+</ol>
+<figcaption>MIDI Note Editor với trống. Xem: <a href="#video" data-vid="v2" data-t="103">bài 2 từ 1:43</a>, <a href="#video" data-vid="v2" data-t="182">velocity 3:02</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 3. Viết bassline</h3>
+<p>Tạo MIDI track mới, kéo một bộ 808/bass vào, tạo clip và viết bass theo gam (video dùng La thứ). Bass thường đánh nốt gốc của hợp âm và tránh đè lên kick.</p>
+<figure class="shot" data-k="v3_260">
+<ol class="legend">
+<li>Nốt bass 808 trong gam La thứ.</li>
+<li>Vùng vòng lặp đã kéo dài (màu xanh) để viết thêm ô nhịp.</li>
+<li>Bàn phím bên trái: bấm để nghe nốt trước khi đặt.</li>
+</ol>
+<figcaption>Phím tắt: <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> đổi độ dài nốt, <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> lên/xuống quãng 8, <kbd>↑</kbd>/<kbd>↓</kbd> nửa cung. Xem: <a href="#video" data-vid="v3" data-t="241">bài 3 từ 4:01</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 4. Viết giai điệu với nút Fold</h3>
+<p>Mẹo cho người chưa thuộc nhạc lí: đặt sẵn mọi nốt của gam (vd La thứ: A B C D E F G) ở vài quãng 8, bật <b>Fold</b> để editor chỉ hiện các hàng có nốt. Từ giờ đặt nốt ở đâu cũng nằm trong gam. Live 11 trở lên có sẵn chế độ <b>Scale</b> làm việc này.</p>
+<figure class="shot" data-k="v4_240">
+<ol class="legend">
+<li>Giai điệu synth lead.</li>
+<li>Các nốt của gam đặt sẵn (đẩy ra trước ô nhịp 1 để không kêu).</li>
+<li>Nút Fold: ẩn các hàng không có nốt.</li>
+</ol>
+<figcaption>Giữ <kbd>Option</kbd>/<kbd>Alt</kbd> rồi kéo để copy nhóm nốt lên quãng 8. Xem: <a href="#video" data-vid="v4" data-t="298">bài 4 từ 4:58</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 5. Thêm hợp âm</h3>
+<p>Chọn hợp âm có chứa nốt giai điệu đang hát ở phách mạnh. Trong video, giai điệu bắt đầu bằng Fa nên chọn Rê thứ (Rê – Fa – La).</p>
+<figure class="shot" data-k="v5_160">
+<ol class="legend">
+<li>Hợp âm Rê thứ (D3 – F3 – A3 theo tên của Ableton).</li>
+<li>Hợp âm Đô trưởng (C3 – E3 – G3).</li>
+</ol>
+<figcaption>Xem: <a href="#video" data-vid="v5" data-t="89">bài 5 từ 1:29</a>.</figcaption></figure>
+<div class="warn"><b>Đính chính video bài 5</b>Ở khoảng 4:09 video nói hợp âm La thứ có nốt Fa. Thực ra La thứ là La – Đô – Mi. Trong gam La thứ, các hợp âm chứa nốt Fa là <b>Rê thứ</b> (Rê – Fa – La), <b>Fa trưởng</b> (Fa – La – Đô) và <b>Si giảm</b> (Si – Rê – Fa). Kiểm tra nhanh bằng công cụ Dựng hợp âm ở mục 8.</div>
+</div>
+
+<div class="step"><h3>Bước 6. EQ và sidechain</h3>
+<p>Kéo EQ Eight và Compressor vào track bass. Ở Compressor, bật Sidechain và chọn Audio From là track kick: mỗi lần kick đánh, bass tự nhỏ đi.</p>
+<figure class="shot" data-k="v7_140">
+<ol class="legend">
+<li>Đồ thị EQ Eight: kéo các điểm 1–8 để cắt hoặc tăng.</li>
+<li>Núm Freq, Gain, Q của band đang chọn.</li>
+<li>Compressor: bật Sidechain, chọn Audio From = Kick.</li>
+<li>Đồ thị compressor: thấy được mức nén.</li>
+</ol>
+<figcaption>Chuỗi thiết bị: nhạc cụ → EQ Eight → Compressor (sidechain từ Kick). Xem: <a href="#video" data-vid="v7" data-t="74">bài 7 từ 1:14</a>, <a href="#video" data-vid="v7" data-t="519">sidechain 8:39</a>.</figcaption></figure>
+<div class="grid2">
+<figure class="shot" data-k="v7_380"><ol class="legend"><li>Một band hình chuông hẹp tăng khoảng +15 dB: quét trái phải tìm chỗ chói, rồi kéo xuống cắt khoảng −3 dB.</li></ol><figcaption>Boost-and-sweep. Xem: <a href="#video" data-vid="v7" data-t="431">bài 7, 7:11</a>.</figcaption></figure>
+<figure class="shot" data-k="v7_600"><figcaption>Đồng hồ nén (gain reduction) nhảy theo từng cú kick: bass nhường chỗ cho kick. Xem: <a href="#video" data-vid="v7" data-t="588">bài 7, 9:48</a>.</figcaption></figure>
+</div>
+</div>
+
+<div class="step"><h3>Bước 7. Delay và Reverb qua Return</h3>
+<p>Đặt reverb và delay trên Return track, rồi vặn Send ở từng track để gửi bao nhiêu tùy ý. Nhiều track dùng chung một “căn phòng” nên mix gắn kết hơn.</p>
+<figure class="shot" data-k="v8_80">
+<ol class="legend">
+<li>Sends: lượng tín hiệu gửi sang Return.</li>
+<li>Return tracks (vd A: Reverb, B: Delay).</li>
+<li>Master.</li>
+<li>Ping Pong Delay trên Return.</li>
+<li>Volume của track.</li>
+</ol>
+<figcaption>Xem: <a href="#video" data-vid="v8" data-t="49">bài 8 từ 0:49</a>.</figcaption></figure>
+<figure class="shot" data-k="v8_380"><figcaption>Thiết bị Reverb: Predelay (độ trễ trước khi vang), Decay (độ dài đuôi), Size (độ lớn phòng). Info View ở góc trái giải thích Predelay. Xem: <a href="#video" data-vid="v8" data-t="362">bài 8, 6:02</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 8. Mastering trong Ableton</h3>
+<figure class="shot" data-k="v9_100">
+<ol class="legend">
+<li>Đồng hồ Master: trước khi master, đỉnh nên nằm khoảng −12 đến −6 dB.</li>
+<li>EQ Eight trên kênh Master.</li>
+</ol>
+<figcaption>Xem: <a href="#video" data-vid="v9" data-t="89">bài 9 từ 1:29</a>.</figcaption></figure>
+<figure class="shot" data-k="v9_800">
+<ol class="legend">
+<li>EQ Eight (2 cái): cắt dưới 40 Hz và trên 17,5 kHz, sửa nhẹ tối đa ±3 dB.</li>
+<li>Multiband Dynamics: nén theo từng dải tần.</li>
+<li>Limiter: đẩy độ to và chặn đỉnh, luôn đặt cuối chuỗi.</li>
+</ol>
+<figcaption>Chuỗi master trong video. Xem: <a href="#video" data-vid="v9" data-t="752">Limiter 12:32</a>.</figcaption></figure>
+</div>
+
+<div class="step"><h3>Bước 9. Automation và đánh dấu đoạn</h3>
+<p>Automation làm bài “sống”: filter mở dần, pitch bend, âm lượng thay đổi theo đoạn. Nhấn <kbd>A</kbd> để hiện làn automation, <kbd>B</kbd> để vẽ.</p>
+<figure class="shot" data-k="vC_560">
+<ol class="legend">
+<li>Đường automation vẽ bằng bút chì (phím B).</li>
+<li>Chọn thông số để automation (ở đây là Serum → Pitch Bend).</li>
+<li>Locator đánh dấu đoạn: Build Up, Drop 1.1, Drop 1.2, Breakdown.</li>
+</ol>
+<figcaption>Video Cymatics (tiếng Anh). Xem: <a href="#video" data-vid="vC" data-t="272">pitch bend 4:32</a>.</figcaption></figure>
+</div>
+</section>
+
+<!-- ============ 25 ============ -->
+<section id="video" data-grp="Ableton Live">
+<h2><span class="num">25</span> Thư viện video bài giảng</h2>
+<p class="lead">9 video trong thư mục “Tài Liệu Ableton” của bạn: 8 bài của JMC (tiếng Việt, không có bài 6) và 1 bài của Cymatics (tiếng Anh). Mỗi bài có tóm tắt và mục lục thời gian, bấm vào để tua tới đúng đoạn.</p>
+<div class="tool">
+  <div class="row"><span id="vStatus" class="muted">Chọn một bài bên dưới để phát.</span>
+    <button onclick="document.getElementById('vDir').click()">📁 Chọn thư mục video</button>
+    <button onclick="document.getElementById('vFiles').click()">Chọn từng file</button>
+    <input type="file" id="vDir" webkitdirectory multiple hidden>
+    <input type="file" id="vFiles" accept="video/*" multiple hidden>
+  </div>
+  <div class="vlib"><div class="vlist" id="vList"></div><div><video id="vPlayer" controls preload="metadata" playsinline></video><div id="vInfo"></div></div></div>
+</div>
+<div class="tip"><b>Xem video ở đâu?</b>Video bài giảng thuộc bản quyền của JMC và Cymatics nên không đăng kèm web. Nếu bạn có các file MP4 trên máy, bấm “Chọn thư mục video” (hoặc “Chọn từng file”) để phát ngay tại đây; video chỉ phát trên máy bạn, không tải lên đâu cả. Không có file thì vẫn học được bằng tóm tắt, mục lục thời gian và mục “Ableton từng bước bằng ảnh”.</div>
+</section>
+
+<!-- ============ 26 ============ -->
+<section id="hattheo" data-grp="Thực hành">
+<h2><span class="num">26</span> Hát theo và luyện cao độ</h2>
+<p class="lead">Hát tên nốt (Đô, Rê, Mi…) là cách nhanh nhất để tai và giọng nhớ cao độ. Mỗi bài có 3 vòng: <b>Nghe</b> giọng mẫu, <b>Hát theo</b> cùng giọng mẫu, rồi <b>Tự hát</b> khi chỉ còn piano.</p>
+<div class="warn"><b>Về giọng mẫu</b>Đây là giọng máy: giọng đọc tiếng Việt tổng hợp được chỉnh thành nốt nhạc bằng phần mềm xử lí giọng (WORLD vocoder). Cao độ đã được đo lại, lệch dưới 5 cent (1/20 nửa cung), nhưng âm sắc không tự nhiên như ca sĩ thật. Trang chỉ hát tên nốt, không hát lại bài hát có bản quyền.</div>
+<h3>Phòng hát</h3>
+<div class="tool" id="room">
+  <div class="row"><b>Bài:</b> <select id="rmEx"></select>
+    <b>Tempo</b> <input type="number" id="rmBpm" value="80" min="40" max="160" style="width:70px">
+    <select id="rmRounds"><option value="3">3 vòng: Nghe → Hát theo → Tự hát</option><option value="1">1 vòng: chỉ nghe</option><option value="2">2 vòng: Nghe → Hát theo</option><option value="t">Chỉ tự hát (piano)</option></select>
+  </div>
+  <div class="row"><button class="pri" id="rmPlay">▶ Bắt đầu</button> <button id="rmStop">■ Dừng</button> <button id="rmMic">🎙️ Bật micro đo cao độ</button>
+    <span class="muted" style="font-size:13px">Giọng mẫu và Đô cố định/di động: chọn ở đầu bài. Nên đeo tai nghe khi bật micro.</span></div>
+  <div id="rmRound" class="singround"></div>
+  <div id="rmBig" class="singbig">Đô</div>
+  <div id="rmSub" class="singsub">Chọn bài rồi bấm Bắt đầu</div>
+  <div class="meter" id="rmMeter"><div class="zone"></div><div class="mid"></div><div class="needle" id="rmNeedle"></div><span class="lab" style="left:6px">thấp</span><span class="lab" style="right:6px">cao</span></div>
+  <div id="rmRead" class="singsub"></div>
+  <div id="rmChips" class="singchips"></div>
+  <div class="piano" id="piano4"></div>
+</div>
+<h3>8 video MP4 hát theo</h3>
+<p class="muted">Mở toàn màn hình để hát theo, hoặc bấm ⋮ trên video để tải về điện thoại luyện mọi lúc.</p>
+<div class="mp4grid" id="mp4Grid"></div>
+<h3>Cách luyện hiệu quả</h3>
+<ul>
+<li>5–10 phút mỗi ngày tốt hơn 1 giờ mỗi tuần.</li>
+<li>Hát chậm và đúng trước, tăng tempo sau. Hít thở bằng bụng, đừng gồng cổ khi lên nốt cao.</li>
+<li>Bật micro trong Phòng hát: kim nằm trong vùng xanh (lệch dưới khoảng 20 cent) là đạt. Kim không cần đứng yên tuyệt đối.</li>
+<li>Nam hát thấp hơn giọng nữ 1 quãng 8 vẫn là đúng nốt; đồng hồ chỉ so tên nốt, không bắt hát đúng quãng 8.</li>
+<li>Thứ tự gợi ý: gam Đô trưởng → gam La thứ → 2 bài thiếu nhi → 12 quãng (mục 6) → gam và nốt hợp âm của bài bạn đang viết.</li>
+</ul>
+</section>
+
+<!-- ============ 27 ============ -->
+<section id="apdung" data-grp="Thực hành">
+<h2><span class="num">27</span> Áp dụng: bài “Em à, 3 giờ sáng”</h2>
+<p>Ví dụ dùng chính bài ballad của bạn để thấy lí thuyết hoạt động thế nào.</p>
+<ul>
+<li><b>Giọng Si thứ (Bm)</b>, 72 BPM. Âm giai: B C♯ D E F♯ G A (2 dấu thăng, song song với D trưởng).</li>
+<li><b>Vòng chính Bm – G – D – A</b> = <b>i – VI – III – VII</b>. Đây là vòng thứ “buồn mà da diết” rất phổ biến trong Vpop. Đổi điểm bắt đầu sang D thì thành D – A – Bm – G = I – V – vi – IV của D trưởng: cùng 4 hợp âm, cảm giác sáng hơn.</li>
+<li><b>Đoạn rap Gmaj7 – A6 – F♯m7 – Bm7</b>: thêm 7 và 6 làm vòng mềm, “chill” hơn, hợp với rap.</li>
+<li><b>Chorus cao hơn verse</b>: verse ở D3–A3, chorus A3–G4 (đỉnh F♯4) và hook cuối lên A4, đúng nguyên tắc “chorus chứa nốt cao nhất”.</li>
+<li>Thử thêm: ở pre-chorus dùng <b>Em – F♯</b> (iv – V, V mượn từ thứ hòa âm) để kéo về Bm ở chorus mạnh hơn.</li>
+</ul>
+<div class="tool"><div class="row">
+<button class="pri" onclick="playChordSeq([['B','m'],['G','maj'],['D','maj'],['A','maj']],72)">▶ Bm – G – D – A</button>
+<button onclick="playChordSeq([['G','maj7'],['A','6'],['F#','m7'],['B','m7']],72)">▶ Gmaj7 – A6 – F♯m7 – Bm7</button>
+<button onclick="playChordSeq([['E','m'],['F#','maj'],['B','m'],['B','m']],72)">▶ Em – F♯ – Bm</button>
+</div></div>
+<div class="tool"><div class="row">
+<button class="pri" onclick="roomGo('arp')">🎤 Hát nốt hợp âm Bm – G – D – A</button>
+<button onclick="roomGo('bmin')">🎤 Hát gam Si thứ</button>
+<span class="muted">Video: <a href="#hattheo">hat-theo/04-gam-si-thu…mp4</a> và <a href="#hattheo">08-vong-hop-am-bm-g-d-a.mp4</a></span>
+</div></div>
+<div class="tip"><b>Cách luyện cho bài này</b>Hát gam Si thứ 3 lượt cho quen 2 nốt thăng (Đô♯, Fa♯). Sau đó hát nốt gốc – 3 – 5 của từng hợp âm theo vòng. Khi viết lại điệp khúc, thử để nốt đầu mỗi ô nhịp rơi vào một trong các nốt vừa hát: giai điệu sẽ “ăn” với hợp âm.</div>
+</section>
+
+<!-- ============ 28 ============ -->
+<section id="luyentai" data-grp="Thực hành">
+<h2><span class="num">28</span> Luyện tai</h2>
+<p class="lead">Nghe và đoán. 5 phút mỗi ngày là đủ để tiến bộ rõ sau vài tuần.</p>
+<div class="tool">
+  <div class="row"><b>Bài:</b>
+    <select id="qzType"><option value="int">Đoán quãng</option><option value="chord">Đoán loại hợp âm</option><option value="note">Đoán tên nốt (giọng mẫu hát đáp án)</option></select>
+    <button class="pri" onclick="newQuiz()">Câu mới</button>
+    <button onclick="replayQuiz()">🔁 Nghe lại</button>
+    <span id="qzScore" class="muted"></span>
+  </div>
+  <div id="qzAns" class="quiz-ans"></div>
+  <div id="qzRes" class="out"></div>
+</div>
+</section>
+
+<!-- ============ 29 ============ -->
+<section id="thuatngu" data-grp="Thực hành">
+<h2><span class="num">29</span> Thuật ngữ nhanh</h2>
+<div class="tablewrap"><table>
+<tr><th>Thuật ngữ</th><th>Nghĩa</th></tr>
+<tr><td>DAW</td><td>Phần mềm làm nhạc (Ableton, FL Studio, Logic...)</td></tr>
+<tr><td>MIDI</td><td>Dữ liệu nốt (cao độ, độ dài, velocity), không phải âm thanh</td></tr>
+<tr><td>Sample / Loop</td><td>Đoạn âm thanh thu sẵn / đoạn lặp lại được</td></tr>
+<tr><td>Bar / Beat</td><td>Ô nhịp / phách</td></tr>
+<tr><td>Transient</td><td>Cú đánh đầu tiên, phần “tấn công” của âm thanh</td></tr>
+<tr><td>ADSR</td><td>Attack, Decay, Sustain, Release: hình dạng âm lượng của nốt trên synth</td></tr>
+<tr><td>Oscillator</td><td>Bộ tạo sóng của synth (sine, saw, square, triangle)</td></tr>
+<tr><td>LFO</td><td>Dao động chậm để tự động thay đổi thông số (wobble, tremolo)</td></tr>
+<tr><td>Cutoff / Resonance</td><td>Điểm cắt và độ cộng hưởng của filter</td></tr>
+<tr><td>Headroom</td><td>Khoảng trống từ đỉnh tín hiệu tới 0 dBFS</td></tr>
+<tr><td>Clipping</td><td>Méo do vượt 0 dBFS</td></tr>
+<tr><td>Bus / Group / Return</td><td>Kênh gom nhiều track / nhóm track / kênh hiệu ứng dùng chung</td></tr>
+<tr><td>Send</td><td>Lượng tín hiệu gửi sang return</td></tr>
+<tr><td>Warp</td><td>Co giãn audio theo tempo trong Ableton</td></tr>
+<tr><td>Riser / Downlifter / Impact</td><td>Âm thanh FX dâng lên / đi xuống / cú nổ khi vào đoạn mới</td></tr>
+<tr><td>Vocal chop</td><td>Cắt nhỏ giọng hát để làm giai điệu</td></tr>
+<tr><td>Dither</td><td>Nhiễu rất nhỏ thêm vào khi giảm bit depth (24 → 16 bit)</td></tr>
+<tr><td>Reference track</td><td>Bài thương mại dùng để so sánh khi mix/master</td></tr>
+<tr><td>Solfège (Đô Rê Mi)</td><td>Hát tên nốt để luyện cao độ. Đô cố định: Đô luôn là C. Đô di động: chủ âm luôn là Đô</td></tr>
+<tr><td>Cent</td><td>1/100 nửa cung. Lệch dưới 10–15 cent thì tai thường khó nhận ra</td></tr>
+<tr><td>Tông / Giọng (Key)</td><td>Âm giai và chủ âm của bài, vd Si thứ (Bm)</td></tr>
+<tr><td>Nâng tông (Key change, Modulation)</td><td>Chuyển cả bài lên tông khác, thường ½ hoặc 1 cung ở điệp khúc cuối</td></tr>
+<tr><td>Slash chord</td><td>Hợp âm có bass riêng, vd D/F♯ (hợp âm D, bass chơi F♯)</td></tr>
+<tr><td>Capo</td><td>Kẹp trên cần guitar để nâng tông mà vẫn bấm thế quen</td></tr>
+<tr><td>Return track / Send</td><td>Kênh hiệu ứng dùng chung / lượng tín hiệu gửi sang kênh đó</td></tr>
+<tr><td>Sidechain</td><td>Cho một thiết bị “nghe” tín hiệu track khác, vd bass bị nén khi kick đánh</td></tr>
+<tr><td>Automation</td><td>Vẽ đường thay đổi thông số theo thời gian (âm lượng, filter, pitch bend)</td></tr>
+<tr><td>Locator</td><td>Mốc đánh dấu đoạn trong Arrangement (Intro, Verse, Drop…)</td></tr>
+<tr><td>Collect All and Save</td><td>Lệnh trong menu File của Ableton: chép mọi sample vào thư mục project</td></tr>
+<tr><td>Stem</td><td>File audio của một nhóm track (trống, bass, giọng…) xuất riêng</td></tr>
+<tr><td>LUFS / dBTP</td><td>Đơn vị đo độ to cảm nhận / đỉnh thực của tín hiệu</td></tr>
+<tr><td>ISRC / UPC</td><td>Mã định danh cho từng bản ghi / cho cả single hoặc album khi phát hành</td></tr>
+<tr><td>Split sheet</td><td>Giấy ghi tỉ lệ sở hữu bài giữa các đồng tác giả</td></tr>
+<tr><td>Royalty-free</td><td>Không phải trả tiền theo lượt dùng, nhưng vẫn có bản quyền và điều kiện</td></tr>
+<tr><td>CC0 / CC BY / CC BY-NC</td><td>Giấy phép Creative Commons: tự do / phải ghi tên / không thương mại</td></tr>
+<tr><td>Lease (beat)</td><td>Thuê quyền dùng beat, thường giới hạn lượt stream; khác mua độc quyền</td></tr>
+<tr><td>Content ID</td><td>Hệ thống nhận dạng bản quyền của YouTube</td></tr>
+</table></div>
+<p class="muted" style="font-size:13px">Các con số trong trang (tần số EQ, thông số compressor, mức LUFS) là điểm khởi đầu phổ biến, không phải luật. Luôn tin vào tai và so với bài tham chiếu.</p>
+</section>
+
+<!-- ============ 30 ============ -->
+<section id="nguon" data-grp="Thực hành">
+<h2><span class="num">30</span> Nguồn tham khảo</h2>
+<h3>Tài liệu trong thư mục của bạn</h3>
+<ul>
+<li>Compression.pdf; Dải Tầng EQ.pdf; EQ ranges.pdf.</li>
+<li>“77 mẹo EQ”, “Mixing Handlist”, “Bí thuật Mastering” (John Rogers), bản dịch tiếng Việt của Bảo Kun.</li>
+<li>Slide song ngữ về compressor, dạng sóng, bồi âm, clipping; biểu đồ quãng nhạc cụ ADAM Muzic; ảnh stereo bài Strobe (deadmau5); bản đồ thể loại EDM; số đo Expose.</li>
+<li>Video: 8 bài Ableton của JMC; Cymatics “Nuclear Start To Finish Pt 10 – Drop 1 – Bass Arrangement”.</li>
+</ul>
+<h3>Nguồn trên mạng</h3>
+<ul>
+<li>Bài gợi nhớ quãng: <a href="https://www.musicca.com/vi/bai-hat-luyen-quang" target="_blank" rel="noopener">Musicca – Bài hát luyện quãng</a>.</li>
+<li>Hợp âm bài Việt: <a href="https://hopamchuan.com" target="_blank" rel="noopener">Hợp Âm Chuẩn</a>; See tình: <a href="https://www.hooktheory.com/theorytab" target="_blank" rel="noopener">Hooktheory TheoryTab</a>.</li>
+<li>Spotify for Artists: <a href="https://support.spotify.com/us/artists/article/loudness-normalization/" target="_blank" rel="noopener">Loudness normalization</a>, <a href="https://support.spotify.com/us/artists/article/cover-art-requirements/" target="_blank" rel="noopener">Cover art requirements</a>, <a href="https://support.spotify.com/us/artists/article/promoting-music-on-spotify/" target="_blank" rel="noopener">Promoting music on Spotify</a>.</li>
+<li>Ableton: <a href="https://www.ableton.com/en/manual/converting-audio-to-midi/" target="_blank" rel="noopener">Converting Audio to MIDI (Reference Manual)</a>, <a href="https://www.ableton.com/en/live/" target="_blank" rel="noopener">trang Live</a>.</li>
+<li>Giấy phép âm thanh: <a href="https://freesound.org/help/faq/" target="_blank" rel="noopener">Freesound FAQ</a>, <a href="https://www.looperman.com/help/faq/loops" target="_blank" rel="noopener">Looperman FAQ về loop</a>, <a href="https://support.google.com/youtube/answer/3376882" target="_blank" rel="noopener">YouTube Audio Library</a>.</li>
+<li>Bản quyền: Luật Sở hữu trí tuệ 2005 (Điều 6, Điều 27) và luật sửa đổi 131/2025/QH15 trên <a href="https://thuvienphapluat.vn" target="_blank" rel="noopener">Thư viện Pháp luật</a>; <a href="https://cov.gov.vn" target="_blank" rel="noopener">Cục Bản quyền tác giả</a>; <a href="https://www.vcpmc.org" target="_blank" rel="noopener">VCPMC</a>.</li>
+</ul>
+<p class="muted" style="font-size:13px">Giọng hát mẫu và 8 video hát theo được tạo riêng cho trang này: giọng đọc tiếng Việt tổng hợp, chỉnh cao độ bằng WORLD vocoder, piano tổng hợp bằng máy. Giai điệu dùng trong video là dân ca/phạm vi công cộng.</p>
+</section>
+
+</main>
+<div id="lb" role="dialog" aria-label="Ảnh phóng to"></div>
+
+<script>
+/* ================= Audio ================= */
+let AC=null, master=null;
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=0.5;
+  const comp=AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);} if(AC.state==='suspended')AC.resume(); return AC;}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function tone(freq,t0,dur,vol=0.25,dest){
+  const a=ac(); t0=t0||a.currentTime;
+  const o=a.createOscillator(), o2=a.createOscillator(), g=a.createGain(), f=a.createBiquadFilter();
+  o.type='triangle'; o2.type='sine'; o.frequency.value=freq; o2.frequency.value=freq*2;
+  const g2=a.createGain(); g2.gain.value=0.15;
+  f.type='lowpass'; f.frequency.value=Math.min(8000,freq*8);
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(f); f.connect(dest||master);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+0.01);
+  g.gain.exponentialRampToValueAtTime(vol*0.5,t0+0.25);
+  g.gain.setValueAtTime(vol*0.5,t0+Math.max(0.26,dur-0.05));
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur+0.3);
+  o.start(t0); o2.start(t0); o.stop(t0+dur+0.35); o2.stop(t0+dur+0.35);
+}
+function playMidi(m,t0,dur=0.8,vol,dest){ tone(mtof(m),t0,dur,vol,dest); }
+function playHz(hz){ hz=Math.max(20,Math.min(20000,hz||440)); tone(hz,0,1.2,0.3);
+  const m=69+12*Math.log2(hz/440), r=Math.round(m), cents=Math.round((m-r)*100);
+  document.getElementById('hzNote').textContent='≈ '+midiName(r)+(cents?` (${cents>0?'+':''}${cents} cent)`:''); }
+
+/* ================= Theory helpers ================= */
+const LET=['C','D','E','F','G','A','B'], LPC=[0,2,4,5,7,9,11];
+const SHARPN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const VN={C:'Đô',D:'Rê',E:'Mi',F:'Fa',G:'Son',A:'La',B:'Si'};
+const ROOTS=['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'];
+function parse(n){const li=LET.indexOf(n[0]); let alt=0; for(const ch of n.slice(1)){ if(ch==='#')alt++; else if(ch==='b')alt--; } return {li,alt,pc:((LPC[li]+alt)%12+12)%12};}
+function spell(root,semis,deg){const r=parse(root); const li=(r.li+deg-1)%7; const target=((r.pc+semis)%12+12)%12; let d=((target-LPC[li])%12+12)%12; if(d>6)d-=12; return LET[li]+(d>0?'#'.repeat(d):'b'.repeat(-d));}
+const pretty=n=>n.replace(/##/g,'𝄪').replace(/#/g,'♯').replace(/b/g,'♭');
+function midiName(m){return SHARPN[((m%12)+12)%12]+(Math.floor(m/12)-1);}
+function rootMidi(root,base=60){const pc=parse(root).pc; let m=base+pc; if(m>base+7)m-=12; return m;}
+
+const SCALES={
+ major:{n:'Trưởng (Major)',s:[0,2,4,5,7,9,11],d:[1,2,3,4,5,6,7]},
+ minor:{n:'Thứ tự nhiên (Natural minor)',s:[0,2,3,5,7,8,10],d:[1,2,3,4,5,6,7]},
+ harm:{n:'Thứ hòa âm (Harmonic minor)',s:[0,2,3,5,7,8,11],d:[1,2,3,4,5,6,7]},
+ mel:{n:'Thứ giai điệu (Melodic minor)',s:[0,2,3,5,7,9,11],d:[1,2,3,4,5,6,7]},
+ pmaj:{n:'Ngũ cung trưởng',s:[0,2,4,7,9],d:[1,2,3,5,6]},
+ pmin:{n:'Ngũ cung thứ',s:[0,3,5,7,10],d:[1,3,4,5,7]},
+ blues:{n:'Blues',s:[0,3,5,6,7,10],d:[1,3,4,5,5,7]},
+ dorian:{n:'Dorian',s:[0,2,3,5,7,9,10],d:[1,2,3,4,5,6,7]},
+ phryg:{n:'Phrygian',s:[0,1,3,5,7,8,10],d:[1,2,3,4,5,6,7]},
+ lydian:{n:'Lydian',s:[0,2,4,6,7,9,11],d:[1,2,3,4,5,6,7]},
+ mixo:{n:'Mixolydian',s:[0,2,4,5,7,9,10],d:[1,2,3,4,5,6,7]},
+ locr:{n:'Locrian',s:[0,1,3,5,6,8,10],d:[1,2,3,4,5,6,7]}
+};
+const CHORDS={
+ maj:{n:'Trưởng',sym:'',i:[[0,1],[4,3],[7,5]]},
+ m:{n:'Thứ',sym:'m',i:[[0,1],[3,3],[7,5]]},
+ dim:{n:'Giảm',sym:'dim',i:[[0,1],[3,3],[6,5]]},
+ aug:{n:'Tăng',sym:'aug',i:[[0,1],[4,3],[8,5]]},
+ sus2:{n:'Sus2',sym:'sus2',i:[[0,1],[2,2],[7,5]]},
+ sus4:{n:'Sus4',sym:'sus4',i:[[0,1],[5,4],[7,5]]},
+ '6':{n:'6',sym:'6',i:[[0,1],[4,3],[7,5],[9,6]]},
+ maj7:{n:'7 trưởng',sym:'maj7',i:[[0,1],[4,3],[7,5],[11,7]]},
+ m7:{n:'7 thứ',sym:'m7',i:[[0,1],[3,3],[7,5],[10,7]]},
+ '7':{n:'7 át',sym:'7',i:[[0,1],[4,3],[7,5],[10,7]]},
+ m7b5:{n:'Nửa giảm',sym:'m7♭5',i:[[0,1],[3,3],[6,5],[10,7]]},
+ dim7:{n:'7 giảm',sym:'dim7',i:[[0,1],[3,3],[6,5],[9,7]]},
+ add9:{n:'Add9',sym:'add9',i:[[0,1],[4,3],[7,5],[14,9]]},
+ m9:{n:'9 thứ',sym:'m9',i:[[0,1],[3,3],[7,5],[10,7],[14,9]]},
+ maj9:{n:'9 trưởng',sym:'maj9',i:[[0,1],[4,3],[7,5],[11,7],[14,9]]}
+};
+function chordNotes(root,type,inv=0,base=48){
+  const c=CHORDS[type]; const r=rootMidi(root,base);
+  let midis=c.i.map(x=>r+x[0]); const names=c.i.map(x=>spell(root,x[0],x[1]));
+  for(let k=0;k<inv;k++){ midis.push(midis.shift()+12); }
+  return {midis,names};
+}
+function chordSymbol(root,type){return pretty(root)+CHORDS[type].sym;}
+
+/* ================= Piano ================= */
+const pianos={};
+function buildPiano(id,lo=48,hi=83){
+  const el=document.getElementById(id); el.innerHTML=''; const keys={};
+  const whites=[]; for(let m=lo;m<=hi;m++) if([0,2,4,5,7,9,11].includes(m%12)) whites.push(m);
+  const w=100/whites.length;
+  whites.forEach(m=>{const k=document.createElement('div'); k.className='wk'; k.dataset.m=m; k.textContent=(m%12===0)?midiName(m):''; el.appendChild(k); keys[m]=k;});
+  for(let m=lo;m<=hi;m++){ if(![1,3,6,8,10].includes(m%12)) continue;
+    const idx=whites.indexOf(m-1); const k=document.createElement('div'); k.className='bk'; k.dataset.m=m;
+    k.style.left=((idx+1)*w - w*0.32)+'%'; k.style.width=(w*0.64)+'%'; el.appendChild(k); keys[m]=k; }
+  el.addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]'); if(!k)return; const m=+k.dataset.m; playMidi(m); flash(k); if(id==='piano0') showLast(m);});
+  pianos[id]={el,keys,lo,hi}; return pianos[id];
+}
+function flash(k){k.classList.add('down'); setTimeout(()=>k.classList.remove('down'),200);}
+function highlight(id,midis,rootPcOrMidi,usePc){
+  const p=pianos[id]; Object.values(p.keys).forEach(k=>k.classList.remove('hl','root'));
+  if(usePc){ for(let m=p.lo;m<=p.hi;m++){ const pc=m%12; if(midis.includes(pc)) p.keys[m].classList.add(pc===rootPcOrMidi?'root':'hl'); } }
+  else midis.forEach(m=>{ if(p.keys[m]) p.keys[m].classList.add(m===rootPcOrMidi?'root':'hl'); });
+}
+function labelPianoVN(on){ const p=pianos.piano0; for(const m in p.keys){ const k=p.keys[m]; if(k.classList.contains('wk')){ const L=LET[LPC.indexOf(m%12)]; k.textContent = on? VN[L]+(m%12===0?Math.floor(m/12)-1:'') : (m%12===0?midiName(+m):L);} } }
+function showLast(m){ const n=SHARPN[m%12]; const L=n[0]; document.getElementById('lastNote').innerHTML=`<b>${midiName(m)}</b> (${VN[L]}${n.length>1?' thăng':''}) · MIDI ${m} · ${mtof(m).toFixed(2)} Hz · trong Ableton: ${SHARPN[m%12]}${Math.floor(m/12)-2}`; }
+
+/* computer keyboard */
+const KMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14};
+document.addEventListener('keydown',e=>{ if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return; const t=e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  const k=e.key.toLowerCase(); if(k in KMAP){ const m=60+KMAP[k]; playMidi(m); const p=pianos.piano0; if(p.keys[m])flash(p.keys[m]); showLast(m);} });
+
+/* ================= Freq table ================= */
+(function(){ const t=document.getElementById('freqTable'); let h='<tr><th>Nốt</th>'; for(let o=0;o<=8;o++)h+=`<th>Octave ${o}</th>`; h+='</tr>';
+  for(let pc=0;pc<12;pc++){ h+=`<tr><th>${SHARPN[pc]}${[1,3,6,8,10].includes(pc)?' / '+['','D♭','','E♭','','','G♭','','A♭','','B♭'][pc]:''}</th>`;
+    for(let o=0;o<=8;o++){ const m=12*(o+1)+pc; const f=mtof(m); h+=`<td data-m="${m}" class="${m===60?'c4':''}" title="${midiName(m)} · MIDI ${m}">${f<100?f.toFixed(2):f<1000?f.toFixed(1):Math.round(f)}</td>`;} h+='</tr>'; }
+  t.innerHTML=h; t.addEventListener('click',e=>{const td=e.target.closest('td[data-m]'); if(td)playMidi(+td.dataset.m,0,1);}); })();
+
+/* ================= Delay calc ================= */
+function calcDelay(){ const b=+document.getElementById('bpmIn').value||120; const q=60000/b;
+  const rows=[['1/1 (1 ô)',q*4],['1/2',q*2],['1/4 (1 phách)',q],['1/8',q/2],['1/8 chấm',q*0.75],['1/8 liên ba',q/3],['1/16',q/4]];
+  document.getElementById('delayOut').innerHTML=rows.map(r=>`<span class="pill">${r[0]}: ${r[1].toFixed(1)} ms</span>`).join(''); }
+calcDelay();
+
+/* ================= Intervals ================= */
+const INTS=[[0,'Đồng âm (Unison)','P1','Cùng một nốt'],[1,'2 thứ (minor 2nd)','m2','Rất căng, nhạc phim kinh dị (Jaws)'],[2,'2 trưởng (Major 2nd)','M2','Bước giai điệu bình thường'],[3,'3 thứ (minor 3rd)','m3','Buồn, nền của hợp âm thứ'],[4,'3 trưởng (Major 3rd)','M3','Sáng, nền của hợp âm trưởng'],[5,'4 đúng (Perfect 4th)','P4','Mở, mạnh'],[6,'4 tăng / 5 giảm (Tritone)','TT','Rất căng, muốn giải quyết'],[7,'5 đúng (Perfect 5th)','P5','Vững chắc, “power chord”'],[8,'6 thứ (minor 6th)','m6','Buồn, da diết'],[9,'6 trưởng (Major 6th)','M6','Ngọt, ấm'],[10,'7 thứ (minor 7th)','m7','Blues, chờ đợi'],[11,'7 trưởng (Major 7th)','M7','Mơ màng, hơi căng'],[12,'Quãng 8 (Octave)','P8','Cùng nốt, cao hơn']];
+
+/* ================= Scale builder ================= */
+function fillRoots(sel,def){ sel.innerHTML=ROOTS.map(r=>`<option value="${r}" ${r===def?'selected':''}>${pretty(r)}</option>`).join(''); }
+fillRoots(scRoot,'C'); scType.innerHTML=Object.entries(SCALES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function scaleData(){ const r=scRoot.value, s=SCALES[scType.value]; const names=s.s.map((x,i)=>spell(r,x,s.d[i])); const base=rootMidi(r,60); return {r,s,names,midis:s.s.map(x=>base+x).concat([base+12])}; }
+function renderScale(){ const d=scaleData(); const steps=[]; for(let i=1;i<d.s.s.length+1;i++){ const a=d.s.s[i-1], b=i<d.s.s.length?d.s.s[i]:12; const x=b-a; steps.push(x===1?'n':x===2?'C':x===3?'C+n':x+''); }
+  scOut.innerHTML=d.names.map(n=>`<span class="pill">${pretty(n)}</span>`).join('')+`<div class="muted" style="font-size:13px;margin-top:4px">Bước: ${steps.join(' – ')}</div>`;
+  highlight('piano1',d.s.s.map(x=>(parse(d.r).pc+x)%12),parse(d.r).pc,true); }
+function playScale(){ const d=scaleData(); const a=ac(), n=a.currentTime; d.midis.forEach((m,i)=>playMidi(m,n+i*0.28,0.3)); }
+scRoot.onchange=scType.onchange=renderScale;
+
+/* ================= Chord builder ================= */
+fillRoots(chRoot,'C'); chType.innerHTML=Object.entries(CHORDS).map(([k,v])=>`<option value="${k}">${v.n} (C${v.sym})</option>`).join('');
+function renderChord(){ const c=chordNotes(chRoot.value,chType.value,+chInv.value,60); const inv=+chInv.value; const bass=c.names[inv%c.names.length];
+  chOut.innerHTML=`<b style="font-size:20px">${chordSymbol(chRoot.value,chType.value)}${inv?'/'+pretty(bass):''}</b> &nbsp; `+c.names.map(n=>`<span class="pill">${pretty(n)}</span>`).join('');
+  highlight('piano2',c.midis,c.midis[(c.names.length-inv)%c.names.length]); }
+function playChordUI(arp){ const c=chordNotes(chRoot.value,chType.value,+chInv.value,60); const a=ac(), n=a.currentTime; c.midis.forEach((m,i)=>playMidi(m,n+(arp?i*0.18:0),arp?1.2:1.4,0.18)); }
+chRoot.onchange=chType.onchange=chInv.onchange=renderChord;
+
+/* ================= Diatonic ================= */
+const ROMAN=['I','II','III','IV','V','VI','VII'];
+function qualityOf(semis){ const [a,b,c]=semis; const t=`${a},${b}`; let q= t==='4,7'?'maj':t==='3,7'?'m':t==='3,6'?'dim':t==='4,8'?'aug':'maj';
+  if(c===undefined) return q; const s=`${a},${b},${c}`; return {'4,7,11':'maj7','3,7,10':'m7','4,7,10':'7','3,6,10':'m7b5','3,6,9':'dim7','3,7,11':'maj7'}[s]||q; }
+function diatonic(root,mode,seventh){ const sc=SCALES[mode==='major'?'major':'minor'].s; const out=[];
+  for(let i=0;i<7;i++){ const idx=[i,i+2,i+4].concat(seventh?[i+6]:[]); const semis=idx.map(j=>sc[j%7]+12*Math.floor(j/7)); const rel=semis.map(x=>x-semis[0]).slice(1);
+    const q=qualityOf(rel); const rName=spell(root,sc[i],i+1); let rom=ROMAN[i]; if(['m','m7','dim','m7b5','dim7'].includes(q)) rom=rom.toLowerCase(); if(q==='dim')rom+='°'; if(q==='m7b5')rom+='ø7'; else if(seventh)rom+= q==='maj7'?'maj7':'7';
+    out.push({root:rName,type:q,rom}); } return out; }
+function renderDiatonic(){ const list=diatonic(dkRoot.value,dkMode.value,dk7.checked);
+  dkOut.innerHTML=list.map((c,i)=>`<span class="pill play" data-i="${i}">${c.rom}: ${chordSymbol(c.root,c.type)}</span>`).join('');
+  dkOut.onclick=e=>{const p=e.target.closest('[data-i]'); if(!p)return; const c=list[+p.dataset.i]; playChord(c.root,c.type);}; }
+function playChord(root,type,t0,dur=1.4){ const c=chordNotes(root,type,0,60); const a=ac(); t0=t0||a.currentTime; c.midis.forEach(m=>playMidi(m,t0,dur,0.15)); playMidi(rootMidi(root,36),t0,dur,0.25); return c; }
+fillRoots(dkRoot,'C'); dkRoot.onchange=dkMode.onchange=dk7.onchange=renderDiatonic;
+
+/* ================= Progressions ================= */
+const PROGS=[
+ {n:'I – V – vi – IV (pop “4 hợp âm”)',mode:'major',deg:[1,5,6,4],root:'C'},
+ {n:'vi – IV – I – V (buồn, Vpop/EDM)',mode:'major',deg:[6,4,1,5],root:'C'},
+ {n:'I – vi – IV – V (thập niên 50, “vòng Đô”)',mode:'major',deg:[1,6,4,5],root:'C'},
+ {n:'IV – V – iii – vi (Royal Road, J-pop/Vpop)',mode:'major',deg:[4,5,3,6],root:'C'},
+ {n:'I – V – vi – iii – IV – I – IV – V (Canon)',mode:'major',deg:[1,5,6,3,4,1,4,5],root:'D'},
+ {n:'ii – V – I (jazz, dùng hợp âm 7)',mode:'major',deg:[2,5,1,1],root:'C',sev:true},
+ {n:'i – VI – III – VII (thứ da diết, “Em à 3 giờ sáng”)',mode:'minor',deg:[1,6,3,7],root:'B'},
+ {n:'i – iv – v – i (thứ cơ bản)',mode:'minor',deg:[1,4,5,1],root:'A'},
+ {n:'i – VII – VI – V (Andalusian, V mượn trưởng)',mode:'minor',deg:[1,7,6,5],root:'A',over:{3:'maj'}},
+ {n:'i – VI – VII – i (trap / EDM tối)',mode:'minor',deg:[1,6,7,1],root:'F'}
+];
+pgSel.innerHTML=PROGS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join('');
+fillRoots(pgRoot,'C');
+function progChords(){ const p=PROGS[+pgSel.value]; const list=diatonic(pgRoot.value,p.mode,!!p.sev);
+  return p.deg.map((d,i)=>{ const c=Object.assign({},list[d-1]); if(p.over&&p.over[i]){ c.type=p.over[i]; c.rom=ROMAN[d-1]; } return c; }); }
+function renderProg(){ const ch=progChords(); pgOut.innerHTML=ch.map((c,i)=>`<span class="pill play" data-i="${i}">${c.rom}<br><span style="font-size:18px">${chordSymbol(c.root,c.type)}</span></span>`).join(' ');
+  pgOut.onclick=e=>{const p=e.target.closest('[data-i]'); if(!p)return; const c=ch[+p.dataset.i]; const r=playChord(c.root,c.type); highlight('piano3',r.midis,r.midis[0]);}; }
+pgSel.onchange=()=>{ pgRoot.value=PROGS[+pgSel.value].root; renderProg(); }; pgRoot.onchange=renderProg;
+let progTimers=[];
+function playChordSeq(list,bpm){ progTimers.forEach(clearTimeout); progTimers=[]; const bar=60/bpm*4; const a=ac(), n=a.currentTime+0.05;
+  list.forEach((c,i)=>{ const notes=chordNotes(c[0],c[1],0,60); notes.midis.forEach(m=>playMidi(m,n+i*bar,bar*0.9,0.14)); playMidi(rootMidi(c[0],36),n+i*bar,bar*0.9,0.25); }); }
+function playProg(){ progTimers.forEach(clearTimeout); progTimers=[]; const ch=progChords(); const bpm=+pgBpm.value||90; const bar=60/bpm*4; const a=ac(), n=a.currentTime+0.05;
+  const pills=pgOut.querySelectorAll('.pill');
+  ch.forEach((c,i)=>{ const notes=chordNotes(c.root,c.type,0,60); notes.midis.forEach(m=>playMidi(m,n+i*bar,bar*0.9,0.14)); playMidi(rootMidi(c.root,36),n+i*bar,bar*0.9,0.25);
+    progTimers.push(setTimeout(()=>{ pills.forEach(p=>p.style.borderColor=''); if(pills[i])pills[i].style.borderColor='var(--accent2)'; highlight('piano3',notes.midis,notes.midis[0]); }, (i*bar+0.05)*1000)); });
+  progTimers.push(setTimeout(()=>pills.forEach(p=>p.style.borderColor=''),ch.length*bar*1000+200)); }
+
+/* ================= Circle of fifths ================= */
+(function(){ const svg=document.getElementById('cof'); const MAJ=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F']; const MIN=['A','E','B','F#','C#','G#','D#','Bb','F','C','G','D'];
+ const SIG=['0','1♯','2♯','3♯','4♯','5♯','6♯ / 6♭','5♭','4♭','3♭','2♭','1♭']; const cx=200,cy=200; let h='';
+ const arc=(r1,r2,a0,a1)=>{const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)]; const [x1,y1]=p(r2,a0),[x2,y2]=p(r2,a1),[x3,y3]=p(r1,a1),[x4,y4]=p(r1,a0); return `M${x1},${y1} A${r2},${r2} 0 0 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 0 0 ${x4},${y4} Z`;};
+ for(let i=0;i<12;i++){ const a0=(i-0.5)*Math.PI/6, a1=(i+0.5)*Math.PI/6, am=i*Math.PI/6;
+  h+=`<path d="${arc(130,195,a0,a1)}" fill="#1e222b" stroke="#0f1115" stroke-width="2" data-k="${i}" data-t="M"/>`;
+  h+=`<path d="${arc(75,128,a0,a1)}" fill="#171a21" stroke="#0f1115" stroke-width="2" data-k="${i}" data-t="m"/>`;
+  h+=`<text x="${cx+163*Math.sin(am)}" y="${cy-163*Math.cos(am)+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#e6e8ee" data-k="${i}" data-t="M">${pretty(i===6?'F#/Gb':MAJ[i])}</text>`;
+  h+=`<text x="${cx+102*Math.sin(am)}" y="${cy-102*Math.cos(am)+5}" text-anchor="middle" font-size="13" fill="#9aa3b2" data-k="${i}" data-t="m">${pretty(MIN[i])}m</text>`;
+  h+=`<text x="${cx+60*Math.sin(am)}" y="${cy-60*Math.cos(am)+4}" text-anchor="middle" font-size="9.5" fill="#6b7383">${SIG[i]}</text>`; }
+ svg.innerHTML=h;
+ svg.addEventListener('click',e=>{ const el=e.target.closest('[data-k]'); if(!el)return; const i=+el.dataset.k, minor=el.dataset.t==='m';
+  svg.querySelectorAll('path').forEach(p=>p.setAttribute('fill', p.dataset.t==='M'?'#1e222b':'#171a21'));
+  svg.querySelectorAll(`path[data-k="${i}"][data-t="${minor?'m':'M'}"]`).forEach(p=>p.setAttribute('fill','#3b4a80'));
+  const root=minor?MIN[i]:MAJ[i]; const rel=minor?MAJ[i]:MIN[i]; const n=i<=6?i:12-i; const sharps=['F#','C#','G#','D#','A#','E#','B#'], flats=['Bb','Eb','Ab','Db','Gb','Cb','Fb'];
+  let acc = i===0?'Không có dấu': i<=6? sharps.slice(0,i).map(pretty).join(' ') : flats.slice(0,12-i).map(pretty).join(' ');
+  const list=diatonic(root,minor?'minor':'major',false);
+  cofOut.innerHTML=`<b style="font-size:18px">${pretty(root)} ${minor?'thứ':'trưởng'}</b><br>Hóa biểu: ${acc}<br>Giọng song song: ${pretty(rel)} ${minor?'trưởng':'thứ'}<br>Hợp âm trong giọng:<br>`+list.map((c,j)=>`<span class="pill play" data-j="${j}">${c.rom} ${chordSymbol(c.root,c.type)}</span>`).join('');
+  cofOut.onclick=ev=>{const p=ev.target.closest('[data-j]'); if(p){const c=list[+p.dataset.j]; playChord(c.root,c.type);}};
+  const c0=list[0]; playChord(c0.root,c0.type); }); })();
+
+/* ================= Range chart & spectrum ================= */
+const LOGMIN=Math.log10(20), LOGMAX=Math.log10(20000); const pos=f=>(Math.log10(f)-LOGMIN)/(LOGMAX-LOGMIN)*100;
+(function(){ const R=[['Piano',21,108,'#7c9cff'],['Kick (vùng lực)',null,null,'#ff6b7a',40,100],['Sub-bass / 808',24,43,'#ff6b7a'],['Bass guitar (4 dây)',28,67,'#ffb86b'],['Double bass',28,67,'#ffb86b'],['Cello',36,81,'#ffd28a'],['Guitar',40,88,'#5fd39a'],['Viola',48,88,'#c3a6ff'],['Violin',55,105,'#c3a6ff'],['Trumpet',52,82,'#f1fa8c'],['Alto sax',49,80,'#f1fa8c'],['Sáo (Flute)',60,96,'#8be9fd'],['Giọng nam',40,72,'#7c9cff'],['Giọng nữ',53,84,'#ff92d0'],['Snare (thân → giòn)',null,null,'#ff6b7a',150,8000],['Hi-hat / Cymbal',null,null,'#8be9fd',3000,16000]];
+ const el=document.getElementById('rangeChart'); let h='';
+ R.forEach(r=>{ const f1=r[1]!=null?mtof(r[1]):r[4], f2=r[2]!=null?mtof(r[2]):r[5]; const l=pos(f1), w=pos(f2)-l;
+  const lab1=r[1]!=null?midiName(r[1]):Math.round(f1)+'Hz', lab2=r[2]!=null?midiName(r[2]):(f2>=1000?(f2/1000)+'k':Math.round(f2))+'Hz';
+  h+=`<div class="rc-row"><div class="rc-name">${r[0]}</div><div class="rc-track"><div class="rc-bar" style="left:${l}%;width:${w}%;background:${r[3]}" title="${Math.round(f1)} – ${Math.round(f2)} Hz"><span>${lab1}</span><span>${lab2}</span></div></div></div>`; });
+ h+=`<div class="rc-row"><div class="rc-name"></div><div class="axis" style="flex:1">`+[20,50,100,200,500,1000,2000,5000,10000,20000].map(f=>`<span style="left:${pos(f)}%">${f>=1000?f/1000+'k':f}</span>`).join('')+'</div></div>';
+ el.innerHTML=h;
+ const B=[['Sub',20,60,'#ff6b7a'],['Bass',60,250,'#ffb86b'],['Low-mid',250,500,'#f1fa8c'],['Mid',500,2000,'#5fd39a'],['Upper-mid',2000,4000,'#8be9fd'],['Presence',4000,6000,'#7c9cff'],['Air',6000,20000,'#c3a6ff']];
+ bandBar.innerHTML=B.map(b=>`<div style="width:${pos(b[2])-pos(b[1])}%;background:${b[3]}">${b[0]}<br>${b[1]>=1000?b[1]/1000+'k':b[1]}–${b[2]>=1000?b[2]/1000+'k':b[2]}</div>`).join('');
+ bandAxis.innerHTML=[20,50,100,200,500,1000,2000,5000,10000,20000].map(f=>`<span style="left:${pos(f)}%">${f>=1000?f/1000+'k':f}</span>`).join(''); })();
+
+/* ================= Drums ================= */
+const DR=['Kick','Snare','Clap','Hi-hat','Open hat'];
+const PRESETS={
+ house:{n:'House / EDM (124)',bpm:124,info:'Kick mỗi phách, clap phách 2 và 4, open hat ở giữa phách tạo cảm giác “nhún”.',p:[[0,4,8,12],[],[4,12],[0,2,4,6,8,10,12,14],[2,6,10,14]]},
+ pop:{n:'Pop / Ballad (76)',bpm:76,info:'Kick 1 và 3 (thêm nốt trước phách 3), snare 2 và 4, hi-hat móc đơn.',p:[[0,7,8],[4,12],[],[0,2,4,6,8,10,12,14],[]]},
+ boombap:{n:'Hip-hop Boom bap (90)',bpm:90,info:'Kick lệch nhịp, snare nặng 2 và 4. Thêm swing để có groove.',p:[[0,3,10],[4,12],[],[0,2,4,6,8,10,12,14],[]]},
+ trap:{n:'Trap (140, half-time)',bpm:140,info:'Snare/clap chỉ ở phách 3 tạo cảm giác half-time; hi-hat 1/16 dày.',p:[[0,6,11],[8],[8],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],[]]},
+ dnb:{n:'Drum & Bass (172)',bpm:172,info:'Kick 1 và “&” của 3, snare 2 và 4 ở tempo rất nhanh.',p:[[0,10],[4,12],[],[0,2,4,6,8,10,12,14],[]]},
+ reggaeton:{n:'Reggaeton / Dembow (95)',bpm:95,info:'Kick mỗi phách, snare ở 3-3-2 (bước 3, 6, 11, 14) tạo nhịp dembow.',p:[[0,4,8,12],[3,6,11,14],[],[0,2,4,6,8,10,12,14],[]]}
+};
+let grid=DR.map(()=>Array(16).fill(false)), drOn=false, drStep=0, drNext=0, drTimer=null;
+drPreset.innerHTML=Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function loadPreset(k){ const P=PRESETS[k]; grid=DR.map((_,i)=>{const a=Array(16).fill(false); P.p[i].forEach(s=>a[s]=true); return a;}); drBpm.value=P.bpm; drInfo.textContent=P.info; renderSeq(); }
+function renderSeq(){ let h=''; DR.forEach((d,i)=>{ h+=`<div class="lab">${d}</div>`; for(let s=0;s<16;s++) h+=`<div class="st ${s%4===0?'beat':''} ${grid[i][s]?'on':''}" data-r="${i}" data-s="${s}"></div>`; }); seq.innerHTML=h; }
+seq.addEventListener('click',e=>{const c=e.target.closest('.st'); if(!c)return; const r=+c.dataset.r,s=+c.dataset.s; grid[r][s]=!grid[r][s]; c.classList.toggle('on'); if(grid[r][s]) hit(r,ac().currentTime);});
+drPreset.onchange=()=>loadPreset(drPreset.value);
+let noiseBuf=null; function noise(){ const a=ac(); if(!noiseBuf){ noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; } const s=a.createBufferSource(); s.buffer=noiseBuf; return s; }
+function hit(i,t){ const a=ac();
+ if(i===0){ const o=a.createOscillator(), g=a.createGain(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+0.12); g.gain.setValueAtTime(1,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.45); o.connect(g); g.connect(master); o.start(t); o.stop(t+0.5); }
+ else if(i===1||i===2){ const n=noise(), f=a.createBiquadFilter(), g=a.createGain(); f.type='bandpass'; f.frequency.value=i===1?1800:1200; f.Q.value=i===1?0.7:1.2; g.gain.setValueAtTime(i===1?0.7:0.6,t); g.gain.exponentialRampToValueAtTime(0.001,t+(i===1?0.2:0.15)); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t+0.3);
+   if(i===1){ const o=a.createOscillator(), g2=a.createGain(); o.frequency.value=190; g2.gain.setValueAtTime(0.4,t); g2.gain.exponentialRampToValueAtTime(0.001,t+0.1); o.connect(g2); g2.connect(master); o.start(t); o.stop(t+0.12);} }
+ else { const n=noise(), f=a.createBiquadFilter(), g=a.createGain(); f.type='highpass'; f.frequency.value=7000; const len=i===3?0.05:0.3; g.gain.setValueAtTime(0.25,t); g.gain.exponentialRampToValueAtTime(0.001,t+len); n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t+len+0.05); } }
+function sched(){ const a=ac(); const sp=60/(+drBpm.value||120)/4; while(drNext<a.currentTime+0.1){ const s=drStep; grid.forEach((row,i)=>{ if(row[s]) hit(i,drNext); });
+  const delay=Math.max(0,(drNext-a.currentTime)*1000); setTimeout(()=>{ seq.querySelectorAll('.st.now').forEach(c=>c.classList.remove('now')); seq.querySelectorAll(`.st[data-s="${s}"]`).forEach(c=>c.classList.add('now')); },delay);
+  drNext+=sp; drStep=(drStep+1)%16; } }
+function toggleDrums(){ if(drOn){ clearInterval(drTimer); drOn=false; drPlay.textContent='▶ Chạy'; drPlay.classList.remove('on'); seq.querySelectorAll('.st.now').forEach(c=>c.classList.remove('now')); return; }
+  const a=ac(); drOn=true; drStep=0; drNext=a.currentTime+0.05; drTimer=setInterval(sched,25); drPlay.textContent='■ Dừng'; drPlay.classList.add('on'); }
+function clearDrums(){ grid=DR.map(()=>Array(16).fill(false)); renderSeq(); }
+loadPreset('house');
+
+/* ================= Quiz ================= */
+let qz=null, score={ok:0,all:0};
+const QCH=['maj','m','dim','aug','maj7','m7','7','sus4'];
+function newQuiz(){ const type=qzType.value; qzRes.textContent='';
+ if(type==='int'){ const i=1+Math.floor(Math.random()*12); const r=55+Math.floor(Math.random()*12); qz={type,ans:i,root:r};
+   qzAns.innerHTML=INTS.slice(1).map(x=>`<button data-a="${x[0]}">${x[2]} · ${x[1].split(' (')[0]}</button>`).join(''); }
+ else if(type==='note'){ const v=(typeof gVoice==='function')?gVoice():'nam', base=v==='nu'?60:48, k=Math.floor(Math.random()*7); qz={type,ans:k,m:base+LPC[k],root:base};
+   qzAns.innerHTML=LET.map((L,i)=>`<button data-a="${i}">${VN[L]} (${L})</button>`).join(''); }
+ else { const t=QCH[Math.floor(Math.random()*QCH.length)]; const r=ROOTS[Math.floor(Math.random()*ROOTS.length)]; qz={type,ans:t,root:r};
+   qzAns.innerHTML=QCH.map(x=>`<button data-a="${x}">${CHORDS[x].n}</button>`).join(''); }
+ replayQuiz(); }
+function replayQuiz(){ if(!qz)return newQuiz(); const a=ac(), n=a.currentTime;
+ if(qz.type==='int'){ playMidi(qz.root,n,0.7); playMidi(qz.root+qz.ans,n+0.75,0.9); }
+ else if(qz.type==='note'){ [0,4,7].forEach(x=>playMidi(qz.root+x,n,1.1,0.12)); playMidi(qz.m,n+1.5,1.2,0.28); }
+ else { const c=chordNotes(qz.root,qz.ans,0,60); c.midis.forEach((m,i)=>playMidi(m,n+i*0.15,1.4,0.16)); c.midis.forEach(m=>playMidi(m,n+1.0,1.2,0.14)); } }
+qzAns.addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(!b||!qz||qz.done)return; const v=(qz.type==='int'||qz.type==='note')?+b.dataset.a:b.dataset.a; score.all++; qz.done=true;
+ if(v===qz.ans){ score.ok++; qzRes.innerHTML='<span class="correct">✓ Đúng!</span>'; b.style.borderColor='var(--good)'; }
+ else { const right=qz.type==='int'?INTS[qz.ans][1]:qz.type==='note'?VN[LET[qz.ans]]+' ('+LET[qz.ans]+')':CHORDS[qz.ans].n; qzRes.innerHTML=`<span class="wrong">✗ Chưa đúng.</span> Đáp án: <b>${right}</b>`; b.style.borderColor='var(--bad)'; }
+ qzScore.textContent=`Điểm: ${score.ok}/${score.all}`; if(qz.type==='note'&&typeof singNoteAnswer==='function') singNoteAnswer(qz); });
+
+/* ================= Nav, progress, search ================= */
+const LS='nhacli-done-v1'; let done={}; try{done=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+(function(){ const nav=document.getElementById('nav'); let h='', g='';
+ document.querySelectorAll('main section').forEach(s=>{ const grp=s.dataset.grp; if(grp!==g){ h+=`<div class="grp">${grp}</div>`; g=grp; }
+  const title=s.querySelector('h2').textContent.trim(); h+=`<a href="#${s.id}" data-id="${s.id}"><span class="dot"></span>${title}</a>`;
+  const lab=document.createElement('label'); lab.className='donebox'; lab.innerHTML=`<input type="checkbox" ${done[s.id]?'checked':''}> Đã học`; s.querySelector('h2').appendChild(lab);
+  lab.querySelector('input').onchange=e=>{ done[s.id]=e.target.checked; try{localStorage.setItem(LS,JSON.stringify(done))}catch(_){} updProg(); }; });
+ nav.innerHTML=h;
+ nav.addEventListener('click',e=>{ if(e.target.closest('a')) document.getElementById('side').classList.remove('open'); });
+ const obs=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.dataset.id===en.target.id)); } }); },{rootMargin:'-20% 0px -70% 0px'});
+ document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+ document.getElementById('search').addEventListener('input',e=>{ const q=e.target.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  document.querySelectorAll('main section').forEach(s=>{ const txt=s.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'); const hit=!q||txt.includes(q);
+   const a=nav.querySelector(`a[data-id="${s.id}"]`); a.style.display=hit?'':'none'; }); });
+ updProg(); })();
+function updProg(){ const all=document.querySelectorAll('main section').length; const n=Object.values(done).filter(Boolean).length;
+ document.querySelector('#prog i').style.width=(n/all*100)+'%'; document.getElementById('progtxt').textContent=`Đã học ${n}/${all} bài`;
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('done',!!done[a.dataset.id])); }
+
+/* ================= Init ================= */
+buildPiano('piano0',48,83); buildPiano('piano1',48,83); buildPiano('piano2',48,83); buildPiano('piano3',48,83);
+document.getElementById('lblVN').onchange=e=>labelPianoVN(e.target.checked);
+renderScale(); renderChord(); renderDiatonic(); pgSel.value=0; renderProg();
+</script>
+<script type="application/json" id="data-frames">{"v1_22":{"src":"anh/v1_22.jpg","w":1400,"h":875,"calls":[[1,6.3,1.6],[2,37.1,1.6],[3,6.3,12],[4,6.3,29],[5,24.3,12],[6,22.1,54.9],[7,31,63.4],[8,31.8,69.7],[9,20.5,74],[10,83.2,4],[11,96,4],[12,5.7,85.7],[13,55.7,88]]},"v1_165":{"src":"anh/v1_165.jpg","w":1400,"h":875,"calls":[[1,44.4,7.5],[2,44.4,27.0],[3,88.3,12.0],[4,84.4,74.0],[5,8.9,40.0]]},"v2_50":{"src":"anh/v2_50.jpg","w":760,"h":950,"calls":[[1,5.6,10.0],[2,24.4,33.0],[3,46.7,86.0]]},"v2_300":{"src":"anh/v2_300.jpg","w":1400,"h":428,"calls":[[1,57,8],[2,28.2,24],[3,62,25.7],[4,62,91],[5,20,72],[6,95.7,86]]},"v3_260":{"src":"anh/v3_260.jpg","w":1400,"h":428,"calls":[[1,38.0,28.0],[2,79.3,32.0],[3,26.3,56.0]]},"v4_240":{"src":"anh/v4_240.jpg","w":1400,"h":385,"calls":[[1,42,60],[2,25.4,60],[3,25.4,4]]},"v5_160":{"src":"anh/v5_160.jpg","w":1400,"h":385,"calls":[[1,34.8,46.7],[2,52.2,51.1]]},"v7_140":{"src":"anh/v7_140.jpg","w":1300,"h":627,"calls":[[1,45,40],[2,25,85],[3,48,80],[4,63.5,83]]},"v7_380":{"src":"anh/v7_380.jpg","w":710,"h":227,"calls":[[1,83.0,23.8]]},"v7_600":{"src":"anh/v7_600.jpg","w":576,"h":227,"calls":[]},"v8_80":{"src":"anh/v8_80.jpg","w":1400,"h":875,"calls":[[1,27.8,61.0],[2,81.1,6.0],[3,96.1,6.0],[4,15.6,88.0],[5,20.6,70.0]]},"v8_380":{"src":"anh/v8_380.jpg","w":710,"h":227,"calls":[]},"v9_100":{"src":"anh/v9_100.jpg","w":1400,"h":875,"calls":[[1,96.4,70.0],[2,22.2,88.0]]},"v9_800":{"src":"anh/v9_800.jpg","w":1400,"h":179,"calls":[[1,20.7,47.6],[2,67.4,47.6],[3,86.4,47.6]]},"vC_560":{"src":"anh/vC_560.jpg","w":1300,"h":621,"calls":[[1,39,34],[2,81.2,67.6],[3,38,19]]}}</script>
+<script type="application/json" id="data-docs">{"comp_controls":{"src":"anh/comp_controls.jpg","w":1000,"h":562},"comp_ratio":{"src":"anh/comp_ratio.jpg","w":1000,"h":562},"comp_knee":{"src":"anh/comp_knee.jpg","w":1000,"h":562},"clip":{"src":"anh/clip.jpg","w":1000,"h":562},"overtones":{"src":"anh/overtones.jpg","w":1000,"h":562},"waves":{"src":"anh/waves.jpg","w":1280,"h":720},"strobe":{"src":"anh/strobe.jpg","w":900,"h":778},"edm":{"src":"anh/edm.jpg","w":1000,"h":993},"range_vn":{"src":"anh/range_vn.jpg","w":1500,"h":1500}}</script>
+<script type="application/json" id="data-voice">{"nam":{"pitches":[43,46,49,52,55,58,61,64,67],"syl":["Đô","Rê","Mi","Pha","Son","La","Si"],"lead":[0.015,0.02,0.015,0.07,0.095,0.015,0.14],"slot":2.4,"pad":0.08,"firstOnset":0.0869,"gain":1.1911,"src":"giong/nam.mp3"},"nu":{"pitches":[55,58,61,64,67,70,73,76,79],"syl":["Đô","Rê","Mi","Pha","Son","La","Si"],"lead":[0.01,0.02,0.015,0.025,0.085,0.005,0.09],"slot":2.4,"pad":0.08,"firstOnset":0.0821,"gain":0.8948,"src":"giong/nu.mp3"}}</script>
+<script type="application/json" id="data-videos">{"dir":"../Ta╠Çi Lie╠ú╠éu Ableton/Ta╠Çi Lie╠ú╠éu Ableton/","lessons":[{"id":"v1","p":"1.","f":"1.Gio╠¢╠üi thie╠ú╠éu, giao die╠ú╠én - JMC.mp4","t":"Bài 1 · Giới thiệu, giao diện","d":"4:04 · JMC · tiếng Việt","s":"Làm quen các vùng chính của Ableton Live: Session View, Arrangement View, trình duyệt, Info View, các nút của track và kênh Return.","c":[[17,"Session View: mỗi cột là một track"],[26,"Metronome (máy gõ nhịp) và Tempo"],[47,"Play, Stop, Record, nút + (thu chồng MIDI) và vùng lặp (Loop)"],[69,"Trình duyệt (Browser): Sounds, Drums, Instruments, Audio Effects…"],[89,"Plug-ins ngoài; Places: thêm thư mục sample"],[103,"Info View: bảng thông tin ở góc dưới trái"],[116,"Khung chi tiết của track/clip nằm ngang ở dưới"],[128,"Nút bật/tắt track, Solo, Arm (thu âm)"],[148,"Chuyển sang Arrangement View (phím Tab)"],[171,"Thêm track; Volume và Pan"],[192,"Return A/B và Sends"]]},{"id":"v2","p":"2.","f":"2. Beat - JMC.mp4","t":"Bài 2 · Beat","d":"6:58 · JMC · tiếng Việt","s":"Làm beat đơn giản bằng Drum Rack: tạo MIDI clip, vẽ kick, snare/clap, hi-hat, nhân bản và chỉnh velocity.","c":[[8,"Một beat gồm những gì: kick, snare, clap, hi-hat, cymbal…"],[23,"Tạo MIDI clip (Insert MIDI Clip, Cmd/Ctrl+Shift+M)"],[37,"Kéo Drum Rack vào track, thả kick, snare, hi-hat vào các pad"],[103,"Nhấp đúp clip mở MIDI Note Editor: mỗi phím là một pad"],[125,"Vẽ nốt kick, clap, hi-hat"],[170,"Bôi đen rồi Duplicate (Cmd/Ctrl+D) để nhân bản"],[182,"Velocity (cột đỏ): chỉnh mạnh nhẹ cho tự nhiên"],[278,"3 âm cơ bản nhất: kick, snare, hi-hat"],[324,"Thêm crash, ride, tom, shaker, tambourine"]]},{"id":"v3","p":"3.","f":"3. Bassline - JMC.mp4","t":"Bài 3 · Bassline","d":"8:39 · JMC · tiếng Việt","s":"Viết bassline bằng synth 808 ở gam La thứ, kéo dài clip và chỉnh nốt bằng phím tắt.","c":[[14,"Sau beat thường làm bassline"],[27,"Tạo MIDI track, nạp synth bass (bộ 808)"],[72,"Tạo MIDI clip, viết bassline ở gam La thứ"],[241,"Kéo dài clip để viết tiếp"],[396,"Chỉnh nốt bằng phím: Shift+←/→ độ dài, Shift+↑/↓ quãng 8, ↑/↓ nửa cung"]]},{"id":"v4","p":"4.","f":"4. Melody - JMC.mp4","t":"Bài 4 · Melody","d":"9:06 · JMC · tiếng Việt","s":"Viết giai điệu bằng synth; mẹo dùng nút Fold để chỉ hiện các nốt trong gam khi chưa biết nhạc lí.","c":[[16,"Chọn âm cho giai điệu: synth, piano, guitar…"],[42,"Viết giai điệu cùng gam La thứ với bassline"],[298,"Nút Fold: viết đúng gam dù chưa học nhạc lí"],[317,"Tìm các nốt của gam La thứ rồi vẽ đủ các nốt đó"],[347,"Giữ Option/Alt rồi kéo để copy lên/xuống quãng 8"],[398,"Đẩy các nốt mẫu ra trước ô 1 để chúng không phát ra tiếng"],[433,"Bật Fold: chỉ còn các nốt trong gam"]]},{"id":"v5","p":"5.","f":"5. Chords - JMC.mp4","t":"Bài 5 · Chords","d":"5:05 · JMC · tiếng Việt","s":"Thêm hợp âm cho bài: hợp âm là gì và cách chọn hợp âm hợp với nốt giai điệu.","c":[[21,"Thứ tự: trống, bass, giai điệu rồi hợp âm (hoặc ngược lại)"],[56,"Hợp âm là ít nhất 3 nốt vang cùng lúc"],[75,"Hợp âm La thứ (Am)"],[89,"Chọn Rê thứ (Dm) vì giai điệu mở đầu bằng nốt Fa"],[127,"Viết xong vòng hòa thanh"],[234,"Tìm hợp âm khi chưa biết nhạc lí (xem lưu ý)"]],"note":"Ở phút 4:01 video nói hợp âm của La thứ có nốt Fa là “Rê thứ và La thứ”. Thực ra Am = La – Đô – Mi, không có Fa. Trong gam La thứ, hợp âm chứa Fa là \u003cb>Dm\u003c/b> (Rê – Fa – La), \u003cb>F\u003c/b> (Fa – La – Đô) và \u003cb>B°\u003c/b> (Si – Rê – Fa)."},{"id":"v7","p":"7.","f":"7. Mixing - EQ, sidechan, compressor - JMC.mp4","t":"Bài 7 · Mixing: EQ, sidechain, compressor","d":"12:55 · JMC · tiếng Việt","s":"Mix cơ bản: EQ Eight cắt tần số thừa, tìm tần số chói, compressor sidechain cho bass né kick.","c":[[74,"Mở EQ Eight (Audio Effects): 8 điểm chỉnh"],[100,"Bass mạnh nhất dưới khoảng 100 Hz: đọc phổ"],[124,"Các kiểu filter: Low Cut, Low Shelf, Bell, Notch, High Shelf, High Cut"],[188,"Trục ngang là tần số (trái trầm, phải cao); nghe bật/tắt EQ"],[276,"Cắt dải mid của âm nền để nhường chỗ âm chính"],[319,"Đẩy khoảng 1 kHz cho lead rõ và đanh hơn"],[369,"Ba thông số Freq, Gain, Q"],[431,"Tìm tần số chói tai, giảm khoảng 3 dB"],[474,"Compressor sidechain: bass “né” kick"],[519,"Bật Sidechain, Audio From chọn track kick"],[532,"Threshold: ngưỡng nén"],[588,"Ratio: mức nén"],[610,"Release: thời gian nhả"],[643,"Attack và Output"],[688,"Nghe so sánh bật/tắt sidechain"],[728,"Tổng kết; delay và reverb ở bài sau"]]},{"id":"v8","p":"8.","f":"8. Mixing - Delay Reverb - JMC.mp4","t":"Bài 8 · Mixing: Delay, Reverb","d":"10:38 · JMC · tiếng Việt","s":"Delay và reverb trên Return track: các thông số chính và cách tạo không gian cho bài.","c":[[49,"Tạo Return track"],[58,"Chọn Simple Delay hoặc Ping Pong Delay"],[97,"Filter của delay: chỉ lặp vùng quanh 1 kHz"],[111,"Nhịp lặp (1/8, 1/16…) theo tempo"],[154,"Feedback: lặp nhiều hay ít, để vừa phải"],[236,"Reverb: chọn preset có sẵn"],[308,"Low Cut và High Cut trong reverb"],[320,"Reflections (phản xạ sớm)"],[362,"Predelay: vang ngay hay vang sau"],[398,"Decay Time: vang dài hay ngắn"],[439,"Size: không gian hẹp hay rộng"],[466,"Reverb riêng cho từng nhóm âm để có chiều sâu"],[576,"Tổng kết: EQ, compressor, delay, reverb là 80% việc mix"]]},{"id":"v9","p":"9.","f":"9. Mastering - JMC.mp4","t":"Bài 9 · Mastering","d":"17:27 · JMC · tiếng Việt","s":"Master cơ bản: cân volume, EQ trên master, Glue Compressor hoặc Multiband Dynamics, rồi Limiter.","c":[[39,"Cân volume các track cho đều nhau"],[89,"Master không vượt vạch −6 dB (dao động −12 đến −6)"],[111,"Cmd/Ctrl+A chọn mọi track để kéo gain cùng lúc"],[142,"Bắt đầu master: EQ Eight trên Master"],[170,"Cắt dưới 40 Hz và trên 17,5 kHz"],[225,"Dò tìm vùng chói và giảm"],[263,"Không tăng hay giảm quá 3 dB"],[356,"Tăng nhẹ vùng cao cho bài sáng hơn; sang compressor"],[398,"Glue Compressor hoặc Multiband Dynamics (nén từng dải)"],[446,"Solo từng dải để nghe khi nén"],[752,"Limiter: đẩy bài to lên"],[922,"Tổng kết: luyện tai nhiều, nghe lại lần cuối"]]},{"id":"vC","p":"Cymatics","f":"Cymatics+-+Nuclear+Start+To+Finish+Pt+10+-+Drop+1+-+Bass+Arrangement.mp4","t":"Cymatics · Drop 1: Bass Arrangement","d":"21:06 · Cymatics · tiếng Anh","s":"Dựng drop dubstep từ nhiều lớp bass (Serum + Ableton): một nốt F0, automation filter, LFO, pitch bend, sub và sidechain.","c":[[39,"Utility tăng gain cho cả nhóm bass"],[82,"Nhân đôi clip, automation Filter Cutoff: 2 tiếng growl từ 1 âm"],[104,"Nhớ bật lại sidechain cho bass"],[135,"Gurgle bass: nốt F0, nốt móc đơn và nốt đen"],[181,"Gán macro cho LFO rate (unipolar)"],[212,"Vẽ automation bằng phím B"],[272,"Pitch bend (range −1) cho câu bass bớt đều"],[336,"Pre-drop: 4 nốt đen và Auto Filter quét lên"],[423,"Ebola bass: LFO nhanh hơn cho nốt ngắn"],[481,"Macro octave cho lần lặp thứ 2"],[531,"Throaty: thêm lớp bass, gom vào Bass Bus"],[562,"Nghe nửa đầu drop từ đoạn build"],[885,"Nửa sau: tăng macro octave"],[915,"Grainy growl: pitch bend xuống"],[992,"Thêm sub và gắn chuỗi master khi drop đã đủ lớp"],[1045,"Sub đi theo nhịp các lớp bass"],[1115,"Sidechain cho snare: chỉnh Threshold, EQ sidechain"]]}]}</script>
+<script>
+/* =====================================================================
+   v2: giọng hát mẫu, ví dụ bài Việt, ảnh Ableton, thư viện video, phòng hát
+   ===================================================================== */
+const SYL_SHOW=['Đô','Rê','Mi','Fa','Son','La','Si'];
+function J(id){ const el=document.getElementById(id); if(!el) return {}; try{ return JSON.parse(el.textContent); }catch(e){ console.warn('data',id,e); return {}; } }
+const FRAMES=J('data-frames'), DOCS=J('data-docs'), VOICEDATA=J('data-voice'), VIDEOS=J('data-videos');
+const yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{ t=Math.max(0,Math.round(t)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
+const LETI=n=>'CDEFGAB'.indexOf(n[0]);
+function accOf(n){ const a=n.slice(1).replace(/[0-9-]/g,''); return a.startsWith('#')?'♯':a.startsWith('b')?'♭':''; }
+function sylShow(n){ return SYL_SHOW[LETI(n)]+accOf(n); }
+function nameToMidi(n){ const L=LETI(n); let i=1,acc=0; while(i<n.length&&(n[i]==='#'||n[i]==='b')){ acc+=n[i]==='#'?1:-1; i++; } return 12*(parseInt(n.slice(i),10)+1)+LPC[L]+acc; }
+const octOf=m=>Math.floor(m/12)-1;
+
+/* ---------- giọng mẫu & Đô cố định/di động (thanh bên) ---------- */
+const GV=document.getElementById('gVoice'), GM=document.getElementById('gMov');
+try{ const p=JSON.parse(localStorage.getItem('nhacli-voice')||'{}'); if(p.v) GV.value=p.v; if(p.m) GM.checked=true; }catch(e){}
+function saveVP(){ try{ localStorage.setItem('nhacli-voice',JSON.stringify({v:GV.value,m:GM.checked})); }catch(e){} }
+const gVoice=()=>GV.value, gMov=()=>GM.checked;
+GV.onchange=()=>{ saveVP(); if(typeof roomPreview==='function') roomPreview(); };
+GM.onchange=()=>{ saveVP(); if(typeof roomPreview==='function') roomPreview(); };
+
+/* ---------- ảnh có chú thích số + phóng to ---------- */
+function shotHTML(src,w,h,calls){ let s=`<span class="shotwrap" data-w="${w}" data-h="${h}"><img src="${src}" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
+  (calls||[]).forEach(c=>{ s+=`<span class="callout" style="left:${c[1]}%;top:${c[2]}%">${c[0]}</span>`; }); return s+'</span>'; }
+document.querySelectorAll('figure.shot[data-k]').forEach(fg=>{ const f=FRAMES[fg.dataset.k]; if(f) fg.insertAdjacentHTML('afterbegin',shotHTML(f.src,f.w,f.h,f.calls)); });
+document.querySelectorAll('figure.doc[data-doc]').forEach(fg=>{ const d=DOCS[fg.dataset.doc]; if(d) fg.insertAdjacentHTML('afterbegin',shotHTML(d.src,d.w,d.h,null)); });
+const LB=document.getElementById('lb');
+document.addEventListener('click',e=>{ const w=e.target.closest('main .shotwrap');
+  if(w){ const c=w.cloneNode(true); const img=c.querySelector('img'); img.removeAttribute('loading');
+    const ar=(+w.dataset.w)/(+w.dataset.h); c.style.width=Math.min(window.innerWidth*0.96,1600,window.innerHeight*0.94*ar)+'px';
+    LB.innerHTML=''; LB.appendChild(c); LB.classList.add('open'); return; }
+  if(e.target.closest('#lb')) LB.classList.remove('open'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') LB.classList.remove('open'); });
+
+/* ---------- âm thanh: sóng cơ bản ---------- */
+function playWave(type){ const a=ac(), t=a.currentTime+0.03, o=a.createOscillator(), g=a.createGain(); const v=(type==='sine'||type==='triangle')?0.32:0.13;
+  o.type=type; o.frequency.value=220; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+1.1); g.gain.linearRampToValueAtTime(0,t+1.3);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+1.35); }
+
+/* ---------- giọng hát mẫu (MP3 nhiều nốt, chọn nốt gần nhất rồi đổi tốc độ) ---------- */
+const VBUF={}, VOFF={}, VLOAD={}; let VB=null;
+function vbus(){ const a=ac(); if(VB) return VB; const g=a.createGain();
+  const len=Math.floor(a.sampleRate*1.3), ir=a.createBuffer(2,len,a.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4); }
+  const cv=a.createConvolver(); cv.buffer=ir; const wet=a.createGain(); wet.gain.value=0.35;
+  g.connect(master); g.connect(cv); cv.connect(wet); wet.connect(master); VB=g; return g; }
+function loadVoice(key){ if(VLOAD[key]) return VLOAD[key]; const V=VOICEDATA[key]; if(!V||!V.src) return Promise.reject(new Error('Không có dữ liệu giọng'));
+  const a=ac();
+  const p=(async()=>{ const u=new Uint8Array(await (await fetch(V.src)).arrayBuffer());
+    const buf=await new Promise((res,rej)=>{ const r=a.decodeAudioData(u.buffer,res,rej); if(r&&r.then) r.then(res,rej); });
+    const d=buf.getChannelData(0), sr=buf.sampleRate, lim=Math.min(d.length,Math.floor(0.6*sr)); let mx=0;
+    for(let i=0;i<lim;i++){ const v=Math.abs(d[i]); if(v>mx) mx=v; }
+    let on=0; for(let i=0;i<lim;i++){ if(Math.abs(d[i])>mx*0.02){ on=i; break; } }
+    VOFF[key]=on/sr-V.firstOnset; VBUF[key]=buf; return buf; })();
+  VLOAD[key]=p; p.catch(()=>{ delete VLOAD[key]; }); return p; }
+function sing(m,t,dur,key,syl,vol=0.9,dest){ const V=VOICEDATA[key], buf=VBUF[key]; if(!V||!buf||syl<0) return null; const a=ac();
+  let best=V.pitches[0]; for(const p of V.pitches) if(Math.abs(p-m)<Math.abs(best-m)) best=p;
+  const idx=syl*V.pitches.length+V.pitches.indexOf(best), rate=Math.pow(2,(m-best)/12);
+  const lead=V.lead[syl], off0=idx*V.slot+V.pad+(VOFF[key]||0), want=t-lead/rate, st=Math.max(a.currentTime+0.003,want);
+  const off=off0+(st-want)*rate, end=Math.min(t+Math.max(0.12,dur), want+(V.slot-V.pad-0.08)/rate);
+  if(end<=st+0.02) return null;
+  const src=a.createBufferSource(); src.buffer=buf; src.playbackRate.value=rate; const g=a.createGain(), lv=vol/V.gain;
+  g.gain.setValueAtTime(lv,st); g.gain.setValueAtTime(lv,Math.max(st,end-0.06)); g.gain.linearRampToValueAtTime(0.0001,end+0.02);
+  src.connect(g); g.connect(dest||vbus()); src.start(st,Math.max(0,off)); src.stop(end+0.05); return src; }
+
+/* ---------- phiên phát có thể dừng ---------- */
+let SESS=null;
+function newSess(){ stopSess(); const a=ac(); const g=a.createGain(); g.connect(vbus()); SESS={g,timers:[],alive:true}; return SESS; }
+function stopSess(){ if(!SESS) return; const s=SESS; SESS=null; s.alive=false; s.timers.forEach(clearTimeout);
+  try{ s.g.gain.setTargetAtTime(0,ac().currentTime,0.02); setTimeout(()=>{ try{ s.g.disconnect(); }catch(e){} },500); }catch(e){} }
+function at(s,time,fn){ s.timers.push(setTimeout(()=>{ if(s.alive) fn(); },Math.max(0,(time-ac().currentTime)*1000))); }
+function clickAt(t,hi,dest){ const a=ac(), o=a.createOscillator(), g=a.createGain(); o.frequency.value=hi?2000:1400;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.002); g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+  o.connect(g); g.connect(dest||master); o.start(t); o.stop(t+0.06); }
+/* seq: [{m, name, beats, syl, chord:[midi], chordBeats}]  (m=null là dấu lặng) */
+async function playSeq(seq,o){ const s=newSess(); const a=ac();
+  o=Object.assign({bpm:80,voice:'nam',rounds:[{voice:1,piano:1}],count:true,countBeats:4,chord:null},o);
+  if(o.rounds.some(r=>r.voice>0)){ try{ await loadVoice(o.voice); }catch(e){ o.rounds=o.rounds.map(r=>Object.assign({},r,{voice:0})); if(o.onError) o.onError(e); } }
+  if(!s.alive) return s;
+  const beat=60/o.bpm; let t=a.currentTime+0.15;
+  o.rounds.forEach((R,ri)=>{
+    if(o.count){ const cb=o.countBeats; for(let k=0;k<cb;k++){ clickAt(t+k*beat,k===0,s.g); const kk=k+1; at(s,t+k*beat,()=>o.onCount&&o.onCount(ri,kk)); }
+      if(o.chord) o.chord.forEach(m=>playMidi(m,t,beat*(cb-0.3),0.08,s.g)); t+=cb*beat; }
+    seq.forEach((n,i)=>{ const d=n.beats*beat;
+      if(n.m!=null){ if(R.piano>0) playMidi(n.m,t,d*0.9,0.13*R.piano,s.g); if(R.voice>0) sing(n.m,t,d*0.92-0.02,o.voice,n.syl,0.9*R.voice,s.g); }
+      if(n.chord) n.chord.forEach(m=>playMidi(m,t,n.chordBeats*beat*0.95,0.06,s.g));
+      at(s,t,()=>o.onNote&&o.onNote(ri,i)); t+=d; });
+    t+=beat; });
+  at(s,t,()=>{ if(o.onEnd) o.onEnd(); if(SESS===s) SESS=null; });
+  return s; }
+
+/* ---------- hát gam ---------- */
+function scaleSeq(root,mode,voice){ const s=SCALES[mode]; const base=rootMidi(root,voice==='nu'?60:48); const names=s.s.map((x,i)=>spell(root,x,s.d[i]));
+  const minorish=s.s.includes(3)&&!s.s.includes(4), mov=gMov();
+  const up=s.s.map((x,i)=>({m:base+x,name:names[i],deg:s.d[i]})); up.push({m:base+12,name:names[0],deg:1});
+  const all=up.concat(up.slice(0,-1).reverse());
+  return all.map((n,i)=>({m:n.m,name:n.name,deg:n.deg,beats:(i===up.length-1||i===all.length-1)?2:1,syl:mov?((n.deg-1)+(minorish?5:0))%7:LETI(n.name)})); }
+function singScaleQuick(root,mode){ const v=gVoice(); playSeq(scaleSeq(root,mode,v),{bpm:100,voice:v,count:false,rounds:[{voice:1,piano:0.7}]}); }
+function singPicked(){ singScaleQuick(scRoot.value,scType.value); }
+
+/* nút Đô Rê Mi ở mục 2 */
+(function(){ const el=document.getElementById('solfBtns'); if(!el) return; const names=['C','D','E','F','G','A','B','C'];
+  el.innerHTML=names.map((n,i)=>`<button data-i="${i}" style="min-width:66px;line-height:1.25"><b style="font-size:18px">${SYL_SHOW[LETI(n)]}${i===7?'′':''}</b><br><span class="muted" style="font-size:12px">🎤 ${n}</span></button>`).join('');
+  el.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; const i=+b.dataset.i, v=gVoice(), base=v==='nu'?60:48;
+    const m=base+[0,2,4,5,7,9,11,12][i]; playSeq([{m,beats:1.6,syl:i%7}],{bpm:80,voice:v,count:false,rounds:[{voice:1,piano:0.6}]}); }); })();
+
+/* ---------- quãng: bảng có bài gợi nhớ + giọng hát ---------- */
+const INT_UP=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B','C'];
+const INT_SONGS=[
+ [['Chúc mừng sinh nhật','Trống cơm','Jingle Bells'],[]],
+ [['Hàm cá mập (Jaws)'],['Für Elise']],
+ [['Kìa con bướm vàng','Đêm Thánh vô cùng','Never Gonna Give You Up'],['Noel đầu tiên','Yesterday (The Beatles)']],
+ [['Greensleeves'],['Hey Jude']],
+ [['Mùa xuân (Vivaldi)','When the Saints Go Marching In'],['Giao hưởng số 5 (Beethoven)','Summertime']],
+ [['Một con vịt','Amazing Grace','Here Comes the Bride'],['Eine kleine Nachtmusik (Mozart)']],
+ [['Maria (West Side Story)','The Simpsons'],[]],
+ [['Twinkle Twinkle Little Star','Scarborough Fair',"Can't Help Falling in Love"],['The Flintstones']],
+ [['The Entertainer (Scott Joplin)'],['Love Story (Francis Lai)']],
+ [['My Bonnie','My Way'],['Man in the Mirror']],
+ [['Somewhere (West Side Story)','Star Trek'],['Watermelon Man']],
+ [['Take On Me',"Don't Know Why"],[]],
+ [['Over the Rainbow',"Singin' in the Rain"],['Willow Weep for Me']]];
+(function(){ const t=document.getElementById('intTable'); if(!t) return;
+  const lk=a=>a.length?a.map(x=>`<a href="${yt(x)}" target="_blank" rel="noopener">${esc(x)}</a>`).join(', '):'<span class="muted">–</span>';
+  let h='<tr><th>Nửa cung</th><th>Tên</th><th>Ký hiệu</th><th>Ví dụ từ Đô</th><th>Cảm giác</th><th>Nhớ bằng bài (đi lên)</th><th>Đi xuống</th><th>Nghe</th></tr>';
+  INTS.forEach(r=>{ const i=r[0], up=INT_UP[i]; h+=`<tr><td>${i}</td><td>${r[1]}</td><td>${r[2]}</td><td class="nw">Đô → ${sylShow(up)} <span class="muted">(C → ${pretty(up)})</span></td><td>${r[3]}</td><td>${lk(INT_SONGS[i][0])}</td><td>${lk(INT_SONGS[i][1])}</td><td class="nw"><button class="sm" data-i="${i}" title="Nghe bằng piano">▶</button> <button class="sm" data-s="${i}" title="Giọng mẫu hát">🎤</button></td></tr>`; });
+  t.innerHTML=h;
+  t.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const down=document.getElementById('intDown').checked;
+    if(b.dataset.i!=null){ const i=+b.dataset.i, a=ac(), n=a.currentTime, p=down?[60+i,60]:[60,60+i]; playMidi(p[0],n,0.6); playMidi(p[1],n+0.6,0.6); playMidi(60,n+1.3,1); playMidi(60+i,n+1.3,1); }
+    else if(b.dataset.s!=null){ const i=+b.dataset.s, v=gVoice(), base=v==='nu'?60:48, up=INT_UP[i];
+      let seq=[{m:base,name:'C',beats:1,syl:0},{m:base+i,name:up,beats:1.6,syl:LETI(up)}]; if(down) seq=[{m:base+i,name:up,beats:1,syl:LETI(up)},{m:base,name:'C',beats:1.6,syl:0}];
+      playSeq(seq,{bpm:80,voice:v,count:false,rounds:[{voice:1,piano:0.7}]}); } }); })();
+
+/* ---------- hợp âm theo kí hiệu ---------- */
+const QMAP={'':'maj','m':'m','m7':'m7','maj7':'maj7','7':'7','sus4':'sus4','sus2':'sus2','add9':'add9','m7b5':'m7b5','m7add9':'m9','m9':'m9','6':'6','dim':'dim','aug':'aug','maj9':'maj9','dim7':'dim7'};
+function parseSym(s){ const m=/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/.exec(String(s).trim()); if(!m||!(m[2] in QMAP)) return null; return {root:m[1],type:QMAP[m[2]],bass:m[3]||null,sym:s}; }
+function playSym(c,t,dur,dest){ const n=chordNotes(c.root,c.type,0,60); n.midis.forEach(m=>playMidi(m,t,dur,0.12,dest)); playMidi(rootMidi(c.bass||c.root,36),t,dur,0.22,dest); return n; }
+function chipsHTML(list){ let k=0; return list.map(x=>x==='|'?'<span class="chip sep">|</span>':`<span class="chip" data-c="${k++}">${pretty(x)}</span>`).join(''); }
+function playChordLine(list,bpm,beats,host){ const s=newSess(), a=ac(), d=60/bpm*beats; let t=a.currentTime+0.08, k=0;
+  const chips=host?[...host.querySelectorAll('.chip[data-c]')]:[];
+  list.forEach(sym=>{ if(sym==='|') return; const c=parseSym(sym); if(!c){ console.warn('Không đọc được hợp âm',sym); return; }
+    playSym(c,t,d*0.95,s.g); const idx=k++; at(s,t,()=>chips.forEach(x=>x.classList.toggle('now',+x.dataset.c===idx))); t+=d; });
+  at(s,t,()=>chips.forEach(x=>x.classList.remove('now'))); }
+
+/* tông của bài Việt */
+const KEYSONGS=[
+ {k:'C',mode:'major',sig:'Không dấu',songs:[['Nơi này có anh','Sơn Tùng M-TP'],['Lạ lùng','Vũ.'],['Ngày đầu tiên','Đức Phúc']],note:'Nơi này có anh: sheet piano cũng ghi Đô trưởng, khoảng 92 BPM.'},
+ {k:'G',mode:'major',sig:'1♯ (Fa♯)',songs:[['Hơn cả yêu','Đức Phúc'],['Em gái mưa','Hương Tràm']],note:'Hơn cả yêu nâng lên La trưởng trước điệp khúc 2; Em gái mưa nâng ½ cung ở cuối.'},
+ {k:'D',mode:'major',sig:'2♯ (Fa♯, Đô♯)',songs:[['Chúng ta của hiện tại','Sơn Tùng M-TP']],note:'Sheet guitar ghi thế Đô, kẹp capo ngăn 2.'},
+ {k:'F',mode:'major',sig:'1♭ (Si♭)',songs:[['Đi về nhà','Đen JustaTee'],['Có hẹn với thanh xuân','MONSTAR'],['Thằng điên','JustaTee Phương Ly'],['Ánh nắng của anh','Đức Phúc']],note:'Thằng điên: sheet thế Đô, capo 5. Ánh nắng của anh: Đức Phúc hát ở Fa, sheet phổ biến ghi Đô.'},
+ {k:'Eb',mode:'major',sig:'3♭ (Si♭, Mi♭, La♭)',songs:[['Có chàng trai viết lên cây','Phan Mạnh Quỳnh']],note:'Sheet thế Đô, capo 3.'},
+ {k:'A',mode:'minor',sig:'Không dấu',songs:[['Bạc phận','Jack K-ICM'],['Lạc trôi','Sơn Tùng M-TP'],['Waiting for you','MONO']],note:'La thứ là giọng song song của Đô trưởng (cùng 7 nốt).'},
+ {k:'C',mode:'minor',sig:'3♭ (Si♭, Mi♭, La♭)',songs:[['See tình','Hoàng Thùy Linh']],note:'Hooktheory ghi Đô thứ, 97 BPM; sheet guitar ghi La thứ, capo 3.'},
+ {k:'B',mode:'minor',sig:'2♯ (Fa♯, Đô♯)',songs:[['Em à, 3 giờ sáng','',true]],note:'Bài của bạn. Song song với Rê trưởng.'}];
+(function(){ const t=document.getElementById('keySongs'); if(!t) return;
+  let h='<tr><th>Tông</th><th>Hóa biểu</th><th>Bài</th><th>Ghi chú</th><th>Nghe</th></tr>';
+  KEYSONGS.forEach((r,i)=>{ const nm=pretty(r.k)+(r.mode==='major'?' trưởng':' thứ'), sym=pretty(r.k)+(r.mode==='major'?'':'m');
+    const songs=r.songs.map(s=>s[2]?`<b>${esc(s[0])}</b>`:`<a href="${yt(s[0]+' '+s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a> <span class="muted">(${esc(s[1])})</span>`).join('<br>');
+    h+=`<tr><td class="nw"><b>${nm}</b><br><span class="muted">${sym}</span></td><td>${r.sig}</td><td>${songs}</td><td class="muted" style="font-size:13.5px">${r.note}</td><td class="nw"><button class="sm" data-k="${i}" title="Hợp âm chủ và gam">▶</button> <button class="sm" data-s="${i}" title="Giọng mẫu hát gam">🎤</button></td></tr>`; });
+  t.innerHTML=h;
+  t.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.k!=null){ const r=KEYSONGS[+b.dataset.k], a=ac(), n=a.currentTime; playChord(r.k,r.mode==='major'?'maj':'m',n,1.2);
+      const sc=SCALES[r.mode].s, base=rootMidi(r.k,60); sc.concat([12]).forEach((x,j)=>playMidi(base+x,n+1.4+j*0.26,0.3)); }
+    else if(b.dataset.s!=null){ const r=KEYSONGS[+b.dataset.s]; singScaleQuick(r.k,r.mode); } }); })();
+
+/* màu hợp âm */
+const CHORD_COLORS=[
+ ['7 trưởng (maj7)','Cmaj7','Thằng điên, Em gái mưa','Mơ màng, “chill”'],
+ ['7 thứ (m7)','Dm7 G C Am7','Ngày đầu tiên','Mềm, buồn nhẹ'],
+ ['7 át (7) làm át phụ','C G/B A7 Dm7','Lạ lùng','Kéo mạnh sang hợp âm sau'],
+ ['sus4 rồi về trưởng','Gsus4 G','Em gái mưa (cuối câu)','Chờ đợi rồi “về nhà”'],
+ ['add9','Cadd9 D G','Hơn cả yêu (điệp khúc)','Trưởng nhưng lấp lánh'],
+ ['m9 (m7add9)','Dm7add9 Gadd9','See tình','Mượt, hiện đại'],
+ ['Nửa giảm (m7♭5)','F#m7b5 B7 Em7','Ballad, jazz: cặp ii – V dẫn về hợp âm thứ','Căng, dẫn về hợp âm thứ'],
+ ['Hợp âm có bass riêng','G D/F# Em7','Em gái mưa; Lạ lùng (G/B)','Bass đi xuống từng bậc'],
+ ['Mượn iv thứ','F Fm C','Ánh nắng của anh, Thằng điên','Da diết, “tình cảm”']];
+(function(){ const t=document.getElementById('chordColors'); if(!t) return;
+  let h='<tr><th>Loại</th><th>Ví dụ</th><th>Có trong bài</th><th>Màu sắc</th><th></th></tr>';
+  CHORD_COLORS.forEach((r,i)=>{ h+=`<tr><td>${r[0]}</td><td class="cc">${chipsHTML(r[1].split(' '))}</td><td>${esc(r[2])}</td><td>${r[3]}</td><td><button class="sm" data-i="${i}">▶</button></td></tr>`; });
+  t.innerHTML=h;
+  t.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; const r=CHORD_COLORS[+b.dataset.i]; playChordLine(r[1].split(' '),84,2,b.closest('tr')); }); })();
+
+/* vòng hợp âm bài Việt */
+const VNPROG=[
+ ['Nơi này có anh','Sơn Tùng M-TP','C','F G Am Em | F G C C7','IV – V – vi – iii | IV – V – I – I7','Điệp khúc. “Royal Road” IV–V–iii–vi.'],
+ ['Có chàng trai viết lên cây','Phan Mạnh Quỳnh','E♭ (sheet thế C, capo 3)','C Em Am G Am F','I – iii – vi – V – vi – IV','Điệp khúc: C Em Am F.'],
+ ['Hơn cả yêu','Đức Phúc','G','G Em7 Cadd9 D','I – vi7 – IVadd9 – V','Vòng “thập niên 50” I–vi–IV–V.'],
+ ['Đi về nhà','Đen JustaTee','F','F C Dm C | Bb Am Gm C','I – V – vi – V | IV – iii – ii – V',''],
+ ['Bạc phận','Jack K-ICM','Am','Am G F E7 | F G Em Am','i – VII – VI – V7 | VI – VII – v – i','Verse là vòng Andalusian; E7 mượn từ thứ hòa âm.'],
+ ['Ánh nắng của anh','Đức Phúc','C (sheet)','F G Em Am | F C Fm G C','IV – V – iii – vi | IV – I – iv – V – I','Fm là hợp âm mượn từ Đô thứ.'],
+ ['Lạ lùng','Vũ.','C','C G/B A7 Dm7 G | C E Am F G','I – V⁶ – V7/ii – ii7 – V | I – V/vi – vi – IV – V','A7 và E là át phụ.'],
+ ['Lạc trôi','Sơn Tùng M-TP','Am','Am Em F G','i – v – VI – VII',''],
+ ['Waiting for you','MONO','Am','Am Em F G','i – v – VI – VII','Nâng ½ cung lên A♯m ở cuối.'],
+ ['Ngày đầu tiên','Đức Phúc','C','Dm7 G C Am7','ii7 – V – I – vi7','Công thức jazz ii–V–I.'],
+ ['Chúng ta của hiện tại','Sơn Tùng M-TP','D (sheet thế C, capo 2)','C G/B Am7 A7 Dm7 G | C Am7 Dm7 G','I – V⁶ – vi7 – V7/ii – ii7 – V | I – vi7 – ii7 – V',''],
+ ['Thằng điên','JustaTee Phương Ly','F (sheet thế C, capo 5)','Cmaj7 Am7 A7 Dm7 F Fm','Imaj7 – vi7 – V7/ii – ii7 – IV – iv',''],
+ ['Có hẹn với thanh xuân','MONSTAR','F (sheet thế C)','F Em Am Dm E7 Am','IV – iii – vi – ii – V7/vi – vi',''],
+ ['See tình','Hoàng Thùy Linh','Cm (sheet La thứ, capo 3)','Dm7add9 Gadd9 Em7 Am7','iv – VII – v – i (tính theo La thứ)',''],
+ ['Em gái mưa','Hương Tràm','G','G D/F# Em7 D Cmaj7 Bm7 Em7 Am7 D Gsus4 G','I – V⁶ – vi7 – V – IVmaj7 – iii7 – vi7 – ii7 – V – Isus4 – I','Bass đi xuống từng bậc.'],
+ ['Em à, 3 giờ sáng','','Bm','Bm G D A','i – VI – III – VII','Bài của bạn; = vi – IV – I – V của Rê trưởng.']];
+(function(){ const t=document.getElementById('vnProg'); if(!t) return;
+  let h='<tr><th>Bài</th><th>Tông</th><th>Vòng hợp âm</th><th>Số La Mã</th><th></th></tr>';
+  VNPROG.forEach((r,i)=>{ const title=r[1]?`<a href="${yt(r[0]+' '+r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a><br><span class="muted" style="font-size:12.5px">${esc(r[1])}</span>`:`<b>${esc(r[0])}</b>`;
+    h+=`<tr><td>${title}${r[5]?`<div class="muted" style="font-size:12.5px">${esc(r[5])}</div>`:''}</td><td>${esc(r[2])}</td><td>${chipsHTML(r[3].split(' '))}</td><td style="font-size:13.5px">${esc(r[4])}</td><td><button class="sm" data-i="${i}">▶</button></td></tr>`; });
+  t.innerHTML=h;
+  t.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; playChordLine(VNPROG[+b.dataset.i][3].split(' '),90,2,b.closest('tr')); }); })();
+
+/* ---------- bản đồ bài theo BPM ---------- */
+const SONGMAP=[['Intro','Intro',4,2,'Piano/guitar, pad nhẹ; có thể ngân nga câu hook'],['Verse 1','Verse 1',8,3,'Giọng + 1–2 nhạc cụ, trống rất nhẹ hoặc chưa có'],['Pre-chorus','Pre',4,5,'Thêm bass, trống dồn dần, riser hoặc cymbal ngược ở cuối'],['Chorus 1','Chorus 1',8,7,'Đủ trống, bass, pad, bè; câu hook'],['Interlude','Inter',4,4,'Chơi lại hook bằng nhạc cụ, bớt trống'],['Verse 2','Verse 2',8,4,'Nhiều hơn Verse 1 một lớp (hi-hat, guitar đệm)'],['Pre-chorus 2','Pre 2',4,6,'Như Pre-chorus 1, thêm bè'],['Chorus 2','Chorus 2',8,8,'Chorus 1 + thêm lớp (bè cao, synth, percussion)'],['Bridge / Rap','Bridge',8,5,'Màu mới: vòng hợp âm khác (vd Gmaj7 – A6 – F♯m7 – Bm7), đổi groove'],['Break','Brk',2,2,'Tắt gần hết, chỉ còn giọng hoặc piano'],['Chorus cuối','Chorus cuối',12,10,'Có thể nâng tông, thêm ad-lib, lặp hook 2 lần'],['Outro','Outro',4,2,'Rút dần các lớp, kết ở hợp âm chủ']];
+function renderMap(){ const T=document.getElementById('dmMap'); if(!T) return; const bpm=Math.max(40,Math.min(220,+document.getElementById('dmBpm').value||72)), bar=240/bpm;
+  let t=0,b=0,h='<tr><th>Đoạn</th><th>Số ô</th><th>Bắt đầu</th><th>Năng lượng</th><th>Gợi ý lớp nhạc cụ</th></tr>'; const pts=[];
+  SONGMAP.forEach(s=>{ h+=`<tr><td class="nw"><b>${s[0]}</b></td><td>${s[2]}</td><td>${fmt(t)}</td><td class="nw" style="color:var(--accent2);letter-spacing:-1px">${'■'.repeat(s[3])}<span style="color:var(--line)">${'■'.repeat(10-s[3])}</span></td><td>${s[4]}</td></tr>`; pts.push([b,s[2],s[3],s[1]]); b+=s[2]; t+=s[2]*bar; });
+  h+=`<tr><th>Tổng</th><th>${b} ô</th><th>${fmt(t)}</th><th colspan="2" class="muted" style="font-weight:400">1 ô nhịp = ${bar.toFixed(2).replace('.',',')} giây ở ${bpm} BPM</th></tr>`; T.innerHTML=h;
+  const W=900,H=190,px=x=>36+x/b*(W-50),py=y=>H-34-y/10*(H-60); let s=`<svg viewBox="0 0 ${W} ${H}" class="energy" role="img" aria-label="Đường năng lượng của bài">`;
+  for(let y=0;y<=10;y+=5) s+=`<line x1="36" x2="${W-14}" y1="${py(y)}" y2="${py(y)}" stroke="#2a2f3a"/>`;
+  pts.forEach(p=>{ const x0=px(p[0]), x1=px(p[0]+p[1]), col=p[2]>=8?'#ff6b7a':p[2]>=6?'#ffb86b':p[2]>=4?'#5fd39a':'#7c9cff';
+    s+=`<rect x="${x0+1}" y="${py(p[2])}" width="${Math.max(2,x1-x0-2)}" height="${py(0)-py(p[2])}" rx="3" fill="${col}" opacity=".85"/><text x="${(x0+x1)/2}" y="${H-14}" font-size="11" fill="#9aa3b2" text-anchor="middle">${esc(p[3])}</text>`; });
+  s+='<text x="6" y="16" font-size="11" fill="#9aa3b2">Năng lượng</text></svg>'; document.getElementById('dmSvg').innerHTML=s; }
+if(document.getElementById('dmBpm')) document.getElementById('dmBpm').addEventListener('input',renderMap);
+renderMap();
+
+/* ---------- checklist phát hành ---------- */
+(function(){ const box=document.getElementById('relList'); if(!box) return; const KEY='nhacli-release-v1'; let st={};
+  try{ st=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  const cbs=[...box.querySelectorAll('input[type=checkbox]')];
+  function upd(){ document.getElementById('relCount').textContent=`Đã xong ${cbs.filter(c=>c.checked).length}/${cbs.length} mục`; }
+  cbs.forEach((c,i)=>{ c.checked=!!st[i]; c.addEventListener('change',()=>{ st[i]=c.checked; try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} upd(); }); });
+  window.relReset=()=>{ st={}; cbs.forEach(c=>c.checked=false); try{ localStorage.removeItem(KEY); }catch(e){} upd(); };
+  upd(); })();
+
+/* ---------- thư viện video bài giảng ---------- */
+(function(){ const V=VIDEOS; if(!V||!V.lessons) return; const L=V.lessons;
+  const list=document.getElementById('vList'), player=document.getElementById('vPlayer'), info=document.getElementById('vInfo'), status=document.getElementById('vStatus'); let cur=0; const picked={};
+  const rel=f=>V.dir.split('/').map(s=>(s===''||s==='..')?s:encodeURIComponent(s)).join('/')+encodeURIComponent(f);
+  function renderList(){ list.innerHTML=L.map((x,i)=>`<button data-i="${i}" class="${i===cur?'on':''}"><b>${esc(x.t)}</b><br><span class="muted" style="font-size:12.5px">${x.d}${picked[x.id]?' · đã chọn file':''}</span></button>`).join(''); }
+  function showInfo(i){ const x=L[i]; info.innerHTML=`<h3 style="margin-top:12px">${esc(x.t)}</h3><p>${esc(x.s)}</p>`+(x.note?`<div class="warn"><b>Lưu ý</b>${x.note}</div>`:'')+'<div>'+x.c.map(c=>`<div class="chap" data-t="${c[0]}"><span class="t">${fmt(c[0])}</span><span>${esc(c[1])}</span></div>`).join('')+'</div>'; }
+  function seek(t,play){ const go=()=>{ try{ player.currentTime=t; if(play!==false) player.play().catch(()=>{}); }catch(e){} }; if(player.readyState>=1) go(); else player.addEventListener('loadedmetadata',go,{once:true}); }
+  function select(i,t){ cur=i; renderList(); showInfo(i); const x=L[i], src=picked[x.id]||rel(x.f);
+    if(player.dataset.src!==src){ player.dataset.src=src; player.src=src; status.textContent='Đang mở: '+x.t+'…'; }
+    if(t!=null) seek(t); }
+  player.addEventListener('loadedmetadata',()=>{ status.textContent='Đang phát: '+L[cur].t; });
+  player.addEventListener('error',()=>{ if(!player.getAttribute('src')) return; status.innerHTML='Video không đăng kèm web. Nếu có file trên máy, bấm <b>📁 Chọn thư mục video</b> và chọn thư mục “Tài Liệu Ableton” chứa 9 file MP4.'; });
+  list.addEventListener('click',e=>{ const b=e.target.closest('button[data-i]'); if(b) select(+b.dataset.i,null); });
+  info.addEventListener('click',e=>{ const c=e.target.closest('.chap'); if(!c) return; if(!player.getAttribute('src')) select(cur,+c.dataset.t); else seek(+c.dataset.t); });
+  function take(files){ let n=0; for(const f of files){ if(f.size<1e6||f.name.startsWith('._')) continue; const x=L.find(x=>f.name.startsWith(x.p)); if(x){ if(picked[x.id]) URL.revokeObjectURL(picked[x.id]); picked[x.id]=URL.createObjectURL(f); n++; } }
+    status.textContent=n?`Đã nhận ${n} video. Chọn bài để phát.`:'Không thấy video phù hợp trong thư mục đã chọn.'; player.dataset.src=''; if(n) select(cur,null); else renderList(); }
+  document.getElementById('vDir').addEventListener('change',e=>take(e.target.files));
+  document.getElementById('vFiles').addEventListener('change',e=>take(e.target.files));
+  document.addEventListener('click',e=>{ const a=e.target.closest('a[data-vid]'); if(!a) return; e.preventDefault(); const i=L.findIndex(x=>x.id===a.dataset.vid); if(i<0) return;
+    document.getElementById('video').scrollIntoView({behavior:'smooth',block:'start'}); select(i,+a.dataset.t||0); });
+  renderList(); showInfo(0); })();
+
+/* ---------- video MP4 hát theo ---------- */
+const MP4S=[
+ ['01-gam-do-truong-giong-nam.mp4','Gam Đô trưởng · giọng nam','C3 → C4 → C3, 80 BPM. Bài nên luyện đầu tiên.'],
+ ['02-gam-do-truong-giong-nu.mp4','Gam Đô trưởng · giọng nữ','C4 → C5, cao hơn bản nam 1 quãng 8.'],
+ ['03-gam-la-thu.mp4','Gam La thứ','A2 → A3. Cùng nốt với Đô trưởng nhưng nghe buồn hơn.'],
+ ['04-gam-si-thu-em-a-3-gio-sang.mp4','Gam Si thứ · tông “Em à, 3 giờ sáng”','B2 → B3, 72 BPM, có Đô♯ và Fa♯.'],
+ ['05-12-quang.mp4','12 quãng từ Đô','Mỗi quãng: nghe, hòa âm, bạn hát; kèm tên bài gợi nhớ.'],
+ ['06-kia-con-buom-vang.mp4','Kìa con bướm vàng','Hát tên nốt, 96 BPM.'],
+ ['07-chuc-mung-sinh-nhat.mp4','Chúc mừng sinh nhật','Tông Fa trưởng, nhịp 3/4, có Si♭.'],
+ ['08-vong-hop-am-bm-g-d-a.mp4','Nốt hợp âm Bm – G – D – A','Hát gốc – 3 – 5 – 3 của từng hợp âm, 72 BPM.']];
+(function(){ const g=document.getElementById('mp4Grid'); if(!g) return;
+  g.innerHTML=MP4S.map(x=>`<div class="card"><h4>${esc(x[1])}</h4><video controls preload="metadata" playsinline src="hat-theo/${x[0]}"></video><p>${esc(x[2])} <span class="muted">(${x[0]})</span></p></div>`).join('');
+  g.querySelectorAll('video').forEach(v=>v.addEventListener('error',()=>{ const p=v.parentNode.querySelector('p'); if(p&&!p.dataset.err){ p.dataset.err=1; p.insertAdjacentHTML('beforeend','<br><span style="color:var(--bad)">Không thấy file: đặt thư mục hat-theo cạnh file trang này.</span>'); } })); })();
+
+/* ---------- phòng hát ---------- */
+const ROOM={
+ cmaj:{n:'Gam Đô trưởng (lên – xuống)',bpm:80,key:'C',mode:'major'},
+ amin:{n:'Gam La thứ (lên – xuống)',bpm:80,key:'A',mode:'minor'},
+ bmin:{n:'Gam Si thứ · tông “Em à, 3 giờ sáng”',bpm:72,key:'B',mode:'minor'},
+ gmaj:{n:'Gam Son trưởng · tông “Hơn cả yêu”',bpm:80,key:'G',mode:'major'},
+ fmaj:{n:'Gam Fa trưởng · tông “Đi về nhà”',bpm:80,key:'F',mode:'major'},
+ kcbv:{n:'Kìa con bướm vàng (Đô trưởng)',bpm:96,key:'C',mode:'major',mel:'C3 1,D3 1,E3 1,C3 1,C3 1,D3 1,E3 1,C3 1,E3 1,F3 1,G3 2,E3 1,F3 1,G3 2,G3 .5,A3 .5,G3 .5,F3 .5,E3 1,C3 1,G3 .5,A3 .5,G3 .5,F3 .5,E3 1,C3 1,C3 1,G2 1,C3 2,C3 1,G2 1,C3 2'},
+ cmsn:{n:'Chúc mừng sinh nhật (Fa trưởng, nhịp 3/4)',bpm:100,key:'F',mode:'major',count:3,mel:'C3 .75,C3 .25,D3 1,C3 1,F3 1,E3 2,C3 .75,C3 .25,D3 1,C3 1,G3 1,F3 2,C3 .75,C3 .25,C4 1,A3 1,F3 1,E3 1,D3 1,Bb3 .75,Bb3 .25,A3 1,F3 1,G3 1,F3 3'},
+ arp:{n:'Nốt hợp âm Bm – G – D – A (Em à, 3 giờ sáng)',bpm:72,key:'B',mode:'minor',mel:'B2 1,D3 1,F#3 1,D3 1,G2 1,B2 1,D3 1,B2 1,D3 1,F#3 1,A3 1,F#3 1,A2 1,C#3 1,E3 1,C#3 1,B2 2',pads:{0:['B1','F#2','D3','Bm'],4:['G1','D2','B2','G'],8:['D2','A2','F#3','D'],12:['A1','E2','C#3','A'],16:['B1','F#2','D3','Bm']}},
+ picked:{n:'Gam đang chọn ở mục Âm giai (mục 7)',bpm:80,picked:true}};
+const rm={ex:document.getElementById('rmEx'),bpm:document.getElementById('rmBpm'),rounds:document.getElementById('rmRounds'),big:document.getElementById('rmBig'),sub:document.getElementById('rmSub'),round:document.getElementById('rmRound'),chips:document.getElementById('rmChips'),read:document.getElementById('rmRead'),needle:document.getElementById('rmNeedle')};
+let rmTarget=null;
+function roomSeq(id){ const R=ROOM[id], v=gVoice(), up=v==='nu'?12:0, mov=gMov();
+  if(R.picked) return {seq:scaleSeq(scRoot.value,scType.value,v),key:scRoot.value,mode:scType.value};
+  if(!R.mel) return {seq:scaleSeq(R.key,R.mode,v),key:R.key,mode:R.mode};
+  const minor=R.mode==='minor', tL=LETI(R.key);
+  const seq=R.mel.split(',').map(x=>{ const [nm,b]=x.trim().split(' '); const L=LETI(nm); return {m:nameToMidi(nm)+up,name:nm.replace(/-?\d+$/,''),beats:parseFloat(b),syl:mov?(((L-tL+7)%7)+(minor?5:0))%7:L}; });
+  if(R.pads){ const ks=Object.keys(R.pads).map(Number).sort((a,b)=>a-b); ks.forEach((k,j)=>{ const p=R.pads[k], end=j+1<ks.length?ks[j+1]:seq.length; let beats=0; for(let i=k;i<end;i++) beats+=seq[i].beats;
+    seq[k].chord=p.slice(0,3).map(n=>nameToMidi(n)+up); seq[k].chordBeats=beats; seq[k].lab=p[3]; }); }
+  return {seq,key:R.key,mode:R.mode}; }
+function roomShowSyl(n){ return gMov()?SYL_SHOW[n.syl]:sylShow(n.name); }
+function roomChips(seq,cur){ rm.chips.innerHTML=seq.map((n,i)=>`<div class="c ${i===cur?'now':(cur!=null&&i<cur?'past':'')}">${n.lab?`<i>${esc(n.lab)}</i>`:''}<b>${roomShowSyl(n)}</b><small>${pretty(n.name)}${octOf(n.m)}</small></div>`).join(''); }
+function roomPreview(){ if(!rm.ex) return; const {seq}=roomSeq(rm.ex.value); roomChips(seq,null); rm.big.textContent=roomShowSyl(seq[0]); rm.big.style.color='';
+  rm.sub.textContent='Nốt đầu tiên: '+pretty(seq[0].name)+octOf(seq[0].m)+' · bấm Bắt đầu'; rm.round.textContent=''; highlight('piano4',[seq[0].m],seq[0].m); }
+function roomStart(){ const id=rm.ex.value, R=ROOM[id], v=gVoice(); const {seq,key,mode}=roomSeq(id); const bpm=Math.max(40,Math.min(160,+rm.bpm.value||R.bpm||80));
+  const RS={'3':[['Vòng 1/3 · NGHE',1,0.8,'var(--accent)'],['Vòng 2/3 · HÁT THEO',0.7,0.8,'var(--accent2)'],['Vòng 3/3 · TỰ HÁT',0,1,'var(--good)']],
+            '1':[['NGHE',1,0.8,'var(--accent)']],'2':[['Vòng 1/2 · NGHE',1,0.8,'var(--accent)'],['Vòng 2/2 · HÁT THEO',0.7,0.8,'var(--accent2)']],
+            't':[['TỰ HÁT (chỉ còn piano)',0,1,'var(--good)']]}[rm.rounds.value]||[];
+  const sc=SCALES[mode], isMin=sc?(sc.s.includes(3)&&!sc.s.includes(4)):mode==='minor';
+  const chord=chordNotes(key,isMin?'m':'maj',0,v==='nu'?60:48).midis;
+  rm.read.textContent=MIC?rm.read.textContent:''; rm.round.textContent='Đang tải giọng mẫu…'; rm.round.style.color='var(--muted)';
+  playSeq(seq,{bpm,voice:v,count:true,countBeats:R.count||4,chord,rounds:RS.map(r=>({voice:r[1],piano:r[2]})),
+    onCount:(ri,k)=>{ rm.round.textContent=RS[ri][0]; rm.round.style.color=RS[ri][3]; rm.big.textContent=k; rm.big.style.color=RS[ri][3]; rm.sub.textContent='Đếm nhịp, nghe hợp âm chủ…'; roomChips(seq,null); rmTarget=null; },
+    onNote:(ri,i)=>{ const n=seq[i]; rm.round.textContent=RS[ri][0]; rm.round.style.color=RS[ri][3]; rm.big.textContent=roomShowSyl(n); rm.big.style.color=RS[ri][3];
+      rm.sub.textContent=pretty(n.name)+octOf(n.m)+(n.lab?' · hợp âm '+n.lab:''); roomChips(seq,i); highlight('piano4',[n.m],n.m); rmTarget=n.m; },
+    onEnd:()=>{ rm.round.textContent='Xong! Bấm Bắt đầu để luyện lại.'; rm.round.style.color='var(--good)'; rmTarget=null; },
+    onError:()=>{ rm.read.textContent='Không tải được giọng mẫu, chỉ phát piano.'; } }); }
+function roomGo(id){ if(!rm.ex) return; if(id&&ROOM[id]){ rm.ex.value=id; rm.bpm.value=ROOM[id].bpm; }
+  document.getElementById('hattheo').scrollIntoView({behavior:'smooth',block:'start'}); roomPreview(); roomStart(); }
+if(rm.ex){ rm.ex.innerHTML=Object.entries(ROOM).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+  rm.ex.onchange=()=>{ rm.bpm.value=ROOM[rm.ex.value].bpm; roomPreview(); };
+  buildPiano('piano4',43,81); roomPreview();
+  document.getElementById('rmPlay').onclick=()=>roomStart();
+  document.getElementById('rmStop').onclick=()=>{ stopSess(); rm.round.textContent='Đã dừng'; rm.round.style.color='var(--muted)'; rmTarget=null; }; }
+
+/* ---------- micro: đo cao độ (YIN) ---------- */
+function yin(x,sr){ const n=x.length; let r=0; for(let i=0;i<n;i++) r+=x[i]*x[i]; if(Math.sqrt(r/n)<0.01) return null;
+  const maxT=Math.min(Math.floor(sr/65),Math.floor(n/2)), minT=Math.floor(sr/1100), W=n-maxT; const d=new Float32Array(maxT+1);
+  for(let t=1;t<=maxT;t++){ let s=0; for(let i=0;i<W;i++){ const v=x[i]-x[i+t]; s+=v*v; } d[t]=s; }
+  const c=new Float32Array(maxT+1); c[0]=1; let run=0; for(let t=1;t<=maxT;t++){ run+=d[t]; c[t]=run>0?d[t]*t/run:1; }
+  let T=-1; for(let t=Math.max(2,minT);t<maxT;t++){ if(c[t]<0.12){ while(t+1<maxT&&c[t+1]<c[t]) t++; T=t; break; } }
+  if(T<0) return null; const a=c[T-1], b=c[T], e=c[T+1], den=a+e-2*b; const sh=den?0.5*(a-e)/den:0; return sr/(T+sh); }
+let MIC=null;
+if(document.getElementById('rmMic')) document.getElementById('rmMic').onclick=async function(){ const btn=this;
+  if(MIC){ MIC.stop(); MIC=null; btn.textContent='🎙️ Bật micro đo cao độ'; rm.needle.style.display='none'; rm.read.textContent=''; return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ rm.read.textContent='Trình duyệt không cho dùng micro ở trang này.'; return; }
+  const a=ac(); let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(err){ rm.read.textContent='Không mở được micro ('+err.name+'). Hãy cho phép trình duyệt dùng micro rồi bấm lại.'; return; }
+  const src=a.createMediaStreamSource(stream), an=a.createAnalyser(); an.fftSize=2048; src.connect(an);
+  const buf=new Float32Array(an.fftSize); let alive=true, raf=0, hist=[], fr=0;
+  const loop=()=>{ if(!alive) return; raf=requestAnimationFrame(loop); if((fr++)%2) return; an.getFloatTimeDomainData(buf); const f=yin(buf,a.sampleRate);
+    if(f&&f>60&&f<1100){ const mm=69+12*Math.log2(f/440); hist.push(mm); if(hist.length>5) hist.shift(); const s=hist.slice().sort((p,q)=>p-q)[Math.floor(hist.length/2)], near=Math.round(s);
+      const pc=((near%12)+12)%12, nm=SHARPN[pc]; let txt=`Bạn hát: <b>${VN[nm[0]]}${nm.length>1?'♯':''}</b> (${midiName(near)})`, diff;
+      if(rmTarget!=null){ diff=(s-rmTarget)*100; diff=((diff%1200)+1200)%1200; if(diff>600) diff-=1200; txt+=` · lệch ${diff>0?'+':''}${Math.round(diff)} cent so với nốt cần hát`; }
+      else { diff=(s-near)*100; txt+=` · ${diff>0?'+':''}${Math.round(diff)} cent`; }
+      rm.needle.style.display='block'; rm.needle.style.left=(50+Math.max(-100,Math.min(100,diff))*0.45)+'%';
+      rm.needle.style.background=Math.abs(diff)<20?'var(--good)':Math.abs(diff)<50?'var(--accent2)':'var(--bad)'; rm.read.innerHTML=txt; }
+    else { hist=[]; rm.needle.style.display='none'; } };
+  loop(); MIC={stop(){ alive=false; cancelAnimationFrame(raf); stream.getTracks().forEach(t=>t.stop()); try{ src.disconnect(); }catch(e){} }};
+  btn.textContent='⏹ Tắt micro'; rm.read.textContent='Micro đang bật: hãy hát một nốt.'; };
+
+/* ---------- luyện tai: đáp án bằng giọng hát ---------- */
+function singNoteAnswer(q){ const v=gVoice(); setTimeout(()=>playSeq([{m:q.m,beats:1.3,syl:q.ans}],{bpm:80,voice:v,count:false,rounds:[{voice:1,piano:0.6}]}),250); }
+</script>
+<!-- ===== Chế độ nhúng vào Cảm âm (thêm bởi scripts/hoc-nhac/import.py) =====
+     Mở trang với ?muc=<id> thì chỉ hiện mục đó, ẩn thanh bên; trang React lo mục lục và tiến độ.
+     Trao đổi với trang cha bằng postMessage:
+       cha → trang này: {type:'hoc-nhac:show', id, vid?, t?}  đổi sang mục khác (không tải lại trang)
+       trang này → cha: {type:'hoc-nhac:go', id, vid?, t?}    người học bấm link sang mục khác -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap');
+html.embed{--bg:#181818;--panel:#1f1f1f;--panel2:#2a2a2a;--line:#3d3d3d;--text:#fff;--muted:#b3b3b3;--accent:#ff6b4a;--hl:#ff6b4a}
+html.embed body{background:transparent;font-family:'Be Vietnam Pro','Helvetica Neue',Arial,sans-serif}
+html.embed #side,html.embed #menuBtn,html.embed .donebox,html.embed section>h2{display:none!important}
+html.embed main{margin:0;padding:0 0 40px;max-width:none}
+html.embed section{margin:0}
+html.embed section[hidden]{display:none!important}
+html.embed .key{background:rgba(255,107,74,.08)}
+html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+</style>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search); if(!q.has('muc')) return;
+  document.documentElement.classList.add('embed');
+  const secs=[...document.querySelectorAll('main section')], vsel=document.querySelector('#side .vsel');
+  let cur=null;
+  function show(id,vid,t){
+    const s=document.getElementById(id); if(!s||s.tagName!=='SECTION') return;
+    if(cur!==id){
+      try{ if(typeof stopSess==='function') stopSess(); }catch(e){}
+      try{ if(typeof MIC!=='undefined'&&MIC) document.getElementById('rmMic').click(); }catch(e){}
+      document.querySelectorAll('video').forEach(v=>{ try{ v.pause(); }catch(e){} });
+      secs.forEach(x=>{ x.hidden=x!==s; });
+      // ô chọn giọng mẫu nằm ở thanh bên (đã ẩn): đưa lên đầu những bài có nút 🎤
+      if(vsel){ if(s.textContent.includes('🎤')||s.querySelector('#room')) s.insertBefore(vsel,s.children[1]||null); else vsel.remove(); }
+      cur=id; window.scrollTo(0,0);
+    }
+    if(vid){ const a=document.createElement('a'); a.href='#'+id; a.dataset.vid=vid; a.dataset.t=t||0; a.hidden=true; s.appendChild(a); a.click(); a.remove(); }
+  }
+  // link sang mục khác: để trang cha đổi đường dẫn (giữ nút Quay lại của trình duyệt)
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]'); if(!a) return;
+    const id=a.getAttribute('href').slice(1), s=document.getElementById(id);
+    if(!s||s.tagName!=='SECTION'||id===cur) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    parent.postMessage({type:'hoc-nhac:go',id,vid:a.dataset.vid||null,t:a.dataset.t?+a.dataset.t:null},location.origin);
+  },true);
+  window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id,e.data.vid,e.data.t); });
+  show(q.get('muc'),q.get('vid'),q.get('t'));
+})();
+</script>
+
+</body>
+</html>

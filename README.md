@@ -8,6 +8,7 @@ Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạ
 - **Hát theo nốt** (`/hat`): phát một nốt, nghe micro, kim chỉ lệch bao nhiêu cent. Micro cần HTTPS (GitHub Pages là được).
 - **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
 - **Nhạc lý** (`/hoc`): bài học có ví dụ nghe được và bài kiểm tra cuối bài.
+- **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 31 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase.
 
 ## Chạy và build
 ```bash
@@ -22,6 +23,7 @@ npm run build    # xuất ra thư mục dist/
 - `src/lib/audio.ts`: tiếng đàn tổng hợp, đo cao độ thời gian thực.
 - `src/content/`: bài học. **Thêm bài mới**: tạo file trong `src/content/lessons/` theo kiểu `Lesson` ở `src/content/types.ts`, rồi thêm vào danh sách trong `src/content/index.ts`.
 - `src/pages/`: các trang. `src/components/Piano.tsx`: bàn phím đàn dùng chung.
+- `public/hoc-nhac/`: nội dung mục Học nhạc (trang tĩnh, nhúng bằng iframe, mở `?muc=<id>` chỉ hiện một bài). Sinh từ web gốc 1 file bằng `python3 scripts/hoc-nhac/import.py web-goc.html [thu-muc-hat-theo]`; tên các phần ở `src/content/hocNhac.ts`.
 - `DESIGN.md`: hệ thiết kế (tối, kiểu trình phát nhạc, màu nhấn san hô). Biến CSS ở `src/index.css`.
 
 ## Giới hạn
@@ -44,5 +46,5 @@ npm run build    # xuất ra thư mục dist/
 match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
 ```
 - Lần đầu đăng nhập trên một máy, dữ liệu máy đó được gộp với dữ liệu trên tài khoản; sau đó bản sửa mới nhất thắng và máy khác nhận ngay.
-- Mã đồng bộ (`src/lib/sync.ts`) không gọi Firebase trực tiếp mà đi qua giao diện `SyncBackend` (`src/lib/backend/types.ts`). Đổi sang Supabase hay server riêng: viết `src/lib/backend/<ten>.ts` cài đặt 4 hàm `onAuth/login/logout/watch/put` rồi đổi một dòng trong `sync.ts`. Dữ liệu chỉ là 6 cặp khóa → chuỗi JSON nên chuyển dữ liệu cũ sang rất đơn giản.
-- Lượt dùng Firestore cho mỗi người: mở web khi đã đăng nhập tốn tối đa 6 lượt đọc (mở lại trong vòng 30 phút gần như 0); lưu được gom lại, đẩy lên sau 10 giây yên lặng hoặc khi ẩn tab, nên một buổi luyện chỉ vài lượt ghi.
+- Mã đồng bộ (`src/lib/sync.ts`) không gọi Firebase trực tiếp mà đi qua giao diện `SyncBackend` (`src/lib/backend/types.ts`). Đổi sang Supabase hay server riêng: viết `src/lib/backend/<ten>.ts` cài đặt 4 hàm `onAuth/login/logout/watch/put` rồi đổi một dòng trong `sync.ts`. Dữ liệu chỉ là 7 cặp khóa → chuỗi JSON nên chuyển dữ liệu cũ sang rất đơn giản.
+- Lượt dùng Firestore cho mỗi người: mở web khi đã đăng nhập tốn tối đa 7 lượt đọc (mở lại trong vòng 30 phút gần như 0); lưu được gom lại, đẩy lên sau 10 giây yên lặng hoặc khi ẩn tab, nên một buổi luyện chỉ vài lượt ghi.

@@ -59,6 +59,11 @@ function merge(key: string, local: string | null, remote: string | null): string
       }
       return JSON.stringify(o);
     }
+    if (key === KEYS.music) {
+      const o = { ...b };
+      for (const [id, p] of Object.entries(a as Record<string, { done: boolean }>)) o[id] = o[id]?.done && !p.done ? o[id] : p;
+      return JSON.stringify(o);
+    }
     if (key === KEYS.sing || key === KEYS.ear) return (a.tries ?? 0) >= (b.tries ?? 0) ? local : remote;
   } catch { /* dữ liệu hỏng thì lấy bản trên tài khoản */ }
   return remote;
