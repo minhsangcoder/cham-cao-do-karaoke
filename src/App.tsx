@@ -1,6 +1,6 @@
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
-import { IconBook, IconDuet, IconKeys, IconMic, IconVoice, IconWave } from './components/Icons';
+import { IconBook, IconDuet, IconKeys, IconMic, IconNotes, IconVoice, IconWave } from './components/Icons';
 import ScorePage from './pages/ScorePage';
 import SingPage from './pages/SingPage';
 import EarPage from './pages/EarPage';
@@ -10,6 +10,8 @@ import VocalPage from './pages/VocalPage';
 import SingerPage from './pages/SingerPage';
 import Account from './components/Account';
 import PrivacyPage from './pages/PrivacyPage';
+import HocNhacPage from './pages/HocNhacPage';
+import HocNhacLessonPage from './pages/HocNhacLessonPage';
 
 const NAV = [
   { to: '/', label: 'Chấm bài hát', icon: <IconWave /> },
@@ -18,6 +20,7 @@ const NAV = [
   { to: '/hat', label: 'Hát theo nốt', icon: <IconMic /> },
   { to: '/dan', label: 'Đoán nốt', icon: <IconKeys /> },
   { to: '/hoc', label: 'Nhạc lý', icon: <IconBook /> },
+  { to: '/hoc-nhac', label: 'Học nhạc', icon: <IconNotes /> },
 ];
 
 export default function App() {
@@ -42,6 +45,9 @@ export default function App() {
           <Route path="/dan" element={<EarPage />} />
           <Route path="/hoc" element={<CoursesPage />} />
           <Route path="/hoc/:id" element={<LessonPage />} />
+          <Route path="/hoc-nhac" element={<HocNhacPage />} />
+          <Route path="/hoc-nhac/:nhom" element={<HocNhacPage />} />
+          <Route path="/hoc-nhac/:nhom/:bai" element={<HocNhacLessonPage />} />
           <Route path="/rieng-tu" element={<PrivacyPage />} />
           <Route path="*" element={<ScorePage />} />
         </Routes>

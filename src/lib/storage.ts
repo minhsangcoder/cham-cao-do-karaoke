@@ -9,6 +9,7 @@ export const KEYS = {
   lessons: 'khoa-hoc-tien-do',
   vocal: 'luyen-thanh-lich-su',
   voice: 'luyen-hat-giong',
+  music: 'hoc-nhac-tien-do',
 };
 /** Các khóa được đồng bộ khi đăng nhập. */
 export const SYNC_KEYS = Object.values(KEYS);
