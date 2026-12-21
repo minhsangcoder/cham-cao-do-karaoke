@@ -19,6 +19,7 @@ npm run build    # xuất ra thư mục dist/
 Đẩy lên nhánh `main` thì GitHub Actions tự build và deploy lên GitHub Pages (Settings → Pages → Source: GitHub Actions).
 
 ## Cấu trúc
+Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu trữ và quy ước code: xem `CLAUDE.md`.
 - `src/lib/pitchCore.js`: lõi chấm cao độ (YIN + so phổ 10 cent). Kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
 - `src/lib/audio.ts`: tiếng đàn tổng hợp, đo cao độ thời gian thực.
 - `src/content/`: bài học. **Thêm bài mới**: tạo file trong `src/content/lessons/` theo kiểu `Lesson` ở `src/content/types.ts`, rồi thêm vào danh sách trong `src/content/index.ts`.
