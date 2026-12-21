@@ -1,16 +1,10 @@
 // Nhận xét chi tiết cho kết quả So với ca sĩ, viết bằng luật (không cần AI, không tốn phí, chạy trên máy).
 import { noteName } from '../../lib/audio';
 import { fmt } from '../../lib/time';
+import { AI_ASK, type Review } from '../../lib/review';
 import type { CompareResult, NoteResult } from './compare';
 
-export interface Review {
-  reliable: boolean;
-  verdict: string;        // một câu tổng kết
-  warnings: string[];     // vì sao kết quả có thể chưa đúng, và cách sửa
-  good: string[];         // điểm tốt
-  fix: string[];          // điểm cần sửa
-  practice: string[];     // bài tập gợi ý
-}
+export type { Review };
 
 const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const pct = (a: NoteResult[]) => a.length ? Math.round(100 * a.filter(n => n.hit).length / a.length) : 0;
@@ -103,7 +97,7 @@ export function reviewFor(r: CompareResult, off: number): Review {
 /** Đoạn chữ tóm tắt kết quả để dán vào Claude/ChatGPT xin nhận xét thêm. */
 export function promptFor(r: CompareResult, off: number, rv: Review): string {
   const lines = [
-    'Mình vừa so giọng hát của mình với ca sĩ bằng web luyện hát. Bạn là giáo viên thanh nhạc, hãy nhận xét bằng tiếng Việt, ngắn gọn, chỉ ra 3 điều cần sửa nhất và bài tập cụ thể.',
+    'Mình vừa so giọng hát của mình với ca sĩ bằng web luyện hát. ' + AI_ASK,
     `Độ khớp khi căn: ${Math.round(r.match * 100)}% (dưới 30% là căn chưa đúng). Số nốt so: ${r.notes.length}.`,
     `Nốt đúng: ${r.pct}%. Lệch trung bình: ${r.meanCents ?? '?'} cent. Chênh tông: ${r.shift} nửa cung, ${r.octave} quãng tám. Vào nốt trễ: ${Math.round(r.lateShare * 100)}%, sớm: ${Math.round(r.earlyShare * 100)}%.`,
     'Từng câu (giờ trên bản ca sĩ | nốt đúng | lệch cent | vào nốt ms):',

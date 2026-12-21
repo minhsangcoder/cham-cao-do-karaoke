@@ -6,7 +6,9 @@ import { KEYS, useStoredList } from '../../lib/storage';
 import { fmt, parseStart } from '../../lib/time';
 import FileDrop from '../../components/FileDrop';
 import StepProgress from '../../components/StepProgress';
-import { adviceFor, lechText, type HistItem } from './advice';
+import { lechText, type HistItem } from './advice';
+import { promptFor, reviewFor } from './review';
+import ReviewCard from '../../components/ReviewCard';
 import PitchChart from './PitchChart';
 import PhraseTable from './PhraseTable';
 import HistoryTable from './HistoryTable';
@@ -15,6 +17,12 @@ import css from './ChamBai.module.css';
 interface Result extends Analysis { name: string; date: string }
 
 const STEPS = ['Đọc âm thanh', 'Đo cao độ giọng hát', 'Tìm đoạn bạn hát trên karaoke', 'Đọc hòa âm của beat', 'So tông và chấm từng câu', 'Xong'];
+
+/** Nhận xét chi tiết cho kết quả chấm. */
+function ScoreReview({ res }: { res: Result }) {
+  const rv = reviewFor(res);
+  return <ReviewCard rv={rv} prompt={() => promptFor(res, rv)} />;
+}
 
 export default function ScorePage() {
   const [mode, setMode] = useState<1 | 2>(2);
@@ -108,12 +116,12 @@ export default function ScorePage() {
               </div>
               <PitchChart r={res} />
               <p className="small muted">{res.mixed ? 'Chế độ một file chỉ dùng tiếng bass của beat làm mốc nên là ước lượng. ' : ''}Đường cam là cao độ giọng bạn, vạch ngang là các nốt theo tông của beat. Karaoke không có giọng mẫu nên đây là so với tông và hợp âm, không so từng nốt với ca sĩ.</p>
-              <ul className="bullets">{adviceFor(res).map(a => <li key={a}>{a}</li>)}</ul>
             </>
           )}
         </div>
       </div>
 
+      {res && <ScoreReview res={res} />}
       {res && <PhraseTable res={res} />}
       <HistoryTable hist={hist} setHist={setHist} />
     </div>

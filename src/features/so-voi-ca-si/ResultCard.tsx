@@ -11,7 +11,7 @@ export default function ResultCard({ out }: { out: CompareOutput }) {
     <div className="card stack">
       <h2>Kết quả</h2>
       <p className="small muted">Bản bạn bắt đầu ở {fmt(r.lag + off)} của bản ca sĩ{r.lagAuto ? ' (tự dò)' : ''} · {r.notes.length} nốt · độ khớp khi căn {Math.round(r.match * 100)}%</p>
-      {weak && <p className={css.verdictWarn}>Căn chưa khớp, các con số dưới đây chưa đáng tin. Xem phần Nhận xét để biết cách sửa.</p>}
+      {weak && <p className="review-verdict warn">Căn chưa khớp, các con số dưới đây chưa đáng tin. Xem phần Nhận xét để biết cách sửa.</p>}
       <div className="stats">
         <div className="stat key"><b>{r.pct}%</b><span>nốt đúng như ca sĩ</span></div>
         <div className="stat"><b>{r.meanCents == null ? '–' : (r.meanCents > 0 ? '+' : '') + r.meanCents + ' cent'}</b><span>lệch trung bình</span></div>

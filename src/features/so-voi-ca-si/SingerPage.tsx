@@ -7,13 +7,21 @@ import TolSelect from '../../components/TolSelect';
 import { runCompare, type CompareOutput, type Src } from './runCompare';
 import ResultCard from './ResultCard';
 import PhraseTable from './PhraseTable';
-import ReviewCard from './ReviewCard';
+import ReviewCard from '../../components/ReviewCard';
+import { promptFor, reviewFor } from './review';
+import type { CompareResult } from './compare';
 
 const SRC_HELP: Record<Src, string> = {
   ai: 'AI (htdemucs của Meta) tách giọng ca sĩ khỏi nhạc. Lần đầu phải tải mô hình khoảng 180 MB, nên dùng Wi-Fi; sau đó trình duyệt giữ lại. Máy có WebGPU (Chrome, Edge, Safari mới) tách nhanh, máy khác sẽ chậm.',
   acapella: 'Dùng file chỉ có giọng ca sĩ (acapella), chính xác và nhanh nhất.',
   minus: 'Đưa bài gốc và bản karaoke của cùng một bản phối. Trang trừ nhạc đi, phần còn lại là giọng. Chỉ chạy tốt khi hai bản khớp nhau từng mẫu (cùng nguồn).',
 };
+
+/** Nhận xét cho kết quả: tính một lần rồi đưa vào thẻ dùng chung. */
+function SingerReview({ r, off }: { r: CompareResult; off: number }) {
+  const rv = reviewFor(r, off);
+  return <ReviewCard rv={rv} prompt={() => promptFor(r, off, rv)} />;
+}
 
 export default function SingerPage() {
   const [src, setSrc] = useState<Src>('ai');
@@ -90,7 +98,7 @@ export default function SingerPage() {
         </div>
       </div>
 
-      {out && <ReviewCard r={out.res} off={out.offset} />}
+      {out && <SingerReview r={out.res} off={out.offset} />}
       {out && <PhraseTable r={out.res} off={out.offset} tol={tol} />}
     </div>
   );
