@@ -8,7 +8,9 @@ import { drawRoll, noteAt } from './draw';
 import type { Melody, MPhrase } from './melody';
 import css from './PhanTich.module.css';
 
-interface Props { m: Melody; t: number; off: number; seek: (t: number) => void; guide: boolean }
+interface Props { m: Melody; t: number; off: number; seek: (t: number) => void; who: 'ca-si' | 'dan' | 'ban' }
+
+const TITLE = { 'ca-si': 'Giai điệu ca sĩ hát', dan: 'Giai điệu đàn dẫn', ban: 'Giai điệu bạn hát' };
 
 /** Phím trắng gần nhất ở dưới/trên để đàn bắt đầu và kết thúc gọn. */
 const whiteDown = (m: number) => (isBlack(m) ? m - 1 : m), whiteUp = (m: number) => (isBlack(m) ? m + 1 : m);
@@ -17,7 +19,7 @@ function playPhrase(p: MPhrase) {
   for (const n of p.notes) playNote(n.midi, n.t0 - p.t0, Math.min(1.4, Math.max(0.25, n.t1 - n.t0 + 0.1)));
 }
 
-export default function MelodyView({ m, t, off, seek, guide }: Props) {
+export default function MelodyView({ m, t, off, seek, who }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [pressed, setPressed] = useState<number | null>(null);
   useResizeDraw(ref, cv => drawRoll(cv, { notes: m.notes, low: m.low, high: m.high, t, off }), [m, t, off]);
@@ -27,9 +29,9 @@ export default function MelodyView({ m, t, off, seek, guide }: Props) {
   return (
     <div className="card stack">
       <div>
-        <h2>{guide ? 'Giai điệu đàn dẫn' : 'Giai điệu ca sĩ hát'}</h2>
+        <h2>{TITLE[who]}</h2>
         <p className="small muted">
-          {guide
+          {who === 'dan'
             ? 'Bản karaoke này có tiếng đàn chạy giai điệu, trang chép lại được các nốt dưới đây. Đây là ước lượng, có thể lẫn nốt của nhạc đệm.'
             : 'Các nốt đã làm tròn về phím đàn gần nhất. Bấm Phát ở trình nghe phía trên để thanh nốt chạy theo; phím piano đang hát sẽ sáng vàng.'}
         </p>

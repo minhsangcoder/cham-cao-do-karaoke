@@ -1,16 +1,26 @@
 // Hợp âm theo thời gian: vòng hợp âm chính, dải hợp âm (bấm để nghe và nhảy tới đoạn đó), piano sáng nốt hợp âm đang vang.
 import { playNote } from '../../lib/audio';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fmt } from '../../lib/time';
 import Piano from '../../components/Piano';
 import { voicing, type Chord } from './chords';
+import type { Melody } from './melody';
+import { playAlong } from './playback';
 import css from './PhanTich.module.css';
 
-interface Props { chords: Chord[]; progression: string[]; t: number; off: number; seek: (t: number) => void }
+interface Props { chords: Chord[]; progression: string[]; t: number; off: number; seek: (t: number) => void; melody?: Melody | null }  // melody: chế độ giọng mộc, hợp âm là gợi ý để đệm
 
 const strum = (c: Chord) => voicing(c).forEach((m, i) => playNote(m, i * 0.03, 1.8, undefined, 0.3));
 
-export default function ChordView({ chords, progression, t, off, seek }: Props) {
+export default function ChordView({ chords, progression, t, off, seek, melody }: Props) {
+  const [stop, setStop] = useState<(() => void) | null>(null);
+  useEffect(() => () => stop?.(), [stop]);
+  function toggle() {
+    if (stop) { stop(); setStop(null); return; }
+    const p = playAlong(melody!.notes, chords);
+    const timer = setTimeout(() => setStop(null), (p.dur + 2) * 1000);
+    setStop(() => () => { clearTimeout(timer); p.stop(); });
+  }
   const now = chords.find(c => c.t0 <= t && t < c.t1) ?? null;
   const byName = new Map(chords.map(c => [c.name, c]));
   const strip = useRef<HTMLDivElement>(null), idx = now ? chords.indexOf(now) : -1;
@@ -21,9 +31,12 @@ export default function ChordView({ chords, progression, t, off, seek }: Props) 
   return (
     <div className="card stack">
       <div>
-        <h2>Hợp âm</h2>
-        <p className="small muted">Trang đoán hợp âm theo từng nhịp, chỉ phân biệt hợp âm trưởng và thứ. Đây là ước lượng để bạn đệm thử, chỗ chuyển hợp âm nhanh có thể sai.</p>
+        <h2>{melody ? 'Gợi ý hợp âm đệm' : 'Hợp âm'}</h2>
+        <p className="small muted">{melody
+          ? 'Mỗi ô nhịp trang chọn một hợp âm trong tông chứa nhiều nốt bạn hát nhất. Đây chỉ là một cách đệm để bắt đầu, bạn đổi hợp âm khác cũng được.'
+          : 'Trang đoán hợp âm theo từng nhịp, chỉ phân biệt hợp âm trưởng và thứ. Đây là ước lượng để bạn đệm thử, chỗ chuyển hợp âm nhanh có thể sai.'}</p>
       </div>
+      {melody && <button type="button" className={`btn-primary ${css.dl}`} onClick={toggle}>{stop ? 'Dừng' : 'Đàn thử giai điệu kèm hợp âm'}</button>}
       {progression.length > 0 && (
         <div className="stack tight">
           <h3>Vòng hợp âm lặp nhiều nhất</h3>
