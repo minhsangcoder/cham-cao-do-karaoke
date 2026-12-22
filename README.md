@@ -48,6 +48,7 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng; trang chưa tự gọi tên từng nhạc cụ trong lớp "Còn lại".
 
 ### Giọng của bạn
+- **Khám phá giọng:** hát vào micro, đàn piano đủ phím (hoặc bảng quãng giọng) sáng theo nốt đang hát, hiện tên nốt (tùy chọn Đô Rê Mi / C D E), lệch bao nhiêu cent, nốt đó thuộc quãng những loại giọng nào; hát nhiều nốt thì đoán dần tông và loại giọng. Chọn Nam/Nữ để lọc.
 - Đo quãng giọng bằng micro (trượt xuống nốt thấp nhất, trượt lên nốt cao nhất; chỉ nhận nốt giữ vững khoảng nửa giây), đoán loại giọng, bản đồ giọng trên piano.
 - Gợi ý tông: nhập nốt thấp/cao nhất và tông gốc của bài, trang tính nên nâng/hạ bao nhiêu nửa cung. Phân tích bài hát cũng tự gợi ý khi đã đo quãng.
 

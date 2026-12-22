@@ -3,7 +3,7 @@ import { decodeFile, downsample } from '../../lib/audio';
 import { PitchCore } from '../../lib/pitchCore.js';
 import { aiStems, type Stems, type Step } from '../../lib/separate';
 import { detectChords, mainProgression, type Chord } from './chords';
-import { detectKeys, voiceShift, type Key } from './key';
+import { detectKeys, voiceShift, type Key } from '../../lib/key';
 import { guideMelody, transcribe, type Melody } from './melody';
 import { spectra } from './spectrum';
 import { detectTempo, type Tempo } from './tempo';

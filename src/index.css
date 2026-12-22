@@ -239,7 +239,10 @@ canvas.chart { width: 100%; height: 280px; display: block; background: #1f1f1f; 
 .review-warn { border-left: 3px solid var(--warning); padding-left: 12px; }
 
 /* Bản đồ giọng (components/VoiceMap) */
-.vmap { display: grid; gap: 4px; }
+.vmap { --vmap-name: 132px; position: relative; display: grid; gap: 4px; }
+.vmap-live { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--info); z-index: 1; pointer-events: none; transition: left 80ms linear; }
+.vmap-row.hit .vmap-name { color: var(--info); }
+.vmap-row.hit .full { background: var(--border-light); }
 .vmap-axis { position: relative; height: 18px; margin-left: 132px; font-size: 11px; color: var(--muted); }
 .vmap-axis span { position: absolute; transform: translateX(-50%); }
 .vmap-row { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 36px; padding: 4px 8px 4px 0; border-radius: var(--r-card); background: transparent; text-align: left; justify-content: stretch; font-weight: 400; }
@@ -252,4 +255,4 @@ canvas.chart { width: 100%; height: 280px; display: block; background: #1f1f1f; 
 .vmap-track .comf { background: var(--muted); top: 3px; bottom: 3px; }
 .vmap-row.on .comf { background: var(--accent); }
 .vmap-row.you .full { background: var(--accent); }
-@media (max-width: 640px) { .vmap-row { grid-template-columns: 92px minmax(0, 1fr); } .vmap-axis { margin-left: 100px; } }
+@media (max-width: 640px) { .vmap { --vmap-name: 100px; } .vmap-row { grid-template-columns: 92px minmax(0, 1fr); } .vmap-axis { margin-left: 100px; } }

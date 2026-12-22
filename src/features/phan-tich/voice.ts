@@ -1,6 +1,6 @@
 // Chế độ Giọng hát mộc (thu giọng không có nhạc): đoán tông và nhịp từ chính các nốt hát, gợi ý hợp âm đệm.
 import { chordName, type Chord } from './chords';
-import { detectKeys, type Key } from './key';
+import { detectKeys, type Key } from '../../lib/key';
 import type { Melody, MNote } from './melody';
 import { detectTempo, type Tempo } from './tempo';
 

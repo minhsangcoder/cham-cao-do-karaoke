@@ -4,7 +4,7 @@ export interface PianoProps {
   from: number; to: number;          // số MIDI, nên bắt đầu và kết thúc bằng phím trắng
   highlight?: number[];               // phím tô sáng (ví dụ nốt của hợp âm)
   marks?: Record<number, 'ok' | 'no' | 'ans'>;
-  labels?: 'sol' | 'both' | 'none';
+  labels?: 'sol' | 'abc' | 'both' | 'none';
   onPress?: (m: number) => void;      // mặc định chỉ phát tiếng
   silent?: boolean;
 }
@@ -15,7 +15,7 @@ export default function Piano({ from, to, highlight = [], marks = {}, labels = '
   const w = 100 / whites.length;
   const press = (m: number) => { if (!silent) playNote(m, 0, 1.2); onPress?.(m); };
   const cls = (m: number, base: string) => [base, highlight.includes(m) && 'hl', marks[m]].filter(Boolean).join(' ');
-  const label = (m: number) => labels === 'none' ? null : labels === 'sol' ? solName(m) : <>{solName(m)}<br />{noteName(m)}</>;
+  const label = (m: number) => labels === 'none' ? null : labels === 'sol' ? solName(m) : labels === 'abc' ? noteName(m) : <>{solName(m)}<br />{noteName(m)}</>;
   return (
     <div className="piano-wrap">
       <div className={'piano' + (whites.length > 10 ? ' wide' : '')}>
