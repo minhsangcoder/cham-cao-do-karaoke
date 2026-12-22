@@ -27,14 +27,12 @@ export default function DuetSession({ p, name, mode, setMode, opts, onBack }: Pr
   return (
     <>
       <section className="card stack">
-        <div className="row">
-          <h2>Song ca: {name}</h2>
+        <div className="row between">
+          <h2>{name}</h2>
           <button type="button" className="btn-outline" disabled={singing} onClick={onBack}>Chọn bài khác</button>
         </div>
-        <div className="seg" role="group" aria-label="Cách so sánh">{seg('live', 'Vừa hát vừa so sánh')}{seg('after', 'Hát xong so sánh')}</div>
-        <p className="small muted">
-          Đoạn hát: {fmt(p.start)} đến {fmt(p.end)}. {mode === 'live' ? 'Trong lúc hát, trang báo ngay bạn đang trùng hay lệch nốt ca sĩ.' : 'Trong lúc hát chỉ hiện nốt hai bên, hát xong mới chấm.'} Nên đeo tai nghe để micro không thu lẫn tiếng ca sĩ.
-        </p>
+        <div className="seg" role="group" aria-label="Cách so sánh">{seg('live', 'Vừa hát vừa so')}{seg('after', 'Hát xong mới so')}</div>
+        {!singing && <p className="small muted">Đoạn {fmt(p.start)} đến {fmt(p.end)}. Nhớ đeo tai nghe.</p>}
         <audio ref={audio} controls src={p.url} className={css.audio} />
         <div className="row">
           {singing
@@ -50,9 +48,11 @@ export default function DuetSession({ p, name, mode, setMode, opts, onBack }: Pr
         {d.out && <Review o={d.out} p={p} keyFree={opts.keyFree} />}
       </div>
 
-      <DuetLive mode={mode} singing={singing} singer={singing ? d.live.singer : null} you={singing ? d.live.you : null}
-        singerKey={p.key} userKey={d.out?.userKey ?? d.live.userKey}
-        match={singing ? d.live.match : null} both={d.live.both} name={d.live.name} oct={d.live.oct} />
+      <div className="stack" hidden={!!d.out && !singing}>{/* hát xong thì nhường chỗ cho kết quả */}
+        <DuetLive mode={mode} singing={singing} singer={singing ? d.live.singer : null} you={singing ? d.live.you : null}
+          singerKey={p.key} userKey={d.out?.userKey ?? d.live.userKey}
+          match={singing ? d.live.match : null} both={d.live.both} name={d.live.name} oct={d.live.oct} />
+      </div>
 
       {d.out && <ComparePhrases r={d.out.res} off={p.start} tol={opts.tol} />}
     </>

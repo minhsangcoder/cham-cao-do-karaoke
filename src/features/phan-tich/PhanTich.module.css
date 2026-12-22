@@ -1,5 +1,4 @@
 /* Mục Phân tích bài hát */
-.range { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .player { position: sticky; top: 8px; z-index: 3; display: grid; gap: 8px; box-shadow: var(--shadow-lg); }
 .audio { width: 100%; }
 .roll { height: 300px; }

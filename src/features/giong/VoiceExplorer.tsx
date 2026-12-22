@@ -19,22 +19,20 @@ export default function VoiceExplorer() {
   return (
     <div className="stack">
       <div className="card stack">
-        <p className="small muted">Bấm Bắt đầu rồi hát hoặc ngân một nốt bất kỳ. Bảng quãng giọng bên dưới nhảy theo nốt bạn hát. Hát lên xuống nhiều nốt thì trang đoán dần tông và loại giọng.</p>
-        <div className="seg" role="group" aria-label="Người đang hát">{g(null, 'Chưa chọn')}{g('nam', 'Nam')}{g('nu', 'Nữ')}</div>
         <div className="row">
-          {x.on ? <button type="button" className="btn-outline" onClick={x.stop}>Dừng</button> : <button type="button" className="btn-primary" onClick={x.start}>Bắt đầu</button>}
-          {x.notes.length > 0 && <button type="button" className="btn-outline" onClick={x.clear}>Xóa các nốt đã hát</button>}
+          <div className="seg" role="group" aria-label="Người đang hát">{g(null, 'Tất cả')}{g('nam', 'Nam')}{g('nu', 'Nữ')}</div>
+          {x.on ? <button type="button" className="btn-outline" onClick={x.stop}>Dừng</button> : <button type="button" className="btn-primary" onClick={x.start}>Bắt đầu hát</button>}
+          {x.notes.length > 0 && <button type="button" className="btn-outline" onClick={x.clear}>Xóa nốt đã hát</button>}
         </div>
         {x.err && <p className="error">{x.err}</p>}
         <div className={css.live} aria-live="off">
           <span className="tiny muted">{x.on ? 'Đang hát' : 'Micro đang tắt'}</span>
-          <b>{n == null ? '…' : nm(n)}</b>
+          <b data-on={n != null}>{n == null ? '–' : nm(n)}</b>
           <span className="small muted">{n == null ? ' ' : Math.abs(cents) <= 10 ? 'đúng nốt' : `${cents > 0 ? 'cao' : 'thấp'} hơn ${Math.abs(cents)} cent`}</span>
         </div>
         {n != null && (
           <p className="small">
-            {here.length ? <>Nốt này nằm trong quãng của: {here.map(({ v, comf }, i) => <span key={v.id}>{i > 0 && ', '}<b>{v.name}</b>{comf ? ' (vùng thoải mái)' : ''}</span>)}.</> : 'Nốt này nằm ngoài quãng thường gặp của các loại giọng đang hiện.'}
-            {' '}Một nốt thuộc nhiều loại giọng và nhiều tông, hát thêm nhiều nốt để đoán chắc hơn.
+            {here.length ? <>Nốt của: {here.map(({ v, comf }, i) => <span key={v.id}>{i > 0 && ', '}<b>{v.name}</b>{comf ? ' (vùng thoải mái)' : ''}</span>)}.</> : 'Nốt này nằm ngoài quãng thường gặp của các loại giọng đang hiện.'}
           </p>
         )}
         {why && <p className="small review-warn">{why}</p>}
@@ -48,7 +46,7 @@ export default function VoiceExplorer() {
             {sum.guess && <div className="stat key"><b>{sum.guess.best.name}</b><span>{sum.guess.best.en}{sum.guess.sure ? '' : ', chưa chắc'}</span></div>}
           </div>
           {sum.guess?.other && !gender && <p className="small muted">Nếu người hát là {sum.guess.other.gender === 'nu' ? 'nữ' : 'nam'} thì gần {sum.guess.other.name} hơn. Chọn Nam hoặc Nữ ở trên để lọc.</p>}
-          {sum.key && !sum.keySure && sum.alt && <p className="small muted">Tông cũng có thể là {sum.alt.name}. Hát trọn một câu hát quen thuộc thì đoán tông chuẩn hơn.</p>}
+          {sum.key && !sum.keySure && sum.alt && <p className="small muted">Tông cũng có thể là {sum.alt.name}.</p>}
         </div>
       )}
       <div className="card">

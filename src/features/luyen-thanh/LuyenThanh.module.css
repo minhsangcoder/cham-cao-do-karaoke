@@ -1,7 +1,8 @@
 /* Mục Luyện thanh */
 canvas.canvas { height: 300px; }
-.pair { display: flex; gap: 8px; }
-.pair > * { flex: 1; }
+.main { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 0 28px; }
+@media (max-width: 480px) { .main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .repRow { display: grid; grid-template-columns: 92px 1fr 44px; gap: 8px; align-items: center; }
 .repRow .bar { height: 10px; }
 .repRow > span:last-child { text-align: right; }

@@ -15,6 +15,7 @@ export const KEYS = {
   sfx: 'sfx-thu-vien',
   instrument: 'nhac-cu-tien-do',
   range: 'quang-giong',            // quãng giọng đo bằng micro: { low, high, t }
+  guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**
  * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
@@ -33,6 +34,7 @@ export const MERGE: Partial<Record<string, MergeRule>> = {
   [KEYS.music]: 'done',
   [KEYS.musicQuiz]: 'quiz',
   [KEYS.instrument]: 'quiz',
+  [KEYS.guide]: 'done',
   [KEYS.sing]: 'tries',
   [KEYS.ear]: 'tries',
 };

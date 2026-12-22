@@ -1,5 +1,6 @@
 /* Mục Giọng của bạn: đo quãng, loại giọng, gợi ý tông */
 .live { display: grid; justify-items: center; gap: 4px; padding: 16px; border-radius: var(--r-card); background: var(--card); }
-.live b { font-size: clamp(32px, 8vw, 48px); color: var(--accent); line-height: 1.1; }
+.live b { font-size: clamp(32px, 8vw, 48px); color: var(--accent); line-height: 1.1; transition: scale var(--mid) var(--ease); }
+.live b[data-on=true] { scale: 1.08; }
 .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 640px) { .fields { grid-template-columns: minmax(0, 1fr); } }

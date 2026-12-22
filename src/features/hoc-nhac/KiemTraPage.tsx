@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import { COURSE, LESSONS } from '../../content/nhac-ly';
 import { useRemoteVersion } from '../../lib/storage';
 import { getQuizProgress } from './progress';
-import { HOME, QUIZ_GROUP, quizPath } from './paths';
+import { HOME, quizPath } from './paths';
 import ProgressCard from './ProgressCard';
+import { HOC_NHAC } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 export default function KiemTraPage() {
@@ -14,13 +16,8 @@ export default function KiemTraPage() {
   const next = LESSONS.find(l => !p[l.id]?.done) ?? LESSONS[0];
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học nhạc</Link> · {QUIZ_GROUP.title}</p>
-        <h1>{COURSE.title}</h1>
-        <p className="muted">{COURSE.summary}</p>
-      </header>
-      <ProgressCard done={done} total={LESSONS.length} label="bài đã đạt" next={quizPath(next.id)}
-        note="Đạt khi bài kiểm tra đúng từ 70% trở lên. Đăng nhập thì tiến độ được lưu vào tài khoản." />
+      <PageHead title={COURSE.title} back={[[HOME, 'Học nhạc']]} guide={HOC_NHAC} />
+      <ProgressCard done={done} total={LESSONS.length} label="bài đã đạt" next={quizPath(next.id)} note={next.title} />
       <div className="grid-cards">
         {LESSONS.map((l, i) => {
           const s = p[l.id];
@@ -34,7 +31,6 @@ export default function KiemTraPage() {
           );
         })}
       </div>
-      <p className="small muted">Bài mới sẽ được bổ sung dần.</p>
     </div>
   );
 }

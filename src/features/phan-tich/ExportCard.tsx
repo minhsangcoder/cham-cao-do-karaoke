@@ -1,5 +1,6 @@
 // Thẻ Tách lớp và tải về: nghe/tải từng lớp nhạc AI đã tách (giọng, trống, bass, còn lại) và tải file MIDI.
 import { useEffect, useMemo } from 'react';
+import CardHead from '../../components/CardHead';
 import { noteName, toWav } from '../../lib/audio';
 import type { Stems } from '../../lib/separate';
 import { analysisTracks, buildMidi } from './midi';
@@ -10,7 +11,7 @@ const LABEL: Record<keyof Stems, [string, string]> = {
   vocals: ['Giọng hát', 'giong-hat'],
   drums: ['Trống', 'trong'],
   bass: ['Bass', 'bass'],
-  other: ['Còn lại (piano, guitar, dây, synth...)', 'con-lai'],
+  other: ['Còn lại', 'con-lai'],
 };
 
 /** Độ to (RMS) của mỗi lớp, tính theo % tổng, để biết lớp nào nổi trong bài. */
@@ -32,10 +33,7 @@ export default function ExportCard({ r, base }: { r: AnalyzeOutput; base: string
   const parts = [r.melody && (r.guide ? 'giai điệu đàn dẫn' : 'giai điệu'), r.bass && 'bass', r.chords.length && 'hợp âm'].filter(Boolean).join(', ');
   return (
     <div className="card stack">
-      <div>
-        <h2>Tách lớp và tải về</h2>
-        <p className="small muted">File MIDI gồm {parts}, theo nhịp {r.tempo.bpm} BPM. Mở bằng FL Studio, GarageBand, MuseScore... để xem nốt và sửa tiếp. Nốt do máy chép nên cần nghe lại và chỉnh.</p>
-      </div>
+      <CardHead title="Tách lớp và tải về" info={`File MIDI gồm ${parts}, theo nhịp ${r.tempo.bpm} BPM. Mở bằng FL Studio, GarageBand, MuseScore... để xem nốt và sửa tiếp. Nốt do máy chép nên cần nghe lại và chỉnh. AI chỉ tách được 4 lớp: piano, guitar, dây, synth nằm chung trong lớp Còn lại.`} />
       <a className={`btn btn-primary ${css.dl}`} href={midi} download={`${base}.mid`}>Tải file MIDI</a>
       {r.stems && urls && pct ? (
         <div className="stack tight">
@@ -52,10 +50,9 @@ export default function ExportCard({ r, base }: { r: AnalyzeOutput; base: string
               </li>
             ))}
           </ul>
-          <p className="tiny muted">AI chỉ tách được 4 lớp này. Các nhạc cụ khác (piano, guitar, dây, synth) nằm chung trong lớp Còn lại, trang chưa tự gọi tên từng nhạc cụ được.</p>
         </div>
       ) : (
-        <p className="small muted">Muốn tách riêng giọng, trống, bass để nghe và tải về, chọn ô "Tách lớp nhạc cụ bằng AI" rồi phân tích lại.</p>
+        <p className="small muted">Bật "Tách lớp nhạc cụ bằng AI" rồi phân tích lại để nghe riêng từng lớp.</p>
       )}
     </div>
   );

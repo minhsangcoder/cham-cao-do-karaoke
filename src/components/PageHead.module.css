@@ -1,0 +1,17 @@
+/* Đầu trang: tên mục và nút Hướng dẫn cùng hàng */
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.back { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.back a { text-decoration: none; padding: 4px 0; }
+.back a:first-child::before { content: "‹"; margin-right: 6px; }
+.back a + a::before { content: "/"; margin: 0 8px 0 4px; color: var(--border-light); }
+.back a:hover { color: var(--text); }
+.guide { position: relative; min-height: 36px; padding: 6px 14px 6px 10px; font-size: 13px; color: var(--muted-2); box-shadow: inset 0 0 0 1px var(--border); }
+.guide svg { width: 18px; height: 18px; }
+.guide:hover { color: var(--text); }
+.dot { position: absolute; top: 0; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--surface); }
+.dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--accent); animation: ping 1.4s var(--ease) 3; }
+@keyframes ping { to { scale: 2.6; opacity: 0; } }
+@media (max-width: 640px) {
+  .guide { width: 36px; padding: 0; }
+  .guide span { display: none; }
+}

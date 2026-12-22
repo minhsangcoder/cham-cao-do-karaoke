@@ -13,15 +13,15 @@ export default function RangeTest({ onDone }: { onDone: (low: number, high: numb
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- chỉ báo một lần khi vừa đo xong
   }, [t.phase]);
   const hint = {
-    idle: 'Đeo tai nghe hoặc ở chỗ yên tĩnh. Bấm Bắt đầu rồi cho phép dùng micro.',
-    low: 'Bước 1: hát "a" từ giọng nói bình thường, trượt xuống thấp dần. Giữ mỗi nốt khoảng nửa giây. Dừng ở nốt thấp nhất bạn vẫn ra tiếng rõ, không phải thì thào.',
-    high: 'Bước 2: hát "a" hoặc "u" trượt lên cao dần, giữ mỗi nốt khoảng nửa giây. Dừng khi bắt đầu phải gào hay đau cổ. Giọng óc (falsetto) vẫn tính.',
-    done: 'Đã đo xong. Muốn chắc hơn thì đo lại vài lần vào lúc giọng đã khởi động.',
+    idle: 'Ở chỗ yên tĩnh, mất khoảng 1 phút.',
+    low: 'Bước 1: hát "a" trượt xuống thấp dần, giữ mỗi nốt nửa giây.',
+    high: 'Bước 2: hát "a" hoặc "u" trượt lên cao dần. Dừng khi bắt đầu phải gào.',
+    done: 'Đã đo xong.',
   }[t.phase];
   return (
     <div className="card stack">
       <h2>Đo quãng giọng</h2>
-      <p className="small muted">{hint}</p>
+      <p className={t.phase === 'idle' ? 'small muted' : undefined}>{hint}</p>
       {(t.phase === 'low' || t.phase === 'high') && (
         <div className={css.live} aria-live="off">
           <span className="tiny muted">Đang nghe</span>

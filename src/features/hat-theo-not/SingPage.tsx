@@ -1,8 +1,12 @@
+// Trang Hát theo nốt: ra một nốt, nghe micro và chỉ kim lệch cent, giữ đúng đủ lâu thì tính đúng.
 import { useEffect, useRef, useState } from 'react';
 import { audioCtx, noteName, pc, playNote, solName, yin } from '../../lib/audio';
 import { KEYS, useStored } from '../../lib/storage';
 import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { HAT_NOT } from '../../content/huong-dan';
+import { burst } from '../../lib/fx';
 import { IconPlay } from '../../components/Icons';
+import PageHead from '../../components/PageHead';
 import css from './HatTheoNot.module.css';
 
 const VOICES = [
@@ -20,8 +24,10 @@ export default function SingPage() {
   const [micOn, setMicOn] = useState(false);
   const [cents, setCents] = useState<number | null>(null);
   const [hold, setHold] = useState(0);
-  const [msg, setMsg] = useState('Bấm Nốt mới để bắt đầu');
+  const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
+  const [good, setGood] = useState(false); // vừa hát đúng: chữ nảy lên
+  const big = useRef<HTMLDivElement>(null);
   const [stats, setStats] = useStored(KEYS.sing, { tries: 0, ok: 0, sumAbs: 0 });
 
   const st = useRef({ stream: null as MediaStream | null, an: null as AnalyserNode | null, raf: 0, hist: [] as number[], hold: 0, last: 0, done: false, target: null as number | null, anyOct: true, auto: true });
@@ -34,8 +40,8 @@ export default function SingPage() {
     let m: number;
     do { m = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && m === st.current.target);
     Object.assign(st.current, { target: m, done: false, hold: 0 });
-    setTarget(m); setHold(0); setStats(s => ({ ...s, tries: s.tries + 1 }));
-    setMsg(st.current.stream ? 'Hát nốt này' : 'Nghe xong thì bật micro rồi hát');
+    setTarget(m); setHold(0); setGood(false); setStats(s => ({ ...s, tries: s.tries + 1 }));
+    setMsg(st.current.stream ? 'Hát nốt này' : 'Bật micro rồi hát lại nốt này');
     playNote(m);
   }
 
@@ -57,6 +63,7 @@ export default function SingPage() {
       setMsg('Đúng rồi, giữ nguyên' + (oct ? ` (${oct > 0 ? 'cao' : 'thấp'} hơn ${Math.abs(oct)} quãng tám)` : ''));
       if (s.hold >= HOLD) {
         s.done = true; setStats(x => ({ ...x, ok: x.ok + 1, sumAbs: x.sumAbs + Math.abs(c) }));
+        setGood(true); burst(big.current);
         setMsg(`Chuẩn! Lệch ${c > 0 ? '+' : ''}${c} cent`);
         if (s.auto) setTimeout(() => { if (st.current.stream) newNoteRef.current(); }, 1200);
       }
@@ -92,22 +99,10 @@ export default function SingPage() {
   const left = cents == null ? 50 : Math.max(2, Math.min(98, 50 + cents / 2));
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Hát theo nốt</h1>
-        <p className="muted">Nghe một nốt, hát lại, kim sẽ chỉ bạn cao hay thấp bao nhiêu cent. Giữ trong ±20 cent đủ {HOLD} giây là tính đúng.</p>
-      </header>
-      <div className="grid2">
-        <div className="card stack">
-          <div><label htmlFor="hv">Giọng của bạn</label>
-            <select id="hv" value={voice.v} onChange={e => setVoice({ v: e.target.value })}>{VOICES.map(o => <option key={o.v} value={o.v}>{o.label}</option>)}</select></div>
-          <label className="check"><input type="checkbox" checked={onlyWhite} onChange={e => setOnlyWhite(e.target.checked)} />Chỉ nốt tự nhiên (Đô Rê Mi Fa Sol La Si)</label>
-          <label className="check"><input type="checkbox" checked={anyOct} onChange={e => setAnyOct(e.target.checked)} />Chấp nhận khác quãng tám</label>
-          <label className="check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} />Đúng rồi thì tự ra nốt mới</label>
-          <p className="small muted">Nên đeo tai nghe để micro không bắt tiếng đàn phát ra.</p>
-          {err && <p className="error">{err}</p>}
-        </div>
+      <PageHead title="Hát theo nốt" guide={HAT_NOT} />
+      <div className="grid2 play">
         <div className="card stack center">
-          <div className="big-note">{target == null ? '–' : solName(target)}<small>{target == null ? 'chưa có nốt' : noteName(target)}</small></div>
+          <div className="big-note" ref={big}>{target == null ? <span className="muted">♪</span> : solName(target)}<small>{target == null ? 'bấm Nốt mới' : noteName(target)}</small></div>
           <div className="row center">
             <button className="btn-primary" type="button" onClick={newNote}>Nốt mới</button>
             <button type="button" className="btn-play" aria-label="Nghe lại" disabled={target == null} onClick={() => target != null && playNote(target)}><IconPlay /></button>
@@ -118,11 +113,19 @@ export default function SingPage() {
             <div className={`row between tiny muted ${css.scale}`}><span>thấp 100 cent</span><span>đúng</span><span>cao 100 cent</span></div>
           </div>
           <div className="bar"><i style={{ width: Math.min(100, hold / HOLD * 100) + '%' }} /></div>
-          <p className="msg" aria-live="polite">{msg}</p>
+          <p key={good ? 'dung' : 'dang'} className={'msg' + (good ? ' good' : '')} aria-live="polite">{msg}</p>
+          {err && <p className="error">{err}</p>}
+        </div>
+        <div className="card stack">
+          <div><label htmlFor="hv">Giọng của bạn</label>
+            <select id="hv" value={voice.v} onChange={e => setVoice({ v: e.target.value })}>{VOICES.map(o => <option key={o.v} value={o.v}>{o.label}</option>)}</select></div>
+          <label className="check"><input type="checkbox" checked={onlyWhite} onChange={e => setOnlyWhite(e.target.checked)} />Chỉ nốt tự nhiên</label>
+          <label className="check"><input type="checkbox" checked={anyOct} onChange={e => setAnyOct(e.target.checked)} />Chấp nhận khác quãng tám</label>
+          <label className="check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} />Đúng thì tự ra nốt mới</label>
           <div className="stats">
             <div className="stat"><b>{stats.tries}</b><span>nốt đã ra</span></div>
             <div className="stat"><b>{stats.ok}</b><span>nốt hát đúng</span></div>
-            <div className="stat"><b>{stats.ok ? Math.round(stats.sumAbs / stats.ok) + ' cent' : '–'}</b><span>lệch TB khi đúng</span></div>
+            <div className="stat"><b>{stats.ok ? Math.round(stats.sumAbs / stats.ok) + ' cent' : '–'}</b><span>lệch TB</span></div>
           </div>
           <button type="button" className="btn-outline" onClick={() => setStats({ tries: 0, ok: 0, sumAbs: 0 })}>Xóa thống kê</button>
         </div>

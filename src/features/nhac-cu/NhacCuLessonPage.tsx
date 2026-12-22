@@ -7,6 +7,7 @@ import QuizRunner from '../hoc-nhac/QuizRunner';
 import InstrumentBlock from './InstrumentBlocks';
 import { getScores, recordScore, scoreId } from './progress';
 import { HOME, coursePath, lessonPath } from './paths';
+import PageHead from '../../components/PageHead';
 import css from './NhacCu.module.css';
 
 export default function NhacCuLessonPage() {
@@ -20,17 +21,14 @@ function LessonView({ khoa, bai }: { khoa?: string; bai?: string }) {
   const [, rerender] = useState(0);
   const course = COURSES.find(c => c.id === khoa);
   const idx = course ? course.lessons.findIndex(l => l.id === bai) : -1;
-  if (!course || idx < 0) return <div className="page"><h1>Không tìm thấy bài học</h1><Link className="btn" to={HOME}>Về Học chơi nhạc cụ</Link></div>;
+  if (!course || idx < 0) return <div className="page"><h1>Không tìm thấy bài học</h1><Link className="btn" to={HOME}>Về Học nhạc cụ</Link></div>;
   const lesson = course.lessons[idx], next = course.lessons[idx + 1], prevLesson = course.lessons[idx - 1];
   const id = scoreId(course.id, lesson.id), prev = getScores()[id];
 
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học chơi nhạc cụ</Link> · <Link to={coursePath(course.id)}>{course.title}</Link> · Bài {idx + 1}/{course.lessons.length} · {lesson.minutes} phút</p>
-        <h1>{lesson.title}</h1>
-        <p className="muted">{lesson.summary}{prev ? ` · Điểm cao nhất ${prev.best}/${prev.total}` : ''}</p>
-      </header>
+      <PageHead title={lesson.title} back={[[HOME, 'Học nhạc cụ'], [coursePath(course.id), course.title]]}
+        meta={`Bài ${idx + 1}/${course.lessons.length} · ${lesson.minutes} phút${prev ? ` · Điểm cao nhất ${prev.best}/${prev.total}` : ''}`} />
       <div className={`lesson-body ${css.body}`}>
         {lesson.blocks.map((b, i) => <InstrumentBlock key={i} b={b} />)}
         {!quiz ? (

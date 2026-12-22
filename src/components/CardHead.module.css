@@ -1,0 +1,10 @@
+/* Đầu thẻ có nút giải thích */
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.help { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.help svg { width: 20px; height: 20px; }
+.help:hover, .help[aria-expanded=true] { color: var(--text); }
+.right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.info { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--mid) var(--ease), opacity var(--mid); }
+.info[data-open=true] { grid-template-rows: 1fr; opacity: 1; }
+.info > div { overflow: hidden; }
+.info p { padding-top: 6px; max-width: 70ch; }

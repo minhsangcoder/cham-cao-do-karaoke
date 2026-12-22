@@ -1,0 +1,19 @@
+/* Thanh dưới đáy (điện thoại) */
+.bar { display: none; }
+@media (max-width: 896px) {
+  .bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--nav-mobile); box-shadow: 0 -1px 0 var(--line); }
+  .bar > * { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 6px 2px; border-radius: 12px; background: transparent; color: var(--muted); font: 600 11px/1.2 var(--font); letter-spacing: 0; text-decoration: none; }
+  .bar > *:hover { background: transparent; }
+  .bar svg { width: 24px; height: 24px; transition: translate var(--mid) var(--ease); }
+  .bar .on { color: var(--text); }
+  .bar .on svg { color: var(--accent); translate: 0 -1px; }
+}
+/* Danh sách mục trong ngăn kéo */
+.list { display: grid; gap: 4px; margin: 0 -8px; }
+.list a { display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 12px; text-decoration: none; }
+.list a:global(.active) { background: var(--card); }
+.list i { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--btn); }
+.list a:global(.active) i { background: var(--accent); color: var(--accent-ink); }
+.list svg { width: 22px; height: 22px; }
+.list b { display: block; font-size: 16px; }
+.list small { font-size: 13px; color: var(--muted); }

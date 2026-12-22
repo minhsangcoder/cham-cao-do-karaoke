@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { isBlack, noteName, playNote, solName } from '../../lib/audio';
 import { useResizeDraw } from '../../lib/canvas';
 import { fmt } from '../../lib/time';
+import CardHead from '../../components/CardHead';
 import Piano from '../../components/Piano';
 import { drawRoll, noteAt } from './draw';
 import type { Melody, MPhrase } from './melody';
@@ -28,26 +29,20 @@ export default function MelodyView({ m, t, off, seek, who }: Props) {
   const cur = m.phrases.findIndex(p => p.t0 - 0.3 <= t && t < p.t1 + 0.3);
   return (
     <div className="card stack">
-      <div>
-        <h2>{TITLE[who]}</h2>
-        <p className="small muted">
-          {who === 'dan'
-            ? 'Bản karaoke này có tiếng đàn chạy giai điệu, trang chép lại được các nốt dưới đây. Đây là ước lượng, có thể lẫn nốt của nhạc đệm.'
-            : 'Các nốt đã làm tròn về phím đàn gần nhất. Bấm Phát ở trình nghe phía trên để thanh nốt chạy theo; phím piano đang hát sẽ sáng vàng.'}
-        </p>
-      </div>
+      <CardHead title={TITLE[who]} info={who === 'dan'
+        ? 'Bản karaoke này có tiếng đàn chạy giai điệu, trang chép lại được các nốt dưới đây. Đây là ước lượng, có thể lẫn nốt của nhạc đệm.'
+        : 'Các nốt đã làm tròn về phím đàn gần nhất. Bấm phát ở trình nghe phía trên để thanh nốt chạy theo.'} />
       <canvas ref={ref} className={`chart ${css.roll}`} aria-label="Cuộn nốt giai điệu theo thời gian" />
       <p className={css.nowNote} aria-live="off">
         {now ? <><b>{solName(now.midi)}</b> {noteName(now.midi)}</> : <span className="muted">Chưa có nốt đang hát</span>}
       </p>
       <Piano from={whiteDown(m.low - 1)} to={whiteUp(m.high + 1)} highlight={lit} onPress={k => setPressed(k)} />
       <h3>Từng câu</h3>
-      <p className="small muted">Nút ▶ đàn lại câu đó bằng piano, bấm vào giờ để nghe đoạn đó trong bản gốc.</p>
       <ol className={css.phrases}>
         {m.phrases.map((p, i) => (
           <li key={i} className={i === cur ? css.cur : undefined}>
-            <button type="button" className={css.time} onClick={() => seek(p.t0)}>{fmt(p.t0 + off).replace(/\.\d$/, '')}</button>
-            <button type="button" className={css.playBtn} onClick={() => playPhrase(p)} aria-label="Đàn câu này">▶</button>
+            <button type="button" className={css.time} title="Nghe đoạn này trong bản gốc" onClick={() => seek(p.t0)}>{fmt(p.t0 + off).replace(/\.\d$/, '')}</button>
+            <button type="button" className={css.playBtn} onClick={() => playPhrase(p)} aria-label="Đàn câu này" title="Đàn lại câu này bằng piano">▶</button>
             <span className={css.noteRow}>
               {p.notes.map((n, j) => (
                 <span key={j} title={noteName(n.midi)} className={now === n ? css.on : undefined}>

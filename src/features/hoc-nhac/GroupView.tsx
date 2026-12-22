@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { GROUPS, itemsOf, lessonPath, type HocNhacGroup } from '../../content/hoc-nhac';
 import { getReadProgress } from './progress';
 import { HOME, SO_TAY, SO_TAY_INFO } from './paths';
+import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 export default function GroupView({ group }: { group: HocNhacGroup }) {
@@ -10,11 +11,7 @@ export default function GroupView({ group }: { group: HocNhacGroup }) {
   const gi = GROUPS.indexOf(group), items = itemsOf(group), prev = GROUPS[gi - 1], next = GROUPS[gi + 1];
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học nhạc</Link> · <Link to={SO_TAY}>{SO_TAY_INFO.short}</Link> · Phần {gi + 1}/{GROUPS.length}</p>
-        <h1>{group.title}</h1>
-        <p className="muted">{group.desc}</p>
-      </header>
+      <PageHead title={group.title} back={[[HOME, 'Học nhạc'], [SO_TAY, SO_TAY_INFO.short]]} meta={`Phần ${gi + 1}/${GROUPS.length} · ${items.length} bài`} />
       <div className={css.list}>
         {items.map(it => (
           <Link key={it.id} to={lessonPath(it)} className={`card hover ${css.item} ${read[it.id]?.done ? css.done : ''}`}>

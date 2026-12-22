@@ -1,0 +1,18 @@
+/* Menu bên trái (máy tính) */
+.side { background: var(--surface); border-radius: var(--r-card); padding: 18px 10px 12px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 0 10px; font-weight: 800; font-size: 18px; }
+.brand i { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); font-style: normal; }
+.nav { position: relative; isolation: isolate; overflow-y: auto; scrollbar-width: thin; }
+.nav p { margin: 14px 10px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.nav a { display: flex; align-items: center; gap: 12px; min-height: 38px; padding: 6px 10px; border-radius: var(--r-card); text-decoration: none; color: var(--muted-2); font-size: 14px; transition: color var(--fast), background-color var(--fast); }
+.nav a svg { width: 20px; height: 20px; flex: none; transition: scale var(--mid) var(--ease), color var(--fast); }
+.nav a:hover { color: var(--text); }
+.nav a:hover svg { scale: 1.15; }
+.nav a:global(.active) { color: var(--text); font-weight: 700; background: var(--card); }
+.nav a:global(.active) svg { color: var(--accent); }
+@supports (anchor-name: --a) {
+  .nav { anchor-scope: --nav-on; }
+  .nav a:global(.active) { anchor-name: --nav-on; background: transparent; }
+  .nav::before { content: ""; position: absolute; z-index: -1; position-anchor: --nav-on; top: anchor(top); left: anchor(left); right: anchor(right); bottom: anchor(bottom); border-radius: var(--r-card); background: var(--card); transition: inset var(--mid) var(--ease); }
+}
+@media (max-width: 896px) { .side { display: none; } }

@@ -1,5 +1,6 @@
 // Chuỗi combo và nhạc ngắn làm từ tiếng đang chỉnh: nghe thử, tải từng file hoặc tải cả bộ ZIP.
 import { useState } from 'react';
+import CardHead from '../../components/CardHead';
 import { COMBO_COUNT, seriesFiles } from './pack';
 import type { SfxParams } from './params';
 import { JINGLES, renderCombo, renderJingle } from './sequence';
@@ -25,11 +26,7 @@ export default function SeriesPanel({ p, sr, bits, name }: Props) {
 
   return (
     <section className="card stack">
-      <h3>Chuỗi combo và nhạc ngắn</h3>
-      <p className="small muted">
-        Dùng tiếng đang chỉnh làm "nhạc cụ". Chuỗi combo gồm {COMBO_COUNT} tiếng cao dần theo gam ngũ cung (ăn liền nhiều lần thì phát lần lượt combo-1, combo-2...).
-        Nhạc ngắn dùng cho lúc qua màn, được sao hay thua. Tiếng ngắn, trong (chuông, mộc cầm, sin) nghe hợp nhất.
-      </p>
+      <CardHead title="Chuỗi combo và nhạc ngắn" info={`Dùng tiếng đang chỉnh làm "nhạc cụ". Chuỗi combo gồm ${COMBO_COUNT} tiếng cao dần theo gam ngũ cung. Nhạc ngắn dùng cho lúc qua màn, được sao hay thua. Tiếng ngắn, trong (chuông, mộc cầm, sin) nghe hợp nhất.`} />
       <div className="row">
         <button type="button" onClick={() => playSamples(chain(renderCombo(p, COMBO_COUNT, sr), sr), sr)}>Nghe chuỗi combo</button>
         <select className={css.jingle} aria-label="Chọn nhạc ngắn" value={jingle} onChange={e => setJingle(e.target.value)}>

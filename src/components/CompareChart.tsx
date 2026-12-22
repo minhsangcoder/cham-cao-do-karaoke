@@ -3,8 +3,12 @@ import { useRef } from 'react';
 import { noteName } from '../lib/audio';
 import { fitCanvas, useResizeDraw } from '../lib/canvas';
 import { fmt } from '../lib/time';
+import Legend from './Legend';
 import type { CompareResult } from '../lib/compare';
 import { HOP } from '../lib/compare';
+
+/** Chú thích màu của biểu đồ. */
+export const CompareLegend = () => <Legend items={[['you', 'Hát đúng'], ['bad', 'Lệch'], ['off', 'Không hát'], ['lineAlt', 'Giọng bạn'], ['lineOff', 'Giọng ca sĩ']]} />;
 
 interface Props { res: CompareResult; singer: Float32Array; user: Float32Array; off: number }
 

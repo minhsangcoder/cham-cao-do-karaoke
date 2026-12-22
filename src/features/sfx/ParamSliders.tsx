@@ -37,7 +37,6 @@ export default function ParamSliders({ p, onChange, onReset }: Props) {
                 value={toPos(s, p[s.key])}
                 onChange={e => onChange(s.key, fromPos(s, +e.target.value))}
               />
-              <p className="tiny muted">{s.hint}</p>
             </div>
           ))}
         </section>

@@ -33,6 +33,10 @@
 /* Nút Nghe trong câu hỏi: màu nhấn để dễ thấy là bấm được */
 .listen svg { width: 18px; height: 18px; }
 .choice button.right { background: var(--accent); color: var(--accent-ink); }
+.choice button:disabled { opacity: 1; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: 0.45; }
+.choice button.wrong { animation: lac 0.36s; }
+@keyframes lac { 20% { translate: -6px; } 45% { translate: 6px; } 70% { translate: -3px; } }
 .choice button.wrong { background: var(--wrong-bg); color: var(--negative); }
 .feedback { font-weight: 600; }
 .feedback span { font-weight: 400; }

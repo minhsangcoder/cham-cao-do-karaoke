@@ -21,10 +21,7 @@ export default function PlaybackNotes({ title, src, voicesAt, sungAt, chordAt, k
   const sung = useMemo(() => sungAt?.(coarse) ?? [], [sungAt, coarse]);
   return (
     <div className="card stack">
-      <div>
-        <h2>{title}</h2>
-        <p className="small muted">Bấm phát, phím đàn sáng theo nốt ở đúng giây đang nghe. Kéo thanh thời gian để nhảy tới đoạn khác.</p>
-      </div>
+      <h2>{title}</h2>
       <audio ref={audio} controls src={src} className="live-audio" />
       <LiveNotes voices={voicesAt(t)} sung={sung} chord={chordAt?.(t) ?? null} keyName={keyName} tonic={tonic} hint={hint} />
     </div>

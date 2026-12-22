@@ -2,6 +2,7 @@
 // chọn xem bằng đàn piano C2–C7 hoặc bảng quãng giọng; phím sáng theo nốt đang hát (tối đa 2 giọng, 2 màu) và nốt hợp âm.
 import { useEffect, useRef, useState } from 'react';
 import { noteName, solName } from '../lib/audio';
+import Legend, { type Mark } from './Legend';
 import Piano from './Piano';
 import VoiceMap from './VoiceMap';
 
@@ -61,11 +62,12 @@ export default function LiveNotes({ voices, sung = [], chord, keyName, tonic, on
       {view === 'piano'
         ? <div className="live-piano"><Piano from={LO} to={HI} highlight={lit} marks={marks} labels={labels} /></div>
         : <VoiceMap live={a} live2={b} only={only} user={range ? { ...range, label: 'Đã hát' } : null} />}
-      <p className="tiny muted">
-        {voices.length > 1 ? `Cam: ${voices[0].label.toLowerCase()}. Xanh: ${voices[1].label.toLowerCase()}. ` : voices.length ? `Phím ${alt ? 'xanh' : 'cam'}: nốt đang hát. ` : ''}
-        {chord ? 'Phím nhạt: nốt của hợp âm đang vang. ' : sung.length ? 'Phím nhạt: các nốt đã hát. ' : ''}
-        {showKey && tonic != null ? 'Viền cam: nốt chủ của tông. ' : ''}{hint}
-      </p>
+      <Legend items={[
+        ...voices.map((v, i): [Mark, string] => [(i > 0) !== !!alt ? 'alt' : 'you', v.label]),
+        chord ? ['soft', 'Nốt của hợp âm'] : sung.length > 0 && ['soft', 'Đã hát'],
+        showKey && tonic != null && view === 'piano' && ['ring', 'Nốt chủ của tông'],
+      ]} />
+      {hint && <p className="tiny muted">{hint}</p>}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { LESSONS } from '../../content/nhac-ly';
 import { useRemoteVersion } from '../../lib/storage';
 import { getQuizProgress, recordQuiz } from './progress';
 import { HOME, QUIZ, QUIZ_GROUP, quizPath } from './paths';
+import PageHead from '../../components/PageHead';
 import BlockView from './LessonBlocks';
 import QuizRunner from './QuizRunner';
 
@@ -24,11 +25,8 @@ function LessonView({ id }: { id?: string }) {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học nhạc</Link> · <Link to={QUIZ}>{QUIZ_GROUP.title}</Link> · Bài {idx + 1}/{LESSONS.length} · {lesson.minutes} phút</p>
-        <h1>{lesson.title}</h1>
-        <p className="muted">{lesson.summary}{prev ? ` · Điểm cao nhất ${prev.best}/${prev.total}` : ''}</p>
-      </header>
+      <PageHead title={lesson.title} back={[[HOME, 'Học nhạc'], [QUIZ, QUIZ_GROUP.title]]}
+        meta={`Bài ${idx + 1}/${LESSONS.length} · ${lesson.minutes} phút${prev ? ` · Điểm cao nhất ${prev.best}/${prev.total}` : ''}`} />
       <div className="lesson-body">
         {lesson.blocks.map((b, i) => <BlockView key={i} b={b} />)}
         {!quiz ? (

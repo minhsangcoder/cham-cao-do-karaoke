@@ -1,0 +1,68 @@
+/* Hiệu ứng dùng chung: chuyển trang, bấm nút, nhóm nút trượt, công tắc, số liệu hiện ra.
+   Nguyên tắc: chuyển động để báo "đã bấm", "vừa đổi", "vừa có kết quả", không chạy lặp lại khi người dùng đang đọc.
+   Máy bật "giảm chuyển động" thì tắt hết (cuối file). */
+
+/* Mở trang, hiện kết quả: từng khối nổi lên nối tiếp nhau */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.page > * { animation: rise 0.42s var(--ease) backwards; }
+.page > :nth-child(2) { animation-delay: 0.05s; }
+.page > :nth-child(3) { animation-delay: 0.1s; }
+.page > :nth-child(n + 4) { animation-delay: 0.15s; }
+
+/* Nút: nổi nhẹ khi rê chuột, lún xuống khi bấm (vòng sóng ở lib/fx.ts) */
+button, .btn { transition: background-color var(--fast), color var(--fast), box-shadow var(--fast), scale var(--mid) var(--ease); }
+button:not(:disabled):active, .btn:active { scale: 0.95; transition-duration: 0.06s; }
+.btn-primary:not(:disabled):hover, .btn-play:not(:disabled):hover { box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 38%, transparent); }
+.btn-play:not(:disabled):hover { scale: 1.06; }
+.btn-play:not(:disabled):active { scale: 0.92; }
+.card.hover { transition: background-color var(--fast), translate var(--mid) var(--ease), box-shadow var(--mid), scale var(--mid) var(--ease); }
+.card.hover:hover { translate: 0 -3px; }
+.card.hover:active { translate: 0; scale: 0.985; }
+
+/* Vòng sóng lan từ chỗ bấm: lớp phủ do lib/fx.ts tạo ra rồi tự xóa */
+.fx-ripple { position: fixed; z-index: 90; overflow: hidden; pointer-events: none; }
+.fx-ripple i { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.22; animation: ripple 0.55s ease-out forwards; }
+@keyframes ripple { from { transform: scale(0); } to { transform: scale(1); opacity: 0; } }
+.fx-note { position: fixed; z-index: 91; pointer-events: none; font-weight: 800; color: var(--accent); }
+
+/* Nhóm nút chọn một: viên trắng trượt từ ô cũ sang ô mới. Trình duyệt chưa có anchor positioning thì chỉ đổi màu. */
+@supports (anchor-name: --a) and (anchor-scope: --a) {
+  .seg { anchor-scope: --seg-on; }
+  .seg button[aria-pressed=true] { anchor-name: --seg-on; background: transparent; }
+  .seg::before {
+    content: ""; position: absolute; z-index: -1; position-anchor: --seg-on;
+    top: anchor(top); left: anchor(left); right: anchor(right); bottom: anchor(bottom);
+    border-radius: var(--pill); background: var(--text); transition: inset var(--mid) var(--ease);
+  }
+}
+
+/* Công tắc bật tắt thay cho ô vuông */
+.check input[type=checkbox] { appearance: none; flex: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: var(--pill); background: var(--border); cursor: pointer; transition: background-color var(--mid); }
+.check input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--pill); background: #fff; transition: translate var(--mid) var(--ease), width var(--fast); }
+.check input[type=checkbox]:active::after { width: 22px; }
+.check input[type=checkbox]:checked { background: var(--accent); }
+.check input[type=checkbox]:checked::after { translate: 16px; }
+.check input[type=checkbox]:checked:active::after { translate: 12px; }
+.check input[type=checkbox]:disabled { opacity: 0.5; cursor: default; }
+
+/* Ô số liệu lần lượt hiện khi có kết quả */
+.stat { animation: rise 0.4s var(--ease) backwards; }
+.stat:nth-child(2) { animation-delay: 0.07s; }
+.stat:nth-child(3) { animation-delay: 0.14s; }
+.stat:nth-child(n + 4) { animation-delay: 0.21s; }
+.bar > i { transition: width 0.5s var(--ease); }
+
+/* Phím đàn: lún khi bấm, đúng thì nảy lên, sai thì lắc */
+.piano button { transition: background-color 0.09s, translate 0.09s; }
+.piano button:active { scale: none; translate: 0 3px; }
+.piano .no { animation: shake 0.36s; }
+.msg.good { animation: pop 0.45s var(--ease); color: var(--accent); }
+@keyframes shake { 20% { translate: -5px; } 45% { translate: 5px; } 70% { translate: -3px; } }
+@keyframes pop { 0% { scale: 0.8; } 55% { scale: 1.12; } }
+
+/* Khối mở ra (components/More, CardHead, thẻ dòng nhạc): trượt xuống thay vì bật ra ngay */
+details > :not(summary) { animation: rise 0.32s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}

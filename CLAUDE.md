@@ -3,10 +3,12 @@
 Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, HashRouter, deploy GitHub Pages khi đẩy lên `main` (`.github/workflows/deploy.yml`). Mọi xử lý âm thanh chạy trên trình duyệt. Đọc file này trước, chỉ mở file khác khi cần sửa đúng chỗ đó.
 
 ## Bản đồ thư mục
-- `src/sections.tsx`: **danh sách mục** (menu + đường dẫn + trang, tải lười). Cũng chứa chuyển hướng link cũ.
-- `src/App.tsx`: khung web (menu, vùng nội dung, chân trang). Ít khi cần sửa.
+- `src/sections.tsx`: **danh sách mục** theo 4 nhóm `GROUPS` (Bài hát, Luyện tập, Học, Công cụ), dùng chung cho menu, Trang chủ và đường dẫn. `HOME` là Trang chủ (`/`). Cũng chứa chuyển hướng link cũ.
+- `src/App.tsx`: khung web (ghép `SideNav`, vùng nội dung, `MobileNav`). Ít khi cần sửa.
+- `src/fx.css` + `src/lib/fx.ts`: **toàn bộ hiệu ứng** (sóng khi bấm, trang trượt lên, viên trắng của `.seg`, công tắc, nốt nhạc bay). `burst(phanTu)` gọi khi người dùng làm đúng. Tự tắt khi máy bật giảm chuyển động.
 - `src/features/<muc>/`: **mỗi mục một thư mục**, tự chứa trang, phần xử lý và CSS riêng (`<Muc>.module.css`). Sửa một mục thì chỉ cần mở thư mục đó.
-  - `cham-bai/` (`/`): `ScorePage` (form), `PitchChart`, `PhraseTable`, `HistoryTable`, `ListenCard` (nghe lại, đàn sáng theo nốt), `advice.ts` (lời nhận xét).
+  - `trang-chu/` (`/`): `HomePage` (ô các mục theo nhóm, mục mới dùng lấy từ `lib/recent.ts`).
+  - `cham-bai/` (`/cham-bai`): `ScorePage` (form), `PitchChart`, `PhraseTable`, `HistoryTable`, `ListenCard` (nghe lại, đàn sáng theo nốt), `advice.ts` (lời nhận xét).
   - `so-voi-ca-si/` (`/ca-si`): `SingerPage` (form), `runCompare.ts` (cả quy trình), `ResultCard`, `ListenCard` (nghe lại, nốt bạn và nốt ca sĩ 2 màu). Phần so nốt dùng chung với Song ca: `lib/compare.ts`, `lib/compareReview.ts`, `components/CompareChart`, `components/ComparePhrases`.
   - `song-ca/` (`/song-ca`): hát cùng lúc với bản ca sĩ, 2 chế độ (vừa hát vừa so, hát xong so). `SongCaPage` (form), `prepare.ts` (lấy giọng ca sĩ, đo nốt, tông), `useDuet.ts` (phát file + micro, ghi nốt theo giây, cuối bài chấm), `match.ts` (trùng tên nốt / cả quãng tám), `review.ts`; giao diện `DuetSession`, `DuetLive` (2 bảng nốt), `DuetResult`.
   - `phan-tich/` (`/phan-tich`): Phân tích bài hát (bản ca sĩ hát, karaoke, hoặc giọng hát mộc). `AnalyzePage` (form), `runAnalyze.ts` (cả quy trình), `spectrum.ts` (chroma, onset, độ lệch dây), `tempo.ts` (BPM), tông ở `lib/key.ts`, `chords.ts` (hợp âm), `melody.ts` (chép giai điệu), `midi.ts` (xuất MIDI), `summary.ts` (câu nhận xét), `voice.ts` (giọng mộc: tông, nhịp, gợi ý hợp âm), `voiceReview.ts` (nhận xét khung giai điệu + chữ chép hỏi AI), `playback.ts` (đàn thử giai điệu kèm hợp âm); giao diện `SummaryCard`, `MelodyView` (cuộn nốt + piano), `ChordView`, `ExportCard` (tải lớp đã tách, MIDI), `VoiceTypeCard` (đoán loại giọng), `KeyFitNote` (tông hợp giọng theo quãng đã đo), `LiveCard` (đàn sáng theo giây đang phát, karaoke thì nốt hợp âm).
@@ -18,8 +20,9 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `kien-thuc/` (`/kien-thuc`): `KnowledgePage` (2 chủ đề: dòng nhạc, loại giọng `?chu-de=giong`), `GenreCard`, `VoiceTypes` (phần loại giọng), `search.ts` (tìm không dấu), `sort.ts` (sắp xếp theo năm `start` hoặc tên).
   - `sfx/` (`/sfx`): tạo tiếng hiệu ứng cho game. `params.ts` khai báo mọi thông số (thanh trượt đọc từ đây), `synth.ts` tạo tiếng từng mẫu, `presets.ts` các kiểu tiếng có sẵn (nhóm hành động / puzzle), `sequence.ts` chuỗi combo và nhạc ngắn, `pack.ts` + `zip.ts` tải cả bộ ZIP, `wav.ts` xuất WAV, `useSfxEditor.ts` trạng thái trang, `library.ts` thư viện đã lưu (khóa `sfx-thu-vien`); giao diện `SfxPage`, `ParamSliders`, `WaveView`, `SeriesPanel`, `SfxLibrary`.
   - `rieng-tu/` (`/rieng-tu`): chính sách quyền riêng tư.
-- `src/components/`: thành phần dùng chung nhiều mục: `Piano`, `FileDrop`, `Account` (menu tài khoản), `Settings` (ô Cài đặt trong menu đó), `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe), `VoiceMap` (bản đồ loại giọng trên piano), `LiveNotes` (xem nốt trực tiếp: đàn C2–C7 hoặc bảng quãng, 2 giọng 2 màu, nốt hợp âm), `PlaybackNotes` (trình phát file + LiveNotes theo giây đang phát).
+- `src/components/`: thành phần dùng chung nhiều mục. Khung trang: `PageHead` (tên trang + nút Hướng dẫn), `GuidePanel` (nội dung hướng dẫn), `Sheet` (ngăn kéo: trượt từ phải, điện thoại thì từ dưới lên), `CardHead` (tên thẻ + dấu ? mở giải thích), `More` (Tùy chọn thêm), `EmptyResult` (chỗ chờ kết quả), `Legend` (chú giải màu), `CountUp` (số đếm lên), `SideNav`, `MobileNav`. Còn lại: `Piano`, `FileDrop`, `Account` (menu tài khoản), `Settings` (ô Cài đặt trong menu đó), `Icons`, `StepProgress` (thanh tiến trình xử lý file), `DevBar` (thanh lệch cent trong bảng), `TolSelect` (ô độ khắt khe), `VoiceMap` (bản đồ loại giọng trên piano), `LiveNotes` (xem nốt trực tiếp: đàn C2–C7 hoặc bảng quãng, 2 giọng 2 màu, nốt hợp âm), `PlaybackNotes` (trình phát file + LiveNotes theo giây đang phát).
 - `src/content/`: **nội dung dạng dữ liệu**, không có giao diện, mỗi mục một thư mục con.
+  - `huong-dan/`: **hướng dẫn sử dụng từng mục** (`bai-hat.ts`, `luyen-tap.ts`, `hoc.ts`), kiểu `Guide` ở `types.ts`.
   - `nhac-ly/`: bài Nhạc lý căn bản (`lessons/*.ts`, `index.ts`, `types.ts`), hiện trong nhóm Kiểm tra nhạc lý.
   - `hoc-nhac/`: tên và thứ tự 7 nhóm sổ tay (`index.ts`); `muc.gen.ts` là file sinh tự động. `bai-tap/`: bài tập và câu hỏi của từng bài sổ tay, mỗi phần một file, soạn bằng `chon()` / `bam()` ở `tao.ts` (đáp án đúng đặt đầu, lúc hiện tự xáo).
   - `nhac-cu/`: khóa Piano (`piano/`) và Guitar (`guitar/`), mỗi bài một file, thứ tự ở `index.ts` của từng khóa. Kiểu ở `types.ts` (thêm khối `chords`, `tab`, `staff`). `tao.ts`: `chon`/`bam` cho câu hỏi, `nghe` câu hỏi có tiếng, `notes`/`quat`/`tiet`/`rai` tạo âm thanh guitar. Thế bấm hợp âm ở `guitar/hop-am.ts`.
@@ -38,16 +41,18 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 `public/hoc-nhac/index.html` (khoảng 200 KB), `src/content/hoc-nhac/muc.gen.ts`, `package-lock.json`, `dist/`, file ảnh/video. Muốn đổi nội dung sổ tay Học nhạc: sửa web gốc rồi chạy lại `python3 scripts/hoc-nhac/import.py <web-goc.html>`, không sửa tay file sinh ra.
 
 ## Làm việc thường gặp
-- **Thêm mục mới**: tạo `src/features/<muc>/<Ten>Page.tsx` (export default) và `<Muc>.module.css`, thêm icon vào `components/Icons.tsx` nếu cần, thêm một dòng vào `SECTIONS` trong `src/sections.tsx`.
+- **Thêm mục mới**: tạo `src/features/<muc>/<Ten>Page.tsx` (export default) và `<Muc>.module.css`, thêm icon vào `components/Icons.tsx` nếu cần, thêm một dòng vào nhóm hợp nhất trong `GROUPS` ở `src/sections.tsx` (`short` là câu ngắn dưới tên ở Trang chủ), viết hướng dẫn trong `content/huong-dan/` rồi mở đầu trang bằng `<PageHead title guide />`.
 - **Thêm bài Nhạc lý (có kiểm tra)**: tạo file trong `src/content/nhac-ly/lessons/` theo kiểu `Lesson` (`content/nhac-ly/types.ts`), thêm vào `LESSONS` ở `content/nhac-ly/index.ts`. Bài tự hiện trong nhóm Kiểm tra nhạc lý.
 - **Thêm dòng nhạc**: thêm vào mảng `genres` trong file nước đó ở `src/content/kien-thuc/`, nhớ điền `start` (năm ra đời) để sắp xếp đúng.
 - **Lưu dữ liệu người dùng**: thêm khóa vào `KEYS` trong `lib/storage.ts` (tự đồng bộ khi đăng nhập), chọn cách gộp trong `MERGE` nếu là tiến độ. Dùng `useStored` / `useStoredList`. **Không đổi tên khóa cũ** (mất dữ liệu người dùng).
 - **Đổi đường dẫn**: giữ link cũ chạy được bằng một chuyển hướng trong `HIDDEN_ROUTES` (`sections.tsx`), như `/hoc` → `/hoc-nhac/kiem-tra`.
 - **Cần micro**: dùng `openMic()` / `closeMic()` / `MIC_ERROR` ở `lib/mic.ts`, không gọi `getUserMedia` trực tiếp.
 - **Phát nốt**: dùng `playNote`, `audioCtx` ở `lib/audio.ts`, không tạo AudioContext mới.
+- **Thêm hiệu ứng**: viết trong `fx.css`, dùng `--ease`, `--fast`, `--mid`, và nhớ phần `prefers-reduced-motion` ở cuối file.
 - **Vẽ canvas**: dùng `fitCanvas` / `useResizeDraw` ở `lib/canvas.ts`; viết hàm vẽ thuần (nhận canvas + dữ liệu) tách khỏi component.
 
 ## Quy ước
+- **Ít chữ trên màn hình** (chủ web chọn): trang chỉ có nút, ô nhập và kết quả. Cách dùng, giải thích, mẹo thì để trong `content/huong-dan/`; cách đọc một thẻ kết quả thì để trong `info` của `CardHead`. Tùy chọn ít dùng cho vào `More`. Chỉ giữ trên trang câu người dùng cần biết ngay lúc bấm (ví dụ sắp tải 180 MB).
 - Chữ trên giao diện và chú thích code viết tiếng Việt, câu đầy đủ, dễ hiểu cho người mới. Mỗi file mở đầu bằng một dòng chú thích nói file làm gì.
 - Mỗi file nên dưới khoảng 200 dòng. Trang chỉ ghép các phần; logic không cần giao diện để trong file `.ts` riêng (hook `useXxx.ts`, `advice.ts`, `draw.ts`...), phần giao diện lớn tách thành component cùng thư mục.
 - Thứ chỉ một mục dùng thì để trong thư mục mục đó. Hai mục trở lên dùng thì chuyển lên `components/` hoặc `lib/`.

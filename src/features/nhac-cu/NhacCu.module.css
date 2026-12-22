@@ -34,7 +34,5 @@
 .head { fill: var(--accent); }
 .noteName { fill: var(--muted-2); font: 600 10px var(--font); text-anchor: middle; }
 
-/* Thân bài: nút nghe nổi rõ trên nền thẻ, biểu tượng phát cỡ vừa */
-.body button:not([class]) { background: var(--card); }
-.body button:not([class]):hover { background: var(--card-hover); }
+/* Thân bài: biểu tượng phát cỡ vừa */
 .body button > svg:first-child { width: 18px; height: 18px; flex: none; }

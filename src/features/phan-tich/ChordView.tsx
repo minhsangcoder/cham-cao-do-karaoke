@@ -2,6 +2,7 @@
 import { playNote } from '../../lib/audio';
 import { useEffect, useRef, useState } from 'react';
 import { fmt } from '../../lib/time';
+import CardHead from '../../components/CardHead';
 import Piano from '../../components/Piano';
 import { voicing, type Chord } from './chords';
 import type { Melody } from './melody';
@@ -30,12 +31,9 @@ export default function ChordView({ chords, progression, t, off, seek, melody }:
   }, [idx]);
   return (
     <div className="card stack">
-      <div>
-        <h2>{melody ? 'Gợi ý hợp âm đệm' : 'Hợp âm'}</h2>
-        <p className="small muted">{melody
-          ? 'Mỗi ô nhịp trang chọn một hợp âm trong tông chứa nhiều nốt bạn hát nhất. Đây chỉ là một cách đệm để bắt đầu, bạn đổi hợp âm khác cũng được.'
-          : 'Trang đoán hợp âm theo từng nhịp, chỉ phân biệt hợp âm trưởng và thứ. Đây là ước lượng để bạn đệm thử, chỗ chuyển hợp âm nhanh có thể sai.'}</p>
-      </div>
+      <CardHead title={melody ? 'Gợi ý hợp âm đệm' : 'Hợp âm'} info={melody
+        ? 'Mỗi ô nhịp trang chọn một hợp âm trong tông chứa nhiều nốt bạn hát nhất. Đây chỉ là một cách đệm để bắt đầu, bạn đổi hợp âm khác cũng được.'
+        : 'Trang đoán hợp âm theo từng nhịp, chỉ phân biệt hợp âm trưởng và thứ. Đây là ước lượng để bạn đệm thử, chỗ chuyển hợp âm nhanh có thể sai.'} />
       {melody && <button type="button" className={`btn-primary ${css.dl}`} onClick={toggle}>{stop ? 'Dừng' : 'Đàn thử giai điệu kèm hợp âm'}</button>}
       {progression.length > 0 && (
         <div className="stack tight">
