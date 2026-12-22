@@ -1,12 +1,11 @@
 // Cả quy trình So với ca sĩ: lấy giọng bạn, lấy giọng ca sĩ (3 cách), đo cao độ, căn thời gian và chấm từng nốt.
 import { PitchCore } from '../../lib/pitchCore.js';
 import { decodeFile, toWav } from '../../lib/audio';
-import { compare, subtractKaraoke, type CompareResult } from './compare';
+import { compare, subtractKaraoke, SR, HOP, type CompareResult } from '../../lib/compare';
 import { aiVocals, type Step } from '../../lib/separate';
 
 export type Src = 'ai' | 'acapella' | 'minus';
-export const SR = PitchCore.SR; // 22050
-export const HOP = Math.round(SR / 2 * PitchCore.HOP) / (SR / 2);
+export { SR, HOP };
 
 export interface CompareInput { src: Src; orig: File; kar: File | null; mine: File; mineMixed: boolean; start: number | null; tol: number; keyFree: boolean }
 export interface CompareOutput { res: CompareResult; singer: Float32Array; user: Float32Array; wav: string | null; offset: number }

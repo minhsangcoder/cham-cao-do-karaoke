@@ -1,4 +1,4 @@
-// Khung xem nốt trực tiếp dùng chung (Khám phá giọng, Chấm bài hát, So với ca sĩ, Phân tích bài hát):
+// Khung xem nốt trực tiếp dùng chung (Khám phá giọng, Chấm bài hát, So với ca sĩ, Phân tích bài hát, Song ca):
 // chọn xem bằng đàn piano C2–C7 hoặc bảng quãng giọng; phím sáng theo nốt đang hát (tối đa 2 giọng, 2 màu) và nốt hợp âm.
 import { useEffect, useRef, useState } from 'react';
 import { noteName, solName } from '../lib/audio';
@@ -18,14 +18,16 @@ interface Props {
   only?: 'nam' | 'nu' | null;
   hint?: string;
   range?: { low: number; high: number } | null;   // quãng đã hát, vẽ thành thanh trên bảng quãng giọng
+  alt?: boolean;                       // chỉ một giọng mà muốn vẽ màu xanh (ví dụ bảng của ca sĩ trong Song ca)
 }
 
-export default function LiveNotes({ voices, sung = [], chord, keyName, tonic, only, hint, range }: Props) {
+export default function LiveNotes({ voices, sung = [], chord, keyName, tonic, only, hint, range, alt }: Props) {
   const [view, setView] = useState<'piano' | 'map'>('piano');
   const [labels, setLabels] = useState<Labels>('both');
   const [showKey, setShowKey] = useState(true);
   const box = useRef<HTMLDivElement>(null);
-  const a = voices[0]?.midi == null ? null : Math.round(voices[0].midi), b = voices[1]?.midi == null ? null : Math.round(voices[1].midi);
+  const v0 = voices[0]?.midi == null ? null : Math.round(voices[0].midi), v1 = voices[1]?.midi == null ? null : Math.round(voices[1].midi);
+  const [a, b] = alt ? [v1, v0] : [v0, v1]; // a: phím cam, b: phím xanh
   const focus = a ?? b ?? (chord?.notes[0] ?? null);
   useEffect(() => { // cuộn ngang để phím đang sáng nằm giữa khung
     const wrap = box.current?.querySelector('.piano-wrap');
@@ -52,7 +54,7 @@ export default function LiveNotes({ voices, sung = [], chord, keyName, tonic, on
         {keyName !== undefined && <label className="check"><input type="checkbox" checked={showKey} onChange={e => setShowKey(e.target.checked)} />Hiện tông</label>}
       </div>
       <p className="live-now">
-        {voices.map((v, i) => <span key={v.label} className={i ? 'b' : 'a'}>{v.label}: <b>{v.midi == null ? '–' : nm(Math.round(v.midi))}</b></span>)}
+        {voices.map((v, i) => <span key={v.label} className={(i > 0) !== !!alt ? 'b' : 'a'}>{v.label}: <b>{v.midi == null ? '–' : nm(Math.round(v.midi))}</b></span>)}
         {chord && <span>Hợp âm: <b>{chord.name}</b></span>}
         {showKey && keyName !== undefined && <span className="muted">Tông: {keyName ? <b>{keyName}</b> : 'chưa đoán được'}</span>}
       </p>
@@ -60,7 +62,7 @@ export default function LiveNotes({ voices, sung = [], chord, keyName, tonic, on
         ? <div className="live-piano"><Piano from={LO} to={HI} highlight={lit} marks={marks} labels={labels} /></div>
         : <VoiceMap live={a} live2={b} only={only} user={range ? { ...range, label: 'Đã hát' } : null} />}
       <p className="tiny muted">
-        {voices.length > 1 ? `Cam: ${voices[0].label.toLowerCase()}. Xanh: ${voices[1].label.toLowerCase()}. ` : voices.length ? 'Phím cam: nốt đang hát. ' : ''}
+        {voices.length > 1 ? `Cam: ${voices[0].label.toLowerCase()}. Xanh: ${voices[1].label.toLowerCase()}. ` : voices.length ? `Phím ${alt ? 'xanh' : 'cam'}: nốt đang hát. ` : ''}
         {chord ? 'Phím nhạt: nốt của hợp âm đang vang. ' : sung.length ? 'Phím nhạt: các nốt đã hát. ' : ''}
         {showKey && tonic != null ? 'Viền cam: nốt chủ của tông. ' : ''}{hint}
       </p>

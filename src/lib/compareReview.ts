@@ -1,7 +1,7 @@
-// Nhận xét chi tiết cho kết quả So với ca sĩ, viết bằng luật (không cần AI, không tốn phí, chạy trên máy).
-import { noteName } from '../../lib/audio';
-import { fmt } from '../../lib/time';
-import { AI_ASK, type Review } from '../../lib/review';
+// Nhận xét chi tiết cho kết quả so với ca sĩ (So với ca sĩ, Song ca), viết bằng luật (không cần AI, không tốn phí, chạy trên máy).
+import { noteName } from './audio';
+import { fmt } from './time';
+import { AI_ASK, type Review } from './review';
 import type { CompareResult, NoteResult } from './compare';
 
 export type { Review };
