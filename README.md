@@ -47,6 +47,10 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - Tải được file MIDI (giai điệu, bass, hợp âm) và WAV từng lớp đã tách. Mọi thứ chạy trên trình duyệt, cùng mô hình AI với So với ca sĩ.
 - Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng; trang chưa tự gọi tên từng nhạc cụ trong lớp "Còn lại".
 
+### Giọng của bạn
+- Đo quãng giọng bằng micro (trượt xuống nốt thấp nhất, trượt lên nốt cao nhất; chỉ nhận nốt giữ vững khoảng nửa giây), đoán loại giọng, bản đồ giọng trên piano.
+- Gợi ý tông: nhập nốt thấp/cao nhất và tông gốc của bài, trang tính nên nâng/hạ bao nhiêu nửa cung. Phân tích bài hát cũng tự gợi ý khi đã đo quãng.
+
 ### Đăng nhập và đồng bộ (Firebase)
 - Điền cấu hình web của project Firebase vào `src/lib/firebaseConfig.ts`. Để `null` thì web ẩn nút đăng nhập, dữ liệu chỉ lưu trên máy như cũ.
 - Đăng nhập Google, dữ liệu ở Firestore `users/{uid}/kv/{khóa}`. Firestore Rules phải chỉ cho chính chủ đọc/ghi:
