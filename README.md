@@ -43,6 +43,7 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 ### Phân tích bài hát
 - **Bản ca sĩ hát:** AI tách bài thành 4 lớp (giọng, trống, bass, còn lại), chép giai điệu và bass thành nốt (Đô Rê Mi và C D E), đo giọng hát lệch nhạc nền bao nhiêu cent (đúng tông chưa), kèm tông, BPM, hợp âm theo thời gian. Cuộn nốt và piano sáng phím chạy theo bản nhạc để bấm thử.
 - **Karaoke:** tông, BPM, vòng hợp âm, cách lấy tông trước khi hát; thử chép giai điệu nếu bản karaoke có đàn dẫn. Tách lớp bằng AI là tùy chọn.
+- **Giọng hát mộc:** tự hát một ý tưởng không cần nhạc, trang chép nốt, đoán tông, gợi ý nhịp và hợp âm đệm (có nút đàn thử), nhận xét khung giai điệu và nút chép kết quả để hỏi AI.
 - Tải được file MIDI (giai điệu, bass, hợp âm) và WAV từng lớp đã tách. Mọi thứ chạy trên trình duyệt, cùng mô hình AI với So với ca sĩ.
 - Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng; trang chưa tự gọi tên từng nhạc cụ trong lớp "Còn lại".
 

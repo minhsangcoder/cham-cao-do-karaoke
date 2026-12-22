@@ -8,14 +8,14 @@ export default function SummaryCard({ r }: { r: AnalyzeOutput }) {
   const m = r.melody && !r.guide ? r.melody : null;
   const lit: number[] = [];
   for (let k = 60; k <= 83; k++) if (r.key.scale.includes(k % 12)) lit.push(k);
-  const tonic = 60 + r.key.tonic, tips = r.kind === 'karaoke' ? singTips(r) : tuningText(r);
+  const tonic = 60 + r.key.tonic, tips = r.kind === 'karaoke' ? singTips(r) : r.kind === 'ca-si' ? tuningText(r) : [];
   const alt = r.tempo.bpm < 90 ? Math.round(r.tempo.bpm * 2) : r.tempo.bpm > 130 ? Math.round(r.tempo.bpm / 2) : null;
   return (
     <div className="card stack">
       <h2>Tóm tắt</h2>
       <div className="stats">
         <div className="stat key"><b>{r.key.short}</b><span>{r.key.name}</span></div>
-        <div className="stat"><b>{r.tempo.bpm} BPM</b><span>nhịp {tempoWord(r.tempo.bpm)}{alt ? ` (hoặc đếm ${alt})` : ''}</span></div>
+        <div className="stat"><b>{r.tempo.bpm} BPM</b><span>{r.kind === 'giong' ? 'gợi ý, ' : ''}nhịp {tempoWord(r.tempo.bpm)}{alt ? ` (hoặc đếm ${alt})` : ''}</span></div>
         {m && <div className="stat"><b>{noteName(m.low)}–{noteName(m.high)}</b><span>tầm giọng ({solName(m.low)} đến {solName(m.high)})</span></div>}
         {m && r.vsBeat != null && <div className="stat"><b>{Math.abs(r.vsBeat) <= 25 ? 'Đúng tông' : `${r.vsBeat > 0 ? '+' : ''}${r.vsBeat} cent`}</b><span>giọng so với nhạc nền</span></div>}
       </div>

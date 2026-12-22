@@ -7,8 +7,9 @@ import { detectKeys, voiceShift, type Key } from './key';
 import { guideMelody, transcribe, type Melody } from './melody';
 import { spectra } from './spectrum';
 import { detectTempo, type Tempo } from './tempo';
+import { harmonize, voiceKeys, voiceTempo } from './voice';
 
-export type Kind = 'ca-si' | 'karaoke';
+export type Kind = 'ca-si' | 'karaoke' | 'giong';   // giong: giọng hát mộc, không có nhạc
 export interface AnalyzeInput { file: File; kind: Kind; from: number | null; to: number | null; split: boolean }
 export interface AnalyzeOutput {
   kind: Kind; offset: number; duration: number;
@@ -39,6 +40,7 @@ export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOu
   const offset = a / SR, duration = mix.length / SR;
   if (duration < 8) throw new Error('Đoạn phân tích quá ngắn, cần ít nhất 8 giây.');
 
+  if (x.kind === 'giong') return analyzeVoice(mix, offset, duration, step);
   const stems = x.kind === 'ca-si' || x.split ? (await aiStems(x.file, x.from, x.to, step)).stems : null;
   step('Nghe nhịp và hòa âm', 0);
   const sp = await spectra(mix, SR, p => step('Nghe nhịp và hòa âm', p));
@@ -65,4 +67,16 @@ export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOu
   step('Đoán hợp âm', 0); await tick();
   const chords = detectChords(acc.chroma, acc.bass, acc.chromaHop, tempo.beats, key, duration);
   return { kind: x.kind, offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide, bass, stems, mixTuning: acc.tuning, vsBeat };
+}
+
+/** Giọng hát mộc: không tách lớp, mọi thứ (tông, nhịp, hợp âm) suy ra từ chính các nốt bạn hát. */
+async function analyzeVoice(mix: Float32Array, offset: number, duration: number, step: Step): Promise<AnalyzeOutput> {
+  const melody = await track(mix, 'Chép các nốt bạn hát', step);
+  if (melody.notes.length < 8) throw new Error('Trang nghe được quá ít nốt hát. Thu lại ở chỗ yên tĩnh, hát rõ từng nốt (ngân "la la" cũng được), đoạn dài hơn 10 giây.');
+  const keys = voiceKeys(melody), key = keys[0];
+  const altKey = keys.find(k => k.minor !== key.minor && k.scale.every(s => key.scale.includes(s))) ?? keys[1];
+  const tempo = voiceTempo(melody.notes, duration);
+  step('Gợi ý hợp âm đệm', 0); await tick();
+  const chords = harmonize(melody, key, tempo, duration);
+  return { kind: 'giong', offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide: false, bass: null, stems: null, mixTuning: melody.tuning, vsBeat: null };
 }
