@@ -1,12 +1,13 @@
 /// <reference lib="webworker" />
-// Tách giọng hát bằng htdemucs (Meta, MIT) qua onnxruntime-web, chạy trong Web Worker để không đơ giao diện.
+// Tách bài nhạc thành 4 lớp (giọng, trống, bass, còn lại) bằng htdemucs (Meta, MIT) qua onnxruntime-web, chạy trong Web Worker để không đơ giao diện.
 import * as ort from 'onnxruntime-web/webgpu';
 import { DemucsProcessor } from 'demucs-web';
 
 export const MODEL_URL = 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx';
 const CACHE = 'tach-giong-v1';
 
-type In = { left: Float32Array; right: Float32Array; modelUrl?: string; cpu?: boolean };
+type In = { left: Float32Array; right: Float32Array; modelUrl?: string; cpu?: boolean; all?: boolean };
+const STEMS = ['vocals', 'drums', 'bass', 'other'] as const;
 const post = (m: object, t?: Transferable[]) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m, t || []);
 
 /** Tải mô hình một lần rồi giữ trong Cache Storage của trình duyệt. */
@@ -35,7 +36,7 @@ let backend = '';
 
 self.onmessage = async (e: MessageEvent<In>) => {
   try {
-    const { left, right, modelUrl, cpu } = e.data;
+    const { left, right, modelUrl, cpu, all } = e.data;
     if (!proc) {
       const model = await getModel(modelUrl || MODEL_URL);
       ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
@@ -47,17 +48,21 @@ self.onmessage = async (e: MessageEvent<In>) => {
     }
     // Chia bài thành đoạn ~60 giây (chồng 2 giây) để không ngốn RAM trên điện thoại.
     const SR = 44100, CH = 60 * SR, OV = 2 * SR, n = left.length;
-    const out = new Float32Array(n);
+    const names = all ? STEMS : STEMS.slice(0, 1);
+    const out = Object.fromEntries(names.map(s => [s, new Float32Array(n)])) as Record<string, Float32Array>;
     const starts: number[] = [];
     for (let s = 0; s < n; s += CH) starts.push(s);
     for (let k = 0; k < starts.length; k++) {
       const a = Math.max(0, starts[k] - OV), b = Math.min(n, starts[k] + CH + OV);
       proc.onProgress = i => post({ type: 'progress', p: (k + i.progress) / starts.length });
       const r = await proc.separate(left.subarray(a, b), right.subarray(a, b));
-      const v = r.vocals, end = Math.min(n, starts[k] + CH);
-      for (let i = starts[k]; i < end; i++) out[i] = 0.5 * (v.left[i - a] + v.right[i - a]);
+      const end = Math.min(n, starts[k] + CH);
+      for (const s of names) { // gộp về mono cho nhẹ
+        const v = r[s], o = out[s];
+        for (let i = starts[k]; i < end; i++) o[i] = 0.5 * (v.left[i - a] + v.right[i - a]);
+      }
     }
-    post({ type: 'done', vocals: out, backend }, [out.buffer]);
+    post({ type: 'done', stems: out, backend }, Object.values(out).map(x => x.buffer));
   } catch (err) {
     post({ type: 'error', msg: (err as Error).message || String(err) });
   }

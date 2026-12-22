@@ -1,0 +1,68 @@
+// Cả quy trình Phân tích bài hát: đọc tệp → (AI tách 4 lớp) → nhịp, tông, hợp âm, chép giai điệu và bass.
+import { decodeFile, downsample } from '../../lib/audio';
+import { PitchCore } from '../../lib/pitchCore.js';
+import { aiStems, type Stems, type Step } from '../../lib/separate';
+import { detectChords, mainProgression, type Chord } from './chords';
+import { detectKeys, voiceShift, type Key } from './key';
+import { guideMelody, transcribe, type Melody } from './melody';
+import { spectra } from './spectrum';
+import { detectTempo, type Tempo } from './tempo';
+
+export type Kind = 'ca-si' | 'karaoke';
+export interface AnalyzeInput { file: File; kind: Kind; from: number | null; to: number | null; split: boolean }
+export interface AnalyzeOutput {
+  kind: Kind; offset: number; duration: number;
+  key: Key; altKey: Key; tempo: Tempo; chords: Chord[]; progression: string[];
+  melody: Melody | null;      // bản ca sĩ: giai điệu giọng hát; karaoke: giai điệu đàn dẫn nếu dò được
+  guide: boolean;             // true nếu giai điệu lấy từ đàn dẫn của karaoke
+  bass: Melody | null;        // đường bass chép từ lớp bass (khi có tách lớp)
+  stems: Stems | null;        // 4 lớp đã tách, 44100 Hz mono
+  mixTuning: number;          // cent: nhạc đệm lệch bao nhiêu so với đàn chuẩn A440
+  vsBeat: number | null;      // cent: giọng ca sĩ cao (+) hay thấp (-) hơn nhạc đệm; null nếu không có giọng
+}
+
+const SR = PitchCore.SR, HOP = Math.round(SR / 2 * PitchCore.HOP) / (SR / 2);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const sumChroma = (ch: Float32Array[]) => { const s = new Array(12).fill(0); for (const c of ch) for (let k = 0; k < 12; k++) s[k] += c[k]; return s; };
+
+async function track(x: Float32Array, label: string, step: Step, fmin?: number) {
+  step(label, 0);
+  const pt = await PitchCore.pitchTrack(x, p => step(label, p), fmin);
+  return transcribe(pt.midi, HOP);
+}
+
+export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOutput> {
+  step('Đọc âm thanh', 0);
+  let mix = await decodeFile(x.file, SR, t => step(t, 0));
+  const a = Math.max(0, Math.floor((x.from ?? 0) * SR)), b = x.to == null ? mix.length : Math.min(mix.length, Math.ceil(x.to * SR));
+  mix = mix.slice(a, b);
+  const offset = a / SR, duration = mix.length / SR;
+  if (duration < 8) throw new Error('Đoạn phân tích quá ngắn, cần ít nhất 8 giây.');
+
+  const stems = x.kind === 'ca-si' || x.split ? (await aiStems(x.file, x.from, x.to, step)).stems : null;
+  step('Nghe nhịp và hòa âm', 0);
+  const sp = await spectra(mix, SR, p => step('Nghe nhịp và hòa âm', p));
+  const tempo = detectTempo(sp.onset, sp.onsetHop);
+  // Hòa âm lấy từ nhạc đệm không có giọng và trống (bass + còn lại) nếu đã tách, cho tông và hợp âm sạch hơn.
+  let acc = sp;
+  if (stems) {
+    const s = downsample(stems.bass.map((v, i) => v + stems.other[i]), 2);
+    acc = await spectra(s, SR, p => step('Nghe hòa âm của nhạc đệm', p));
+  }
+
+  let melody: Melody | null = null, guide = false, bass: Melody | null = null;
+  if (x.kind === 'ca-si') melody = await track(downsample(stems!.vocals, 2), 'Chép giai điệu giọng hát', step);
+  else {
+    melody = guideMelody(await track(mix, 'Tìm giai điệu đàn dẫn (nếu có)', step, 150));
+    guide = !!melody;
+  }
+  if (stems) bass = await track(downsample(stems.bass, 2), 'Chép đường bass', step, 35);
+  await tick();
+
+  const cw = sumChroma(acc.chroma), keys = detectKeys(cw), key = keys[0];
+  const altKey = keys.find(k => k.minor !== key.minor && k.scale.every(s => key.scale.includes(s))) ?? keys[1]; // tông song song (cùng hóa biểu)
+  const vsBeat = melody && !guide && melody.notes.length >= 10 ? -100 * voiceShift(melody.notes, acc.chroma, acc.chromaHop) + melody.tuning - acc.tuning : null;
+  step('Đoán hợp âm', 0); await tick();
+  const chords = detectChords(acc.chroma, acc.bass, acc.chromaHop, tempo.beats, key, duration);
+  return { kind: x.kind, offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide, bass, stems, mixTuning: acc.tuning, vsBeat };
+}

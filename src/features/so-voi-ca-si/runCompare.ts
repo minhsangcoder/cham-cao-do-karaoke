@@ -2,7 +2,7 @@
 import { PitchCore } from '../../lib/pitchCore.js';
 import { decodeFile, toWav } from '../../lib/audio';
 import { compare, subtractKaraoke, type CompareResult } from './compare';
-import { aiVocals, type Step } from './separate';
+import { aiVocals, type Step } from '../../lib/separate';
 
 export type Src = 'ai' | 'acapella' | 'minus';
 export const SR = PitchCore.SR; // 22050
