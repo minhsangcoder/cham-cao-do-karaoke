@@ -199,6 +199,7 @@ tr:hover td { background: var(--row-hover); }
 .piano .b.hl { background: #c2472d !important; color: #fff !important; }
 .piano .ok { background: var(--accent) !important; color: var(--accent-ink) !important; }
 .piano .no { background: var(--negative) !important; color: #2a0a0e !important; }
+.piano .alt { background: var(--info) !important; color: #fff !important; }
 .piano .ans { box-shadow: inset 0 0 0 4px var(--accent) !important; }
 
 /* Bài học */
@@ -240,7 +241,8 @@ canvas.chart { width: 100%; height: 280px; display: block; background: #1f1f1f; 
 
 /* Bản đồ giọng (components/VoiceMap) */
 .vmap { --vmap-name: 132px; position: relative; display: grid; gap: 4px; }
-.vmap-live { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--info); z-index: 1; pointer-events: none; transition: left 80ms linear; }
+.vmap-live.alt { background: var(--info); }
+.vmap-live { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); z-index: 1; pointer-events: none; transition: left 80ms linear; }
 .vmap-row.hit .vmap-name { color: var(--info); }
 .vmap-row.hit .full { background: var(--border-light); }
 .vmap-axis { position: relative; height: 18px; margin-left: 132px; font-size: 11px; color: var(--muted); }
@@ -256,3 +258,12 @@ canvas.chart { width: 100%; height: 280px; display: block; background: #1f1f1f; 
 .vmap-row.on .comf { background: var(--accent); }
 .vmap-row.you .full { background: var(--accent); }
 @media (max-width: 640px) { .vmap { --vmap-name: 100px; } .vmap-row { grid-template-columns: 92px minmax(0, 1fr); } .vmap-axis { margin-left: 100px; } }
+
+/* Khung xem nốt trực tiếp (components/LiveNotes) */
+.live-opts { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.live-opts select { width: auto; }
+.live-now { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 17px; min-height: 1.5em; }
+.live-now .a b { color: var(--accent); }
+.live-now .b b { color: var(--info); }
+.live-piano .piano { min-width: 1300px; }
+.live-audio { width: 100%; }

@@ -28,3 +28,19 @@ export function segmentNotes(midi: Float32Array, hop: number, minDur = 0.12): SN
   flush(midi.length);
   return out;
 }
+
+/** Nốt (số MIDI có phần lẻ) ở giây `t` của một đường cao độ chia khung đều `hop` giây: trung vị các khung quanh đó, null nếu im lặng. */
+export function pitchAt(arr: ArrayLike<number | null>, hop: number, t: number): number | null {
+  const i = Math.round(t / hop), vals: number[] = [];
+  for (let k = i - 2; k <= i + 2; k++) { const v = k >= 0 && k < arr.length ? arr[k] : null; if (v != null && !isNaN(v)) vals.push(v); }
+  if (!vals.length) return null;
+  vals.sort((a, b) => a - b);
+  return vals[vals.length >> 1];
+}
+
+/** Các nốt (làm tròn) đã xuất hiện từ đầu tới giây `t`. */
+export function notesUntil(arr: ArrayLike<number | null>, hop: number, t: number): number[] {
+  const set = new Set<number>(), end = Math.min(arr.length, Math.round(t / hop));
+  for (let i = 0; i < end; i++) { const v = arr[i]; if (v != null && !isNaN(v)) set.add(Math.round(v)); }
+  return [...set];
+}

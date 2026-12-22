@@ -10,6 +10,7 @@ import { lechText, type HistItem } from './advice';
 import { promptFor, reviewFor } from './review';
 import ReviewCard from '../../components/ReviewCard';
 import PitchChart from './PitchChart';
+import ListenCard from './ListenCard';
 import PhraseTable from './PhraseTable';
 import HistoryTable from './HistoryTable';
 import css from './ChamBai.module.css';
@@ -34,6 +35,7 @@ export default function ScorePage() {
   const [prog, setProg] = useState<{ text: string; p: number } | null>(null);
   const [err, setErr] = useState('');
   const [res, setRes] = useState<Result | null>(null);
+  const [resFile, setResFile] = useState<File | null>(null); // file giọng của kết quả đang hiện, để nghe lại
   const [hist, setHist] = useStoredList<HistItem>(KEYS.history);
   const resRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,7 @@ export default function ScorePage() {
       if (mode === 2 && kar) { step('Đọc âm thanh từ file karaoke', 0); b = await decodeFile(kar, PitchCore.SR, t => step(t, 0)); }
       const r = await PitchCore.analyze(a, b, st, step);
       const out: Result = { ...r, name: song.trim() || sing.name.replace(/\.[^.]+$/, ''), date: new Date().toLocaleDateString('vi-VN') };
-      setRes(out);
+      setRes(out); setResFile(sing);
       setHist([{ name: out.name, date: out.date, lech: out.lech, even: out.even, low: out.low, high: out.high }, ...hist].slice(0, 50));
       setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (e) { setErr((e as Error).message); }
@@ -121,6 +123,7 @@ export default function ScorePage() {
         </div>
       </div>
 
+      {res && resFile && <ListenCard r={res} file={resFile} />}
       {res && <ScoreReview res={res} />}
       {res && <PhraseTable res={res} />}
       <HistoryTable hist={hist} setHist={setHist} />
