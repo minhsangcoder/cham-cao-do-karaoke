@@ -1,0 +1,6 @@
+/* Mục Song ca */
+.audio { width: 100%; }
+.verdict { margin: 0; font-size: 22px; font-weight: 700; min-height: 1.4em; }
+.ok { color: var(--accent); }
+.bad { color: var(--danger-text); }
+.time { font-variant-numeric: tabular-nums; }

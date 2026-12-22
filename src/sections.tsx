@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconDuet, IconGame, IconGlobe, IconGuitar, IconKeys, IconMic, IconNotes, IconRange, IconScan, IconVoice, IconWave } from './components/Icons';
+import { IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconKeys, IconMic, IconNotes, IconRange, IconScan, IconVoice, IconWave } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -24,6 +24,7 @@ const NhacCuPage = lazy(() => import('./features/nhac-cu/NhacCuPage'));
 export const SECTIONS: Section[] = [
   { path: '/', label: 'Chấm bài hát', icon: <IconWave />, page: ScorePage },
   { path: '/ca-si', label: 'So với ca sĩ', icon: <IconDuet />, page: lazy(() => import('./features/so-voi-ca-si/SingerPage')) },
+  { path: '/song-ca', label: 'Song ca', icon: <IconHeadset />, page: lazy(() => import('./features/song-ca/SongCaPage')) },
   { path: '/phan-tich', label: 'Phân tích bài hát', icon: <IconScan />, page: lazy(() => import('./features/phan-tich/AnalyzePage')) },
   { path: '/giong', label: 'Giọng của bạn', icon: <IconRange />, page: lazy(() => import('./features/giong/GiongPage')) },
   { path: '/thanh', label: 'Luyện thanh', icon: <IconVoice />, page: lazy(() => import('./features/luyen-thanh/VocalPage')) },

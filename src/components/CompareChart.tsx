@@ -1,10 +1,10 @@
-// Biểu đồ so với ca sĩ: thanh nốt của ca sĩ, đường giọng ca sĩ (xám) và đường giọng bạn (xanh).
+// Biểu đồ so với ca sĩ (So với ca sĩ, Song ca): thanh nốt của ca sĩ, đường giọng ca sĩ (xám) và đường giọng bạn (xanh).
 import { useRef } from 'react';
-import { noteName } from '../../lib/audio';
-import { fitCanvas, useResizeDraw } from '../../lib/canvas';
-import { fmt } from '../../lib/time';
-import type { CompareResult } from './compare';
-import { HOP } from './runCompare';
+import { noteName } from '../lib/audio';
+import { fitCanvas, useResizeDraw } from '../lib/canvas';
+import { fmt } from '../lib/time';
+import type { CompareResult } from '../lib/compare';
+import { HOP } from '../lib/compare';
 
 interface Props { res: CompareResult; singer: Float32Array; user: Float32Array; off: number }
 

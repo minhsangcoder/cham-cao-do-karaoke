@@ -1,6 +1,11 @@
-// So đường cao độ của bạn với giọng ca sĩ: căn thời gian, tìm tông, chấm từng nốt và nhịp vào nốt.
+// So đường cao độ của bạn với giọng ca sĩ (dùng ở So với ca sĩ và Song ca): căn thời gian, tìm tông, chấm từng nốt và nhịp vào nốt.
 
-import { segmentNotes, type SNote } from '../../lib/notes';
+import { segmentNotes, type SNote } from './notes';
+import { PitchCore } from './pitchCore.js';
+
+export const SR = PitchCore.SR; // 22050
+/** Độ dài một khung của đường cao độ (giây), đúng với PitchCore.pitchTrack. */
+export const HOP = Math.round(SR / 2 * PitchCore.HOP) / (SR / 2);
 export type { SNote };
 export interface NoteResult extends SNote {
   user: number | null;   // cao độ bạn hát (đã quy về cùng quãng tám, đã trừ chênh tông)
@@ -135,4 +140,11 @@ export function subtractKaraoke(orig: Float32Array, kara: Float32Array, sr: numb
   const out = new Float32Array(orig.length);
   for (let j = 0; j < orig.length; j++) { const i = j - lag; out[j] = orig[j] - (i >= 0 && i < kara.length ? g * kara[i] : 0); }
   return out;
+}
+
+/** Chữ mô tả nhịp vào nốt: "đúng nhịp", "trễ 120 ms"... */
+export function timingText(ms: number | null) {
+  if (ms == null) return '–';
+  if (Math.abs(ms) <= 60) return 'đúng nhịp';
+  return (ms > 0 ? 'trễ ' : 'sớm ') + Math.abs(ms) + ' ms';
 }

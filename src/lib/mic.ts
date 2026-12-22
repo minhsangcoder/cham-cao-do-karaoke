@@ -1,11 +1,12 @@
-// Mở micro dùng chung cho các trang hát (Hát theo nốt, Luyện thanh).
+// Mở micro dùng chung cho các trang hát (Hát theo nốt, Luyện thanh, Khám phá giọng, Song ca).
 import { audioCtx } from './audio';
 
 export const MIC_ERROR = 'Không mở được micro. Hãy cho phép micro trong cài đặt trình duyệt. Nếu đang xem trong claude.ai thì mở bản web riêng, vì claude.ai chặn micro.';
 
-/** Mở micro thô (tắt lọc tiếng vang, lọc ồn, tự chỉnh âm lượng để đo cao độ chuẩn) và nối vào một AnalyserNode. Lỗi thì ném ra, trang tự báo MIC_ERROR. */
-export async function openMic(): Promise<{ stream: MediaStream; an: AnalyserNode }> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+/** Mở micro thô (tắt lọc tiếng vang, lọc ồn, tự chỉnh âm lượng để đo cao độ chuẩn) và nối vào một AnalyserNode. Lỗi thì ném ra, trang tự báo MIC_ERROR.
+ * echo = true: bật lọc tiếng vang của trình duyệt, dùng khi phát nhạc ra loa mà không đeo tai nghe (Song ca). */
+export async function openMic(echo = false): Promise<{ stream: MediaStream; an: AnalyserNode }> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: echo, noiseSuppression: false, autoGainControl: false } });
   const c = audioCtx(), an = c.createAnalyser(); an.fftSize = 2048;
   c.createMediaStreamSource(stream).connect(an);
   return { stream, an };

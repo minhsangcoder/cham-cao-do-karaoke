@@ -1,8 +1,8 @@
-// Bảng so từng câu với ca sĩ.
-import { fmt } from '../../lib/time';
-import DevBar from '../../components/DevBar';
-import { timingText } from './advice';
-import type { CompareResult } from './compare';
+// Bảng so từng câu với ca sĩ (So với ca sĩ, Song ca).
+import { fmt } from '../lib/time';
+import DevBar from './DevBar';
+import { timingText } from '../lib/compare';
+import type { CompareResult } from '../lib/compare';
 
 export default function PhraseTable({ r, off, tol }: { r: CompareResult; off: number; tol: number }) {
   return (

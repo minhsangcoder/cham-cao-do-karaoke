@@ -1,7 +1,7 @@
 // Thẻ kết quả So với ca sĩ: điểm, biểu đồ và nghe giọng đã tách (nhận xét ở ReviewCard).
 import { fmt } from '../../lib/time';
-import { timingText } from './advice';
-import CompareChart from './CompareChart';
+import { timingText } from '../../lib/compare';
+import CompareChart from '../../components/CompareChart';
 import type { CompareOutput } from './runCompare';
 import css from './SoVoiCaSi.module.css';
 
