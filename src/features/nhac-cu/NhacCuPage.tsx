@@ -6,6 +6,8 @@ import { useRemoteVersion } from '../../lib/storage';
 import ProgressCard from '../hoc-nhac/ProgressCard';
 import { doneCount, getScores, scoreId } from './progress';
 import { HOME, coursePath, lessonPath } from './paths';
+import { NHAC_CU } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
 import css from './NhacCu.module.css';
 
 export default function NhacCuPage() {
@@ -19,10 +21,7 @@ function Chooser() {
   const p = getScores();
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Học chơi nhạc cụ</h1>
-        <p className="muted">Chọn một khóa để bắt đầu. Bài viết cho người chưa từng chơi, đi từng bước, có ví dụ bấm nghe ngay và bài kiểm tra cuối mỗi bài.</p>
-      </header>
+      <PageHead title="Học nhạc cụ" guide={NHAC_CU} />
       <div className={css.courses}>
         {COURSES.map(c => {
           const n = doneCount(c.id, c.lessons.map(l => l.id), p), total = c.lessons.length;
@@ -38,7 +37,6 @@ function Chooser() {
           );
         })}
       </div>
-      <p className="small muted">Bạn không cần có đàn thật để đọc bài, nhưng có đàn (kể cả đàn điện rẻ hoặc guitar cũ) thì tập theo sẽ tiến bộ nhanh hơn nhiều.</p>
     </div>
   );
 }
@@ -49,13 +47,8 @@ function CourseView({ course }: { course: Course }) {
   const next = course.lessons.find(l => !p[scoreId(course.id, l.id)]?.done) ?? course.lessons[0];
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học chơi nhạc cụ</Link> · {course.title}</p>
-        <h1>{course.title}</h1>
-        <p className="muted">{course.intro}</p>
-      </header>
-      <ProgressCard done={doneCount(course.id, ids, p)} total={ids.length} label="bài đã đạt" next={lessonPath(course.id, next.id)}
-        note="Học theo thứ tự. Đạt khi bài kiểm tra cuối bài đúng từ 70%. Đăng nhập thì tiến độ được lưu vào tài khoản." />
+      <PageHead title={course.title} back={[[HOME, 'Học nhạc cụ']]} guide={NHAC_CU} />
+      <ProgressCard done={doneCount(course.id, ids, p)} total={ids.length} label="bài đã đạt" next={lessonPath(course.id, next.id)} note={next.title} />
       <div className="grid-cards">
         {course.lessons.map((l, i) => {
           const s = p[scoreId(course.id, l.id)];

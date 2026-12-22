@@ -7,6 +7,8 @@ import { getQuizProgress, getReadProgress } from './progress';
 import { ON_TAP, QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
 import SoTayOverview from './SoTayOverview';
 import GroupView from './GroupView';
+import { HOC_NHAC } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 export default function HocNhacPage() {
@@ -34,20 +36,17 @@ function Chooser() {
   const read = getReadProgress(), quiz = getQuizProgress();
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Học nhạc</h1>
-        <p className="muted">Chọn một khóa để bắt đầu. Hai khóa độc lập, tiến độ tính riêng và được lưu vào tài khoản khi đăng nhập.</p>
-      </header>
+      <PageHead title="Học nhạc" guide={HOC_NHAC} />
       <div className={css.courses}>
         <CourseCard to={SO_TAY} title={SO_TAY_INFO.title} meta={`${GROUPS.length} phần · ${ITEMS.length} bài`}
-          desc="Từ âm thanh, nốt nhạc, quãng, hợp âm đến sáng tác, mix, master và dạy dùng Ableton. Mỗi bài có ví dụ bài Việt, nút nghe, giọng mẫu hát."
+          desc="Từ nốt nhạc, hợp âm đến sáng tác, mix, master và Ableton."
           n={ITEMS.filter(i => read[i.id]?.done).length} total={ITEMS.length} />
         <CourseCard to={QUIZ} title={QUIZ_GROUP.title} meta={`${LESSONS.length} bài ngắn · có kiểm tra`}
-          desc="Khóa ngắn cho người mới: tên nốt, quãng, gam và hợp âm. Mỗi bài có ví dụ nghe ngay và bài kiểm tra, đúng từ 70% là đạt."
+          desc="Khóa ngắn cho người mới: tên nốt, quãng, gam và hợp âm."
           n={LESSONS.filter(l => quiz[l.id]?.done).length} total={LESSONS.length} />
       </div>
       <Link to={ON_TAP} className={`card hover row between ${css.reviewCard}`}>
-        <div><b>Ôn tập</b><p className="small muted">Câu hỏi trộn ngẫu nhiên từ bài tập của các bài, chọn phần muốn ôn và số câu.</p></div>
+        <div><b>Ôn tập</b><p className="small muted">Câu hỏi trộn ngẫu nhiên từ nhiều bài.</p></div>
         <span className="btn">Ôn tập</span>
       </Link>
     </div>

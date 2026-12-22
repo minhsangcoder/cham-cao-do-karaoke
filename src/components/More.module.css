@@ -1,0 +1,7 @@
+/* Khối Tùy chọn thêm */
+.more summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 8px; margin-left: -8px; border-radius: var(--pill); cursor: pointer; font-size: 14px; font-weight: 700; color: var(--muted); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary:hover { color: var(--text); }
+.more summary svg { width: 20px; height: 20px; rotate: -90deg; transition: rotate var(--mid) var(--ease); }
+.more[open] summary svg { rotate: 0deg; }
+.body { display: grid; gap: 12px; padding-top: 8px; }

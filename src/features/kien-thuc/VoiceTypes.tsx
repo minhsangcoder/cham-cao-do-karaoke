@@ -1,6 +1,7 @@
 // Phần Loại giọng trong Kiến thức âm nhạc: bản đồ giọng trên piano, bảng quãng từng loại, cách chọn tông và đệm hợp âm theo giọng.
 import { VOICE_NOTE, VOICE_TYPES } from '../../content/giong-hat';
 import { noteName, solName } from '../../lib/audio';
+import CardHead from '../../components/CardHead';
 import VoiceMap from '../../components/VoiceMap';
 
 const nm = (m: number) => `${noteName(m)} (${solName(m)})`;
@@ -8,10 +9,9 @@ const nm = (m: number) => `${noteName(m)} (${solName(m)})`;
 export default function VoiceTypes() {
   return (
     <section className="stack">
-      <p className="muted">Giọng hát thường chia thành 3 loại giọng nữ và 3 loại giọng nam theo quãng (từ nốt thấp nhất đến cao nhất hát được) và vùng hát thoải mái. Nốt viết kiểu C4 = Đô giữa đàn piano.</p>
       <div className="card"><VoiceMap /></div>
       <div className="card stack">
-        <h2>Bảng các loại giọng</h2>
+        <CardHead title="Bảng các loại giọng" info={VOICE_NOTE} />
         <div className="scroll"><table>
           <thead><tr><th>Loại giọng</th><th>Quãng thường gặp</th><th>Vùng thoải mái</th><th>Nghe ra sao</th><th>Tiêu biểu</th></tr></thead>
           <tbody>{VOICE_TYPES.map(v => (
@@ -24,7 +24,6 @@ export default function VoiceTypes() {
             </tr>
           ))}</tbody>
         </table></div>
-        <p className="small muted">{VOICE_NOTE}</p>
       </div>
       <div className="card stack">
         <h2>Quãng giọng, tông và hợp âm</h2>

@@ -1,4 +1,5 @@
 // Kết quả sau một buổi luyện thanh: điểm, nốt đạt, lệch trung bình và điểm từng lượt (nhận xét ở review.ts).
+import CountUp from '../../components/CountUp';
 import { noteName } from '../../lib/audio';
 import type { VocalResult } from './useVocalSession';
 import css from './LuyenThanh.module.css';
@@ -10,7 +11,7 @@ export default function ResultCard({ sum }: { sum: VocalResult }) {
     <section className="card stack">
       <h2>Kết quả</h2>
       <div className="stats">
-        <div className="stat key"><b>{sum.percent}%</b><span>nốt hát đúng</span></div>
+        <div className="stat key"><b><CountUp to={sum.percent} suffix="%" /></b><span>nốt hát đúng</span></div>
         <div className="stat"><b>{sum.hit}/{sum.total}</b><span>nốt đạt</span></div>
         <div className="stat"><b>{sum.avgCents == null ? '–' : (sum.avgCents > 0 ? '+' : '') + sum.avgCents + ' cent'}</b><span>{avgLabel(sum.avgCents)}</span></div>
       </div>

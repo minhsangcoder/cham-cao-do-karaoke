@@ -2,7 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { newBus, noteName, playNote } from '../../lib/audio';
 import { KEYS, useStored, useStoredList } from '../../lib/storage';
+import { LUYEN_THANH } from '../../content/huong-dan';
+import { burst } from '../../lib/fx';
 import { IconPlay } from '../../components/Icons';
+import Legend from '../../components/Legend';
+import PageHead from '../../components/PageHead';
 import { buildPlan } from './score';
 import { defaultSettings, derive, type VocalSettings } from './settings';
 import { drawVocal } from './draw';
@@ -26,9 +30,9 @@ export default function VocalPage() {
   const cfg = derive(settings, range.v);
   const [sum, setSum] = useState<VocalResult | null>(null);
   const [hist, setHist] = useStoredList<HistItem>(KEYS.vocal);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), done = useRef<HTMLParagraphElement>(null);
   const { running, live, err, start, stop } = useVocalSession(canvas, (res, c) => {
-    setSum(res);
+    setSum(res); if (res.percent >= 70) setTimeout(() => burst(done.current, 14), 60);
     setHist([{ name: c.v.name, date: new Date().toLocaleDateString('vi-VN'), percent: res.percent, hit: res.hit, total: res.total, avgCents: res.avgCents }, ...hist].slice(0, 50));
   });
 
@@ -48,10 +52,7 @@ export default function VocalPage() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Luyện thanh</h1>
-        <p className="muted">Chọn mẫu, bấm Bắt đầu rồi hát theo các thanh nốt chạy qua vạch trắng. Đường xanh là giọng bạn; nốt hát đúng chuyển cam, nốt lệch chuyển đỏ. Hết bài sẽ có điểm phần trăm.</p>
-      </header>
+      <PageHead title="Luyện thanh" guide={LUYEN_THANH} />
 
       <div className="card stack">
         <div className="row between">
@@ -63,7 +64,8 @@ export default function VocalPage() {
           </div>
         </div>
         <canvas ref={canvas} className={`chart ${css.canvas}`} aria-label="Các nốt cần hát và đường cao độ giọng của bạn" />
-        <p className="msg" aria-live="polite">{running ? live : sum ? `Xong! Đạt ${sum.percent}%` : 'Đeo tai nghe để micro chỉ nghe giọng bạn'}</p>
+        <Legend items={[['you', 'Hát đúng'], ['bad', 'Lệch'], ['lineAlt', 'Giọng bạn']]} />
+        <p ref={done} key={sum && !running ? 'xong' : 'hat'} className={'msg' + (sum && !running ? ' good' : '')} aria-live="polite">{running ? live : sum ? `Xong! Đạt ${sum.percent}%` : 'Nhớ đeo tai nghe'}</p>
         {err && <p className="error">{err}</p>}
       </div>
 

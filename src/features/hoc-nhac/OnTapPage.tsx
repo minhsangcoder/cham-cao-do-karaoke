@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { HOME } from './paths';
 import { buildReview, SCOPES, type PoolItem } from './reviewPool';
 import QuizRunner from './QuizRunner';
+import { HOC_NHAC } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 const COUNTS = [10, 20, 30];
@@ -22,11 +24,7 @@ export default function OnTapPage() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted"><Link to={HOME}>Học nhạc</Link> · Ôn tập</p>
-        <h1>Ôn tập</h1>
-        <p className="muted">Câu hỏi lấy ngẫu nhiên từ bài tập của các bài, mỗi lần một bộ khác nhau. Làm xong sẽ thấy bài nào nên đọc lại.</p>
-      </header>
+      <PageHead title="Ôn tập" back={[[HOME, 'Học nhạc']]} guide={HOC_NHAC} />
       <div className="card stack">
         <div>
           <label htmlFor="ontap-scope">Ôn phần nào?</label>

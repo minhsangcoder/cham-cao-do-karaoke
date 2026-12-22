@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Analysis } from '../../lib/pitchCore.js';
 import { fmt } from '../../lib/time';
+import CardHead from '../../components/CardHead';
 import DevBar from '../../components/DevBar';
 import { resultText, rowNote } from './advice';
 
@@ -13,8 +14,9 @@ export default function PhraseTable({ res }: { res: Analysis & { name: string } 
   }
   return (
     <section className="card stack">
-      <div className="row between"><h2>Chấm từng câu</h2><button type="button" className="btn-outline" onClick={copy}>{copied || 'Chép kết quả'}</button></div>
-      <p className="small muted">Mỗi dòng là một câu, tách theo chỗ bạn ngắt hơi. Thanh lệch: giữa là đúng tông, trái là thấp, phải là cao (đầy thanh là 100 cent, tức một phím đàn).</p>
+      <CardHead title="Chấm từng câu" info="Mỗi dòng là một câu, tách theo chỗ bạn ngắt hơi. Thanh lệch: giữa là đúng tông, trái là thấp, phải là cao (đầy thanh là 100 cent, tức một phím đàn).">
+        <button type="button" className="btn-outline" onClick={copy}>{copied || 'Chép kết quả'}</button>
+      </CardHead>
       <div className="scroll">
         <table className="rtable">
           <thead><tr><th>Giờ karaoke</th><th>Giây trong video</th><th>Lệch (cent)</th><th></th><th>Giữ nốt đều</th><th>Hợp hợp âm</th><th>Tầm nốt</th><th>Nhận xét</th></tr></thead>

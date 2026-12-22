@@ -1,5 +1,6 @@
 // Bảng so từng câu với ca sĩ (So với ca sĩ, Song ca).
 import { fmt } from '../lib/time';
+import CardHead from './CardHead';
 import DevBar from './DevBar';
 import { timingText } from '../lib/compare';
 import type { CompareResult } from '../lib/compare';
@@ -7,8 +8,7 @@ import type { CompareResult } from '../lib/compare';
 export default function PhraseTable({ r, off, tol }: { r: CompareResult; off: number; tol: number }) {
   return (
     <section className="card stack">
-      <h2>Từng câu</h2>
-      <p className="small muted">Câu tách theo chỗ ca sĩ ngắt. Lệch tính bằng cent (100 cent là một phím đàn), âm là thấp hơn ca sĩ.</p>
+      <CardHead title="Từng câu" info="Câu tách theo chỗ ca sĩ ngắt. Lệch tính bằng cent (100 cent là một phím đàn), âm là thấp hơn ca sĩ." />
       <div className="scroll">
         <table className="rtable">
           <thead><tr><th>Giờ trên bản ca sĩ</th><th>Nốt đúng</th><th>Lệch (cent)</th><th></th><th>Vào nốt</th></tr></thead>

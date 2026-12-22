@@ -3,6 +3,7 @@ import type { Question } from '../../content/nhac-ly/types';
 import Piano from '../../components/Piano';
 import { IconPlay } from '../../components/Icons';
 import { pc, playSeq } from '../../lib/audio';
+import { burst } from '../../lib/fx';
 import css from './HocNhac.module.css';
 
 export interface Picked { right: boolean; pick: number }
@@ -18,7 +19,7 @@ export default function QuizQuestion({ q, n, onAnswer, picked }: { q: Question; 
           {q.options.map((o, i) => (
             <button key={i} type="button" disabled={!!picked}
               className={picked ? (i === q.answer ? css.right : i === picked.pick ? css.wrong : '') : ''}
-              onClick={() => onAnswer(i === q.answer, i)}>{o}</button>
+              onClick={e => { if (i === q.answer) burst(e.currentTarget); onAnswer(i === q.answer, i); }}>{o}</button>
           ))}
         </div>
       ) : (

@@ -12,6 +12,8 @@ import { PRESETS, PRESET_GROUPS, fromPreset, mutate, randomSfx } from './presets
 import SeriesPanel from './SeriesPanel';
 import { useSfxEditor } from './useSfxEditor';
 import { download, encodeWav, type Bits } from './wav';
+import { SFX } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
 import css from './Sfx.module.css';
 
 const RATES = [44100, 22050, 11025];
@@ -39,16 +41,13 @@ export default function SfxPage() {
   }
 
   return (
-    <div className={`page ${css.tool}`}>
-      <header className="page-head">
-        <h1>Tạo SFX cho game</h1>
-        <p className="muted">Chọn một kiểu tiếng, bấm nhiều lần để ra biến thể khác, chỉnh thêm bằng thanh trượt rồi tải file WAV dùng ngay trong game. Mọi thứ chạy trên trình duyệt.</p>
-      </header>
+    <div className="page">
+      <PageHead title="Tạo SFX" guide={SFX} />
 
       <section className="card stack">
         <h3>Kiểu tiếng</h3>
         {PRESET_GROUPS.map(g => (
-          <div key={g.id} className="stack">
+          <div key={g.id} className="stack tight">
             <p className="small muted">{g.label}</p>
             <div className={css.presets}>
               {PRESETS.filter(pr => pr.group === g.id).map(pr => <button key={pr.id} type="button" onClick={() => preset(pr.id)}>{pr.label}</button>)}

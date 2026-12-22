@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { firebaseConfig } from '../lib/firebaseConfig';
 import type { SyncState } from '../lib/sync';
-import { IconGear } from './Icons';
+import { IconGear, IconUser } from './Icons';
 import Settings from './Settings';
 
 type Mod = typeof import('../lib/sync');
@@ -32,7 +32,7 @@ export default function Account() {
         </button>
       ) : (
         <div className="row">
-          {mod && s && <button type="button" className="btn-outline acct-small" onClick={() => mod.login()}>Đăng nhập để đồng bộ</button>}
+          {mod && s && <button type="button" className="btn-outline acct-small acct-login" title="Đăng nhập để đồng bộ giữa các máy" onClick={() => mod.login()}><IconUser /><span>Đăng nhập</span></button>}
           <button type="button" className="btn-outline acct-small acct-gear" aria-label="Cài đặt" aria-expanded={view !== 'closed'} onClick={() => setView(view === 'closed' ? 'settings' : 'closed')}><IconGear /></button>
         </div>
       )}

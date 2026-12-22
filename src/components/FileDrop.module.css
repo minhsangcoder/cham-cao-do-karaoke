@@ -1,0 +1,17 @@
+/* Ô chọn file */
+.drop { position: relative; display: flex; align-items: center; border-radius: 12px; background: var(--well); outline: 1.5px dashed var(--border); outline-offset: -1.5px; transition: outline-color var(--fast), background-color var(--fast), scale var(--mid) var(--ease); }
+.drop:hover, .drop:focus-within { outline-color: var(--border-light); }
+.drop[data-over=true] { outline-color: var(--accent); scale: 1.02; }
+.drop[data-has=true] { outline: 1.5px solid var(--accent); }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.drop:has(input:focus-visible) { outline: 2px solid var(--text); }
+.drop label { flex: 1; display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 16px; cursor: pointer; font-weight: 400; }
+.icon { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--btn); color: var(--muted-2); transition: background-color var(--mid), color var(--mid), rotate var(--mid) var(--ease); }
+.icon svg { width: 20px; height: 20px; transition: translate var(--mid) var(--ease); }
+.drop:hover .icon svg { translate: 0 -2px; }
+.drop[data-has=true] .icon { background: var(--accent); color: var(--accent-ink); }
+.text { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.text b { font-size: 15px; color: var(--text); }
+.text span { overflow-wrap: anywhere; }
+.clear { width: 36px; height: 36px; min-height: 0; padding: 0; margin-right: 12px; border-radius: 50%; flex: none; background: transparent; color: var(--muted); }
+.clear svg { width: 18px; height: 18px; }

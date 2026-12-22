@@ -27,9 +27,9 @@ function checkReliable(r: CompareResult, warnings: string[]) {
   if (ok && sungShare < 0.5) warnings.push(`Bạn chỉ hát trùng ${Math.round(sungShare * 100)}% số nốt của ca sĩ. Có thể bạn bỏ câu, hát lời khác, hoặc micro thu nhỏ quá.`);
   if (!ok) {
     warnings.push(r.lagAuto
-      ? 'Cách sửa: điền "Bạn bắt đầu hát ở giây nào của bản ca sĩ" (nghe bản ca sĩ, xem câu đầu bạn hát nằm ở phút:giây nào), rồi so lại.'
+      ? 'Cách sửa: điền ô "Vào hát ở phút nào của bản ca sĩ" (nghe bản ca sĩ, xem câu đầu bạn hát nằm ở phút:giây nào), rồi so lại.'
       : 'Cách sửa: kiểm tra lại giây bắt đầu đã điền, nghe bản ca sĩ xem câu đầu bạn hát có đúng ở đó không.');
-    warnings.push('Nếu vẫn thấp: nghe thử "giọng ca sĩ đã tách" bên trên. Nghe còn nhiều nhạc thì nên dùng bản acapella (chỉ có giọng) hoặc cách "Gốc trừ karaoke". Cũng kiểm tra hai bản có cùng một bài, cùng một phiên bản không.');
+    warnings.push('Nếu vẫn thấp: nghe thử "giọng ca sĩ đã tách" bên trên. Nghe còn nhiều nhạc thì nên dùng bản acapella (chỉ có giọng) hoặc cách "Trừ karaoke". Cũng kiểm tra hai bản có cùng một bài, cùng một phiên bản không.');
   }
   return ok;
 }

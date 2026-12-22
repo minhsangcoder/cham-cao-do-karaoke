@@ -6,6 +6,9 @@ import GenreCard from './GenreCard';
 import VoiceTypes from './VoiceTypes';
 import { fold, text } from './search';
 import { SORTS, isSort, sortGenres } from './sort';
+import { KIEN_THUC } from '../../content/huong-dan';
+import PageHead from '../../components/PageHead';
+import More from '../../components/More';
 import css from './KienThuc.module.css';
 
 export default function KnowledgePage() {
@@ -30,11 +33,7 @@ export default function KnowledgePage() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="small muted">Kiến thức âm nhạc</p>
-        <h1>{voice ? 'Các loại giọng hát' : 'Các dòng nhạc và thể loại'}</h1>
-        <p className="muted">{voice ? 'Nam cao, nam trung, nam trầm, nữ cao, nữ trung, nữ trầm: mỗi loại hát từ nốt nào tới nốt nào, chọn tông và đệm hợp âm sao cho hợp.' : 'Các dòng nhạc hiện có, thời gian ra đời, nghe ra sao, nghệ sĩ tiêu biểu. Bấm vào từng dòng để xem chi tiết.'}</p>
-      </header>
+      <PageHead title="Kiến thức âm nhạc" guide={KIEN_THUC} />
       <div className="seg" role="group" aria-label="Chủ đề">
         <button type="button" aria-pressed={!voice} onClick={() => setParam('chu-de', null)}>Dòng nhạc</button>
         <button type="button" aria-pressed={voice} onClick={() => setParam('chu-de', 'giong')}>Loại giọng</button>
@@ -42,7 +41,7 @@ export default function KnowledgePage() {
       {voice ? <VoiceTypes /> : <>
 
       <div className={css.tools}>
-        <input type="text" placeholder="Tìm dòng nhạc, nghệ sĩ hoặc bài hát (vd: bolero, Trịnh, BTS)" value={q} onChange={e => setQ(e.target.value)} aria-label="Tìm kiếm" />
+        <input type="text" placeholder="Tìm dòng nhạc, nghệ sĩ, bài hát" value={q} onChange={e => setQ(e.target.value)} aria-label="Tìm kiếm" />
         <select value={sort} onChange={e => setParam('xep', e.target.value === 'moi' ? null : e.target.value)} aria-label="Sắp xếp theo">
           {SORTS.map(o => <option key={o.id} value={o.id}>Sắp xếp: {o.label}</option>)}
         </select>
@@ -62,12 +61,13 @@ export default function KnowledgePage() {
             ))}
           </div>
           <section className="stack">
-            <p className="muted">{region.intro}</p>
             {list.map(({ g }) => <GenreCard key={g.id} g={g} />)}
-            <div className="small muted">
-              <b>Nguồn tham khảo: </b>
-              {region.sources.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}
-            </div>
+            <More key={region.id} label={`Về nhạc ${region.name} và nguồn tham khảo`}>
+              <p className="muted">{region.intro}</p>
+              <p className="small muted">
+                {region.sources.map((s, i) => <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}
+              </p>
+            </More>
           </section>
         </>
       )}

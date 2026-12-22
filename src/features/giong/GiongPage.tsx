@@ -4,6 +4,9 @@ import { useSearchParams } from 'react-router-dom';
 import { KEYS, useStored } from '../../lib/storage';
 import { noteName, solName } from '../../lib/audio';
 import { guessFromRange } from '../../lib/voiceType';
+import { GIONG } from '../../content/huong-dan';
+import CardHead from '../../components/CardHead';
+import PageHead from '../../components/PageHead';
 import VoiceMap from '../../components/VoiceMap';
 import RangeTest from './RangeTest';
 import KeyFitTool from './KeyFitTool';
@@ -20,13 +23,10 @@ export default function GiongPage() {
   const g = has ? guessFromRange(saved.low, saved.high) : null;
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Giọng của bạn</h1>
-        <p className="muted">Hát vào micro để xem nốt đang hát thuộc giọng nào, đo quãng giọng và biết nên hát bài ở tông nào cho vừa sức. Âm thanh chỉ xử lý trên máy bạn, không ghi lại.</p>
-      </header>
+      <PageHead title="Giọng của bạn" guide={GIONG} />
       <div className="seg" role="group" aria-label="Chế độ">
         <button type="button" aria-pressed={explore} onClick={() => setParams({}, { replace: true })}>Khám phá giọng</button>
-        <button type="button" aria-pressed={!explore} onClick={() => setParams({ 'che-do': 'do-quang' }, { replace: true })}>Đo quãng và gợi ý tông</button>
+        <button type="button" aria-pressed={!explore} onClick={() => setParams({ 'che-do': 'do-quang' }, { replace: true })}>Đo quãng, gợi ý tông</button>
       </div>
       {explore ? <VoiceExplorer /> : <>
       <div className="grid2">
@@ -42,16 +42,15 @@ export default function GiongPage() {
             </div>
           )}
         <div className="card stack">
-          <h2>Loại giọng</h2>
+          <CardHead title="Loại giọng" info="Đây chỉ là ước lượng theo quãng. Loại giọng thật còn tùy màu giọng và chỗ chuyển giọng." />
           {g ? (
             <>
               <p className={g.sure ? 'review-verdict' : 'review-verdict warn'}>Gần nhất với giọng <b>{g.best.name} ({g.best.en})</b>{g.sure ? '' : ' (chưa chắc)'}.</p>
-              {g.other && <p className="small muted">Giọng nam và nữ chồng lên nhau một khoảng: nếu bạn là {g.other.gender === 'nu' ? 'nữ' : 'nam'} thì gần với {g.other.name} ({g.other.en}).</p>}
-              {!g.sure && <p className="small muted">Quãng đo được hơi hẹp (dưới 14 nửa cung), có thể bạn chưa thả hết giọng. Khởi động giọng rồi đo lại sẽ chuẩn hơn.</p>}
+              {g.other && <p className="small muted">Nếu bạn là {g.other.gender === 'nu' ? 'nữ' : 'nam'} thì gần với {g.other.name} ({g.other.en}).</p>}
+              {!g.sure && <p className="small muted">Quãng đo được hơi hẹp. Khởi động giọng rồi đo lại sẽ chuẩn hơn.</p>}
               <p className="small muted">Vùng hát thoải mái của {g.best.name.toLowerCase()}: {nm(g.best.comfLow)} đến {nm(g.best.comfHigh)}. {g.best.sound}</p>
-              <p className="tiny muted">Loại giọng còn tùy màu giọng và chỗ chuyển giọng, đây chỉ là ước lượng theo quãng.</p>
             </>
-          ) : <p className="muted">Đo quãng giọng xong, kết quả hiện ở đây.</p>}
+          ) : <p className="muted">Đo xong, kết quả hiện ở đây.</p>}
         </div>
       </div>
       <div className="card stack">

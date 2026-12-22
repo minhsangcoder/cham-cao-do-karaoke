@@ -1,0 +1,12 @@
+/* Nội dung hướng dẫn trong ngăn kéo */
+.guide { display: grid; gap: 28px; font-size: 15px; line-height: 1.6; color: var(--muted-2); }
+.guide section { display: grid; gap: 12px; }
+.guide h3 { color: var(--text); }
+.intro { font-size: 16px; }
+.steps { list-style: none; counter-reset: b; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { counter-increment: b; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.steps li::before { content: counter(b); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--text); font-size: 13px; font-weight: 700; }
+.terms { margin: 0; display: grid; gap: 14px; }
+.terms dt { font-weight: 700; color: var(--text); }
+.terms dd { margin: 0; }
+.tips { margin: 0; padding-left: 18px; display: grid; gap: 8px; }

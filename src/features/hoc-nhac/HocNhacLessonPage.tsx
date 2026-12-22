@@ -5,6 +5,7 @@ import { getReadProgress, setRead } from './progress';
 import { HOME, SO_TAY, SO_TAY_INFO } from './paths';
 import { useRemoteVersion } from '../../lib/storage';
 import ExerciseSection from './ExerciseSection';
+import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 const PAGE = import.meta.env.BASE_URL + 'hoc-nhac/index.html';
@@ -57,11 +58,8 @@ export default function HocNhacLessonPage() {
 
   return (
     <div className={`page ${css.lessonPage}`}>
-      <header className={css.lessonHead}>
-        <div className="page-head">
-          <p className="small muted"><Link to={HOME}>Học nhạc</Link> · <Link to={SO_TAY}>{SO_TAY_INFO.short}</Link> · <Link to={`${HOME}/${group.slug}`}>{group.title}</Link> · Bài {item.num}/{ITEMS.length - 1}</p>
-          <h1>{item.title}</h1>
-        </div>
+      <div className={css.lessonHead}>
+        <PageHead title={item.title} back={[[HOME, 'Học nhạc'], [SO_TAY, SO_TAY_INFO.short], [`${HOME}/${group.slug}`, group.title]]} meta={`Bài ${item.num}/${ITEMS.length - 1}`} />
         <div className="row">
           {prev && <Link className="btn" to={lessonPath(prev)} title={prev.title}>← Bài trước</Link>}
           <button type="button" className={done ? 'btn-outline' : 'btn-primary'} aria-pressed={done} onClick={() => { setRead(item.id, !done); rerender(x => x + 1); }}>
@@ -69,7 +67,7 @@ export default function HocNhacLessonPage() {
           </button>
           {next && <Link className="btn" to={lessonPath(next)} title={next.title}>Bài sau →</Link>}
         </div>
-      </header>
+      </div>
       <iframe ref={frame} className={css.frame} style={height ? { height } : undefined} src={first} scrolling="no" title={item.title} allow="microphone; autoplay; fullscreen"
         onLoad={() => { loaded.current = true; showRef.current(); }} />
       <ExerciseSection key={item.id} item={item} next={next} onChange={() => rerender(x => x + 1)} />

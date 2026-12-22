@@ -33,6 +33,6 @@ export function singTips(r: AnalyzeOutput): string[] {
     `Giai điệu chủ yếu đi trên 7 nốt: ${k.scale.map(p => SOL[p]).join(', ')}. Nốt nào ngoài nhóm này thì thường chỉ lướt qua.`,
     `Nhịp khoảng ${r.tempo.bpm} BPM (${tempoWord(r.tempo.bpm)}): vỗ tay theo phách trên dải hợp âm để vào câu đúng lúc.`,
   ];
-  if (!r.melody) tips.push('Bản karaoke không có giọng hát nên trang không biết chính xác từng nốt phải hát. Muốn có nốt, dùng chế độ "Bản ca sĩ hát" với bản gốc của bài.');
+  if (!r.melody) tips.push('Muốn biết từng nốt phải hát, chọn "Bản ca sĩ" và thả bài gốc vào.');
   return tips;
 }

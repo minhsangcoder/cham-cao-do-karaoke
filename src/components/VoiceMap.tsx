@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { VOICE_TYPES, type VoiceType } from '../content/giong-hat';
 import { noteName, solName } from '../lib/audio';
+import Legend from './Legend';
 import Piano from './Piano';
 
 const LO = 36, HI = 84; // C2 đến C6
@@ -55,7 +56,7 @@ export default function VoiceMap({ user, initial, live, only, live2 }: Props) {
           </button>
         ))}
       </div>
-      <p className="tiny muted">Thanh nhạt: quãng thường gặp. Thanh đậm: vùng hát thoải mái. {user ? 'Thanh trên cùng là quãng của bạn. ' : ''}Bấm vào một loại giọng để xem chi tiết.</p>
+      <Legend items={[['off', 'Quãng thường gặp'], ['you', 'Vùng thoải mái (loại đang chọn)']]} />
       {sel && (
         <div className="stack tight">
           <h3>{sel.name} ({sel.en})</h3>
@@ -65,7 +66,6 @@ export default function VoiceMap({ user, initial, live, only, live2 }: Props) {
         </div>
       )}
       <Piano from={LO} to={HI} highlight={live != null ? [Math.round(live)] : lit} marks={marks} labels={live != null ? 'sol' : 'none'} />
-      <p className="tiny muted">Trên đàn: phím sáng là vùng thoải mái của loại giọng đang chọn, viền cam là hai đầu quãng{user ? ', phím tô cam là hai đầu quãng của bạn' : ''}. Bấm phím để nghe nốt đó cao cỡ nào.</p>
     </div>
   );
 }

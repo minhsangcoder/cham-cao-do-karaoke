@@ -4,7 +4,12 @@ import { PitchCore, type Analysis } from '../../lib/pitchCore.js';
 import { decodeFile } from '../../lib/audio';
 import { KEYS, useStoredList } from '../../lib/storage';
 import { fmt, parseStart } from '../../lib/time';
+import { CHAM_BAI } from '../../content/huong-dan';
+import CountUp from '../../components/CountUp';
+import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
+import Legend from '../../components/Legend';
+import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
 import { lechText, type HistItem } from './advice';
 import { promptFor, reviewFor } from './review';
@@ -65,29 +70,25 @@ export default function ScorePage() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Chấm bài hát</h1>
-        <p className="muted">Thả video bạn hát và video karaoke vào. Trang đo cao độ, so với tông của beat rồi chấm từng câu. File được xử lý ngay trên máy bạn.</p>
-      </header>
+      <PageHead title="Chấm bài hát" guide={CHAM_BAI} />
 
       <div className="grid2">
         <form className="card stack" onSubmit={run}>
           <div className="seg" role="group" aria-label="Số file">
-            <button type="button" aria-pressed={mode === 2} onClick={() => setMode(2)}>Giọng và karaoke riêng</button>
+            <button type="button" aria-pressed={mode === 2} onClick={() => setMode(2)}>Hai file riêng</button>
             <button type="button" aria-pressed={mode === 1} onClick={() => setMode(1)}>Một video có cả hai</button>
           </div>
-          <FileDrop id="fs" label={mode === 2 ? 'Video hoặc file thu giọng bạn hát' : 'Video có cả giọng bạn và tiếng beat'} file={sing} setFile={setSing} />
-          {mode === 2 && <FileDrop id="fk" label="Video hoặc file karaoke" file={kar} setFile={setKar} />}
-          {mode === 2 && (
-            <div>
-              <label htmlFor="start">Chữ đầu tiên bạn hát nằm ở phút nào của karaoke?</label>
+          <FileDrop id="fs" label={mode === 2 ? 'Giọng bạn hát' : 'Video có cả giọng và nhạc'} file={sing} setFile={setSing} />
+          {mode === 2 && <FileDrop id="fk" label="Karaoke" file={kar} setFile={setKar} />}
+          <div className="fields2">
+            {mode === 2 && <div>
+              <label htmlFor="start">Vào hát ở phút</label>
               <input id="start" type="text" inputMode="decimal" placeholder="ví dụ 2:35" value={start} onChange={e => setStart(e.target.value)} />
-              <p className="hint">Nên điền để căn chính xác. Bỏ trống thì trang tự dò, nhưng có thể dò sai chỗ.</p>
+            </div>}
+            <div>
+              <label htmlFor="song">Tên bài</label>
+              <input id="song" type="text" placeholder="Lấy theo tên file" value={song} onChange={e => setSong(e.target.value)} />
             </div>
-          )}
-          <div>
-            <label htmlFor="song">Tên bài</label>
-            <input id="song" type="text" placeholder="ví dụ Xa" value={song} onChange={e => setSong(e.target.value)} />
           </div>
           <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'Đang chấm…' : 'Chấm điểm'}</button>
           {prog && busy && <StepProgress text={prog.text} p={prog.p} width={Math.min(100, (stepIdx + Math.min(1, prog.p)) / (STEPS.length - 1) * 100)} />}
@@ -95,29 +96,21 @@ export default function ScorePage() {
         </form>
 
         <div ref={resRef} className="stack" aria-live="polite">
-          {!res ? (
-            <div className="card stack">
-              <h2>Kết quả sẽ hiện ở đây</h2>
-              <ol className="muted steps">
-                <li>Video bạn hát: quay bằng điện thoại, có hay không có tiếng beat đều được.</li>
-                <li>Video karaoke: đúng bản bạn đã hát theo.</li>
-                <li>Phút bắt đầu: lúc chữ đầu tiên bạn hát bắt đầu chạy màu trên karaoke.</li>
-              </ol>
-            </div>
-          ) : (
+          {!res || busy ? <EmptyResult busy={busy} /> : (
             <>
               <div className={css.summary}>
                 <p className="small muted">{res.name} · {res.duration} giây hát · {res.mixed ? 'giọng và beat chung file' : `căn ${res.alignHow}, chữ đầu ở ${fmt(res.offset + res.tFirst)}`}</p>
                 <h2 className={css.verdict}>{lechText(res.lech)}</h2>
               </div>
               <div className="stats">
-                <div className="stat key"><b>{res.lech > 0 ? '+' : ''}{res.lech}</b><span>cent so với beat</span></div>
-                <div className="stat"><b>{res.even}%</b><span>nốt giữ đều</span></div>
+                <div className="stat key"><b><CountUp to={res.lech} sign /></b><span>cent so với beat</span></div>
+                <div className="stat"><b><CountUp to={res.even} suffix="%" /></b><span>nốt giữ đều</span></div>
                 <div className="stat"><b>{res.low}–{res.high}</b><span>tầm giọng</span></div>
                 <div className="stat"><b>{res.wobble} cent</b><span>độ rung trong nốt</span></div>
               </div>
               <PitchChart r={res} />
-              <p className="small muted">{res.mixed ? 'Chế độ một file chỉ dùng tiếng bass của beat làm mốc nên là ước lượng. ' : ''}Đường cam là cao độ giọng bạn, vạch ngang là các nốt theo tông của beat. Karaoke không có giọng mẫu nên đây là so với tông và hợp âm, không so từng nốt với ca sĩ.</p>
+              <Legend items={[['line', 'Giọng bạn'], ['lineOff', 'Nốt đúng tông của nhạc']]} />
+              {res.mixed && <p className="small muted">Giọng và nhạc chung một file nên kết quả là ước lượng.</p>}
             </>
           )}
         </div>
