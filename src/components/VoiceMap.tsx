@@ -12,13 +12,19 @@ const nm = (m: number) => `${noteName(m)} (${solName(m)})`;
 
 export interface UserRange { low: number; high: number; label: string }
 
-export default function VoiceMap({ user, initial }: { user?: UserRange | null; initial?: string }) {
+interface Props {
+  user?: UserRange | null; initial?: string;
+  live?: number | null;          // nốt đang hát (số MIDI có phần lẻ): vẽ vạch dọc và sáng các loại giọng chứa nốt đó
+  only?: 'nam' | 'nu' | null;     // chỉ hiện loại giọng nam hoặc nữ
+}
+
+export default function VoiceMap({ user, initial, live, only }: Props) {
   const [sel, setSel] = useState<VoiceType | null>(VOICE_TYPES.find(v => v.id === initial) ?? null);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null), liveN = live == null ? null : Math.round(live);
   useEffect(() => { // trên điện thoại đàn dài phải cuộn ngang: cuộn tới vùng đang chọn
     const wrap = box.current?.querySelector('.piano-wrap'), target = sel ? (sel.comfLow + sel.comfHigh) / 2 : user ? (user.low + user.high) / 2 : null;
     if (wrap && target != null) wrap.scrollLeft = (pos(target) / 100) * wrap.scrollWidth - wrap.clientWidth / 2;
-  }, [sel, user]);
+  }, [sel, user, liveN]);
   const lit: number[] = [];
   if (sel) for (let m = sel.comfLow; m <= sel.comfHigh; m++) lit.push(m);
   const marks: Record<number, 'ans' | 'ok'> = {};
@@ -36,8 +42,9 @@ export default function VoiceMap({ user, initial }: { user?: UserRange | null; i
             <span className="vmap-track"><i className="full" style={span(user.low, user.high)} /></span>
           </div>
         )}
-        {VOICE_TYPES.map(v => (
-          <button key={v.id} type="button" role="listitem" className={'vmap-row' + (sel === v ? ' on' : '')} onClick={() => setSel(sel === v ? null : v)} aria-pressed={sel === v}>
+        {live != null && live >= LO && live <= HI && <div className="vmap-live" style={{ left: `calc(var(--vmap-name) + (100% - var(--vmap-name) - 8px) * ${pos(live) / 100})` }} aria-hidden="true" />}
+        {VOICE_TYPES.filter(v => !only || v.gender === only).map(v => (
+          <button key={v.id} type="button" role="listitem" className={'vmap-row' + (sel === v ? ' on' : '') + (live != null && Math.round(live) >= v.low && Math.round(live) <= v.high ? ' hit' : '')} onClick={() => setSel(sel === v ? null : v)} aria-pressed={sel === v}>
             <span className="vmap-name">{v.name}<small>{v.en}</small></span>
             <span className="vmap-track">
               <i className="full" style={span(v.low, v.high)} />
@@ -55,7 +62,7 @@ export default function VoiceMap({ user, initial }: { user?: UserRange | null; i
           <p className="small muted"><b>Đệm hợp âm:</b> {sel.accomp}</p>
         </div>
       )}
-      <Piano from={LO} to={HI} highlight={lit} marks={marks} labels="none" />
+      <Piano from={LO} to={HI} highlight={live != null ? [Math.round(live)] : lit} marks={marks} labels={live != null ? 'sol' : 'none'} />
       <p className="tiny muted">Trên đàn: phím sáng là vùng thoải mái của loại giọng đang chọn, viền cam là hai đầu quãng{user ? ', phím tô cam là hai đầu quãng của bạn' : ''}. Bấm phím để nghe nốt đó cao cỡ nào.</p>
     </div>
   );

@@ -22,18 +22,20 @@ function pct(notes: { midi: number; dur: number }[], q: number) {
   return s[s.length - 1]?.midi ?? 60;
 }
 
-function pick(score: (v: VoiceType) => number) {
-  const ranked = CANDIDATES.map(v => ({ v, s: score(v) })).sort((a, b) => a.s - b.s);
-  const best = ranked[0], alt = ranked.find(r => r.v.gender !== best.v.gender)!;
-  return { best: best.v, other: alt.s - best.s <= 4 ? alt.v : null };
+export type Gender = 'nam' | 'nu' | null;
+
+function pick(score: (v: VoiceType) => number, gender: Gender = null) {
+  const ranked = CANDIDATES.filter(v => !gender || v.gender === gender).map(v => ({ v, s: score(v) })).sort((a, b) => a.s - b.s);
+  const best = ranked[0], alt = ranked.find(r => r.v.gender !== best.v.gender);
+  return { best: best.v, other: alt && alt.s - best.s <= 4 ? alt.v : null };
 }
 
 /** Từ các nốt trong một bài hát (giọng mộc hoặc ca sĩ): dựa vào vùng hát nhiều nhất, phạt nếu nốt vượt quãng của loại giọng. */
-export function guessFromNotes(notes: { t0: number; t1: number; midi: number }[]): VoiceGuess | null {
+export function guessFromNotes(notes: { t0: number; t1: number; midi: number }[], gender: Gender = null): VoiceGuess | null {
   if (notes.length < 8) return null;
   const ns = notes.map(n => ({ midi: n.midi, dur: n.t1 - n.t0 }));
   const low = pct(ns, 0.03), high = pct(ns, 0.97), tessLow = pct(ns, 0.2), tessHigh = pct(ns, 0.8), c = (tessLow + tessHigh) / 2;
-  const r = pick(v => Math.abs(c - mid(v)) + 0.6 * Math.max(0, v.low - low) + 0.6 * Math.max(0, high - v.high));
+  const r = pick(v => Math.abs(c - mid(v)) + 0.6 * Math.max(0, v.low - low) + 0.6 * Math.max(0, high - v.high), gender);
   return { ...r, sure: high - low >= 10 && notes.length >= 20, low, high, tessLow, tessHigh };
 }
 
@@ -56,3 +58,8 @@ export function voiceTypeLines(g: VoiceGuess, you: string): string[] {
   return out;
 }
 
+
+/** Các loại giọng có nốt `m` nằm trong quãng thường gặp; comf = nằm trong vùng thoải mái. */
+export function typesAt(m: number, gender: Gender = null) {
+  return VOICE_TYPES.filter(v => (!gender || v.gender === gender) && m >= v.low && m <= v.high).map(v => ({ v, comf: m >= v.comfLow && m <= v.comfHigh }));
+}

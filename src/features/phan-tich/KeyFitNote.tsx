@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { noteName } from '../../lib/audio';
 import { fitShift, shiftedKey, shiftText } from '../../lib/keyFit';
 import { KEYS, load } from '../../lib/storage';
-import type { Key } from './key';
+import type { Key } from '../../lib/key';
 import type { Melody } from './melody';
 
 export default function KeyFitNote({ m, k }: { m: Melody; k: Key }) {

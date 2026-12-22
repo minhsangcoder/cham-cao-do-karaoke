@@ -1,6 +1,6 @@
 // Đoán hợp âm theo từng phách từ chroma: so với mẫu hợp âm trưởng/thứ, ưu tiên hợp âm trong tông.
 import { NAMES } from '../../lib/audio';
-import type { Key } from './key';
+import type { Key } from '../../lib/key';
 
 export interface Chord { t0: number; t1: number; root: number; minor: boolean; name: string; notes: number[] }
 
