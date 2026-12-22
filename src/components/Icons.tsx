@@ -1,6 +1,7 @@
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, viewBox: '0 0 24 24', 'aria-hidden': true };
 export const IconWave = () => <svg {...P}><path d="M3 12h2l2-6 4 12 3-9 2 3h5" /></svg>;
 export const IconScan = () => <svg {...P}><circle cx="10" cy="10" r="7" /><path d="M21 21l-6-6M6 10h1.5l1-2.5 2 5 1-2.5H14" /></svg>;
+export const IconRange = () => <svg {...P}><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4" /><circle cx="12" cy="12" r="2.5" /></svg>;
 export const IconMic = () => <svg {...P}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>;
 export const IconKeys = () => <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v10M12 4v16M16 4v10" /></svg>;
 export const IconPlay = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>;

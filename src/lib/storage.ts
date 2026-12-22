@@ -14,6 +14,7 @@ export const KEYS = {
   musicQuiz: 'hoc-nhac-bai-tap',
   sfx: 'sfx-thu-vien',
   instrument: 'nhac-cu-tien-do',
+  range: 'quang-giong',            // quãng giọng đo bằng micro: { low, high, t }
 };
 /**
  * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
