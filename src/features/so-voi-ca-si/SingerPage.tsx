@@ -7,6 +7,7 @@ import TolSelect from '../../components/TolSelect';
 import { runCompare, type CompareOutput, type Src } from './runCompare';
 import ResultCard from './ResultCard';
 import PhraseTable from './PhraseTable';
+import ListenCard from './ListenCard';
 import ReviewCard from '../../components/ReviewCard';
 import { promptFor, reviewFor } from './review';
 import type { CompareResult } from './compare';
@@ -36,6 +37,7 @@ export default function SingerPage() {
   const [prog, setProg] = useState<{ text: string; p: number } | null>(null);
   const [err, setErr] = useState('');
   const [out, setOut] = useState<CompareOutput | null>(null);
+  const [outFile, setOutFile] = useState<File | null>(null); // bản bạn hát của kết quả đang hiện
   const resRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => { if (out?.wav) URL.revokeObjectURL(out.wav); }, [out]);
@@ -49,6 +51,7 @@ export default function SingerPage() {
     if (Number.isNaN(st)) return setErr('Mốc thời gian viết dạng phút:giây, ví dụ 0:32.');
     setBusy(true); setOut(null);
     try {
+      setOutFile(mine);
       setOut(await runCompare({ src, orig, kar, mine, mineMixed, start: st, tol, keyFree }, (text, p) => setProg({ text, p })));
       setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (e) { setErr((e as Error).message); }
@@ -98,6 +101,7 @@ export default function SingerPage() {
         </div>
       </div>
 
+      {out && outFile && <ListenCard out={out} file={outFile} />}
       {out && <SingerReview r={out.res} off={out.offset} />}
       {out && <PhraseTable r={out.res} off={out.offset} tol={tol} />}
     </div>

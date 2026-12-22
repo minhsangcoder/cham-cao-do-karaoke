@@ -46,5 +46,5 @@ export async function runCompare(x: CompareInput, step: Step): Promise<CompareOu
   if (!res.notes.length) throw new Error('Không tìm thấy đoạn trùng nhau giữa hai bản. Thử điền giây bắt đầu hát trên bản ca sĩ.');
   const wav = x.src === 'acapella' ? null : URL.createObjectURL(toWav(singer, SR));
   step('Xong', 1);
-  return { res, singer, user: u, wav, offset };
+  return { res, singer: s, user: u, wav, offset }; // singer, user: đường cao độ (số MIDI theo khung HOP)
 }

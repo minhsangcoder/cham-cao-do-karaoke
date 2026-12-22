@@ -2,9 +2,8 @@
 import { useState } from 'react';
 import { noteName, solName } from '../../lib/audio';
 import { typesAt, type Gender } from '../../lib/voiceType';
-import VoiceMap from '../../components/VoiceMap';
 import { exploreSummary, outsideNote } from './explore';
-import LivePiano from './LivePiano';
+import LiveNotes from '../../components/LiveNotes';
 import { useVoiceExplorer } from './useVoiceExplorer';
 import css from './Giong.module.css';
 
@@ -13,9 +12,6 @@ const nm = (m: number) => `${solName(m)} ${noteName(m)}`;
 export default function VoiceExplorer() {
   const x = useVoiceExplorer();
   const [gender, setGender] = useState<Gender>(null);
-  const [view, setView] = useState<'map' | 'piano'>('piano');
-  const [labels, setLabels] = useState<'sol' | 'abc' | 'both' | 'none'>('both');
-  const [showKey, setShowKey] = useState(true);
   const n = x.live == null ? null : Math.round(x.live), cents = x.live == null ? 0 : Math.round((x.live - n!) * 100);
   const here = n == null ? [] : typesAt(n, gender), why = n == null ? null : outsideNote(n, gender);
   const sum = exploreSummary(x.notes, gender);
@@ -55,24 +51,9 @@ export default function VoiceExplorer() {
           {sum.key && !sum.keySure && sum.alt && <p className="small muted">Tông cũng có thể là {sum.alt.name}. Hát trọn một câu hát quen thuộc thì đoán tông chuẩn hơn.</p>}
         </div>
       )}
-      <div className="card stack">
-        <div className="seg" role="group" aria-label="Cách hiển thị">
-          <button type="button" aria-pressed={view === 'piano'} onClick={() => setView('piano')}>Đàn piano</button>
-          <button type="button" aria-pressed={view === 'map'} onClick={() => setView('map')}>Bảng quãng giọng</button>
-        </div>
-        {view === 'piano' ? (
-          <>
-            <div className={css.opts}>
-              <label className="check">Tên nốt
-                <select value={labels} onChange={e => setLabels(e.target.value as typeof labels)}>
-                  <option value="both">Đô Rê Mi + C D E</option><option value="sol">Đô Rê Mi</option><option value="abc">C D E</option><option value="none">Ẩn</option>
-                </select>
-              </label>
-              <label className="check"><input type="checkbox" checked={showKey} onChange={e => setShowKey(e.target.checked)} />Hiện tông</label>
-            </div>
-            <LivePiano live={x.live} sung={[...new Set(x.notes.map(h => h.midi))]} labels={labels} k={sum?.key ?? null} showKey={showKey} />
-          </>
-        ) : <VoiceMap live={x.live} only={gender} user={sum ? { low: sum.low, high: sum.high, label: 'Đã hát' } : null} />}
+      <div className="card">
+        <LiveNotes voices={[{ label: 'Đang hát', midi: x.live }]} sung={[...new Set(x.notes.map(h => h.midi))]}
+          keyName={sum?.key?.name ?? null} tonic={sum?.key?.tonic ?? null} only={gender} range={sum ? { low: sum.low, high: sum.high } : null} />
       </div>
     </div>
   );

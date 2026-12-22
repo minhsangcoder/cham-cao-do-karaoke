@@ -16,9 +16,10 @@ interface Props {
   user?: UserRange | null; initial?: string;
   live?: number | null;          // nốt đang hát (số MIDI có phần lẻ): vẽ vạch dọc và sáng các loại giọng chứa nốt đó
   only?: 'nam' | 'nu' | null;     // chỉ hiện loại giọng nam hoặc nữ
+  live2?: number | null;         // nốt thứ hai (ví dụ của ca sĩ), vạch màu khác
 }
 
-export default function VoiceMap({ user, initial, live, only }: Props) {
+export default function VoiceMap({ user, initial, live, only, live2 }: Props) {
   const [sel, setSel] = useState<VoiceType | null>(VOICE_TYPES.find(v => v.id === initial) ?? null);
   const box = useRef<HTMLDivElement>(null), liveN = live == null ? null : Math.round(live);
   useEffect(() => { // trên điện thoại đàn dài phải cuộn ngang: cuộn tới vùng đang chọn
@@ -43,6 +44,7 @@ export default function VoiceMap({ user, initial, live, only }: Props) {
           </div>
         )}
         {live != null && live >= LO && live <= HI && <div className="vmap-live" style={{ left: `calc(var(--vmap-name) + (100% - var(--vmap-name) - 8px) * ${pos(live) / 100})` }} aria-hidden="true" />}
+        {live2 != null && live2 >= LO && live2 <= HI && <div className="vmap-live alt" style={{ left: `calc(var(--vmap-name) + (100% - var(--vmap-name) - 8px) * ${pos(live2) / 100})` }} aria-hidden="true" />}
         {VOICE_TYPES.filter(v => !only || v.gender === only).map(v => (
           <button key={v.id} type="button" role="listitem" className={'vmap-row' + (sel === v ? ' on' : '') + (live != null && Math.round(live) >= v.low && Math.round(live) <= v.high ? ' hit' : '')} onClick={() => setSel(sel === v ? null : v)} aria-pressed={sel === v}>
             <span className="vmap-name">{v.name}<small>{v.en}</small></span>

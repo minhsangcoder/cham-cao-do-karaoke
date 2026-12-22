@@ -3,7 +3,7 @@ import { isBlack, noteName, playNote, solName } from '../lib/audio';
 export interface PianoProps {
   from: number; to: number;          // số MIDI, nên bắt đầu và kết thúc bằng phím trắng
   highlight?: number[];               // phím tô sáng (ví dụ nốt của hợp âm)
-  marks?: Record<number, 'ok' | 'no' | 'ans'>;
+  marks?: Record<number, 'ok' | 'no' | 'ans' | 'alt'>;   // alt: màu thứ hai (ví dụ nốt ca sĩ bên cạnh nốt bạn)
   labels?: 'sol' | 'abc' | 'both' | 'none';
   onPress?: (m: number) => void;      // mặc định chỉ phát tiếng
   silent?: boolean;

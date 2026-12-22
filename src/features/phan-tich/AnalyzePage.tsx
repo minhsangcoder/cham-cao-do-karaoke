@@ -4,11 +4,12 @@ import { parseStart } from '../../lib/time';
 import FileDrop from '../../components/FileDrop';
 import StepProgress from '../../components/StepProgress';
 import { runAnalyze, type AnalyzeOutput, type Kind } from './runAnalyze';
-import { seekPlay, usePlayhead } from './usePlayhead';
+import { seekPlay, usePlayhead } from '../../lib/usePlayhead';
 import SummaryCard from './SummaryCard';
 import MelodyView from './MelodyView';
 import ChordView from './ChordView';
 import ExportCard from './ExportCard';
+import LiveCard from './LiveCard';
 import VoiceTypeCard from './VoiceTypeCard';
 import KeyFitNote from './KeyFitNote';
 import ReviewCard from '../../components/ReviewCard';
@@ -108,6 +109,7 @@ export default function AnalyzePage() {
         </div>
       )}
       {out?.melody && <MelodyView m={out.melody} t={local} off={out.offset} seek={seek} who={out.kind === 'giong' ? 'ban' : out.guide ? 'dan' : 'ca-si'} />}
+      {out && <LiveCard r={out} t={local} />}
       {out && <ChordView chords={out.chords} progression={out.progression} t={local} off={out.offset} seek={seek} melody={out.kind === 'giong' ? out.melody : null} />}
       {out?.melody && !out.guide && <VoiceTypeCard m={out.melody} singer={out.kind === 'ca-si'} />}
       {out?.melody && out.kind !== 'giong' && <KeyFitNote m={out.melody} k={out.key} />}
