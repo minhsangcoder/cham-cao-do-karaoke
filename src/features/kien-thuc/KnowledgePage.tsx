@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { REGIONS } from '../../content/kien-thuc';
 import GenreCard from './GenreCard';
+import VoiceTypes from './VoiceTypes';
 import { fold, text } from './search';
 import { SORTS, isSort, sortGenres } from './sort';
 import css from './KienThuc.module.css';
@@ -19,6 +20,7 @@ export default function KnowledgePage() {
     if (v) next.set(k, v); else next.delete(k);
     setParams(next, { replace: true });
   };
+  const voice = params.get('chu-de') === 'giong'; // phần Loại giọng
   const hits = useMemo(() => {
     const k = fold(q.trim());
     if (!k) return null;
@@ -30,9 +32,14 @@ export default function KnowledgePage() {
     <div className="page">
       <header className="page-head">
         <p className="small muted">Kiến thức âm nhạc</p>
-        <h1>Các dòng nhạc và thể loại</h1>
-        <p className="muted">Các dòng nhạc hiện có, thời gian ra đời, nghe ra sao, nghệ sĩ tiêu biểu. Bấm vào từng dòng để xem chi tiết.</p>
+        <h1>{voice ? 'Các loại giọng hát' : 'Các dòng nhạc và thể loại'}</h1>
+        <p className="muted">{voice ? 'Nam cao, nam trung, nam trầm, nữ cao, nữ trung, nữ trầm: mỗi loại hát từ nốt nào tới nốt nào, chọn tông và đệm hợp âm sao cho hợp.' : 'Các dòng nhạc hiện có, thời gian ra đời, nghe ra sao, nghệ sĩ tiêu biểu. Bấm vào từng dòng để xem chi tiết.'}</p>
       </header>
+      <div className="seg" role="group" aria-label="Chủ đề">
+        <button type="button" aria-pressed={!voice} onClick={() => setParam('chu-de', null)}>Dòng nhạc</button>
+        <button type="button" aria-pressed={voice} onClick={() => setParam('chu-de', 'giong')}>Loại giọng</button>
+      </div>
+      {voice ? <VoiceTypes /> : <>
 
       <div className={css.tools}>
         <input type="text" placeholder="Tìm dòng nhạc, nghệ sĩ hoặc bài hát (vd: bolero, Trịnh, BTS)" value={q} onChange={e => setQ(e.target.value)} aria-label="Tìm kiếm" />
@@ -64,6 +71,7 @@ export default function KnowledgePage() {
           </section>
         </>
       )}
+      </>}
     </div>
   );
 }
