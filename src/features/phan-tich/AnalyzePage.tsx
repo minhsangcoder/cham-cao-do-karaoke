@@ -9,6 +9,7 @@ import SummaryCard from './SummaryCard';
 import MelodyView from './MelodyView';
 import ChordView from './ChordView';
 import ExportCard from './ExportCard';
+import VoiceTypeCard from './VoiceTypeCard';
 import ReviewCard from '../../components/ReviewCard';
 import { voicePrompt, voiceReview } from './voiceReview';
 import css from './PhanTich.module.css';
@@ -107,6 +108,7 @@ export default function AnalyzePage() {
       )}
       {out?.melody && <MelodyView m={out.melody} t={local} off={out.offset} seek={seek} who={out.kind === 'giong' ? 'ban' : out.guide ? 'dan' : 'ca-si'} />}
       {out && <ChordView chords={out.chords} progression={out.progression} t={local} off={out.offset} seek={seek} melody={out.kind === 'giong' ? out.melody : null} />}
+      {out?.melody && !out.guide && <VoiceTypeCard m={out.melody} singer={out.kind === 'ca-si'} />}
       {out?.kind === 'giong' && <VoiceReview r={out} />}
       {out && file && <ExportCard r={out} base={file.name.replace(/\.[^.]+$/, '')} />}
     </div>

@@ -2,6 +2,7 @@
 import { noteName } from '../../lib/audio';
 import type { Review } from '../../lib/review';
 import { fmt } from '../../lib/time';
+import { guessFromNotes, voiceTypeLines } from '../../lib/voiceType';
 import type { AnalyzeOutput } from './runAnalyze';
 
 const t = (s: number) => fmt(s).replace(/\.\d$/, '');
@@ -45,6 +46,7 @@ export function voicePrompt(r: AnalyzeOutput, rv: Review): string {
     '',
     `Tông đoán được: ${r.key.name} (hoặc ${r.altKey.name}). Nhịp gợi ý: ${r.tempo.bpm} BPM (chưa chắc).`,
     `Tầm giai điệu: ${noteName(m.low)} đến ${noteName(m.high)} (${span} nửa cung). Lệch đàn chuẩn: ${m.tuning} cent. Nốt nằm gọn trên phím: ${m.inTune}%.`,
+    ...voiceLines(r),
     'Các câu (giây bắt đầu: nốt, tên nốt kiểu C4 = Đô giữa):',
     ...m.phrases.slice(0, 24).map((p, i) => `Câu ${i + 1} (${t(p.t0 + r.offset)}): ${p.notes.map(n => noteName(n.midi) + (n.t1 - n.t0 >= 0.6 ? '-' : '')).join(' ')}`),
     '(dấu - sau nốt là nốt ngân dài)',
@@ -53,4 +55,11 @@ export function voicePrompt(r: AnalyzeOutput, rv: Review): string {
     'Nhận xét tự động của web: ' + [rv.verdict, ...rv.good, ...rv.fix].join(' '),
   ];
   return lines.join('\n');
+}
+
+/** Dòng loại giọng cho đoạn chép hỏi AI. */
+function voiceLines(r: AnalyzeOutput): string[] {
+  const g = guessFromNotes(r.melody!.notes);
+  if (!g) return [];
+  return [`Loại giọng web đoán: gần ${g.best.name} (${g.best.en})${g.other ? `, nếu là ${g.other.gender === 'nu' ? 'nữ' : 'nam'} thì gần ${g.other.name} (${g.other.en})` : ''}${g.sure ? '' : ', chưa chắc'}.`, ...voiceTypeLines(g, 'Mình')];
 }
