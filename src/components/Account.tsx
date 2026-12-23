@@ -1,8 +1,9 @@
 // Góc trên bên phải: nút đăng nhập Google để đồng bộ, menu tài khoản và Cài đặt.
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { firebaseConfig } from '../lib/firebaseConfig';
 import type { SyncState } from '../lib/sync';
+import ConsentSheet from './ConsentSheet';
 import { IconGear, IconUser } from './Icons';
 import Settings from './Settings';
 
@@ -20,6 +21,9 @@ export default function Account() {
     import('../lib/sync').then(m => { setMod(m); setS(m.getSync()); off = m.onSync(setS); });
     return () => off();
   }, []);
+  const [asking, setAsking] = useState(false);
+  // Đang đọc trang quyền riêng tư hay trang xóa tài khoản thì tạm ẩn ô hỏi đồng ý, rời trang sẽ hiện lại
+  const reading = ['/rieng-tu', '/xoa-tai-khoan'].includes(useLocation().pathname);
   const close = () => setView('closed');
   const user = s?.user;
 
@@ -28,15 +32,22 @@ export default function Account() {
       {user ? (
         <button type="button" className="acct-chip" aria-expanded={view !== 'closed'} onClick={() => setView(view === 'closed' ? 'menu' : 'closed')} title={user.email}>
           {user.photo ? <img src={user.photo} alt="" referrerPolicy="no-referrer" /> : <i>{user.name[0]}</i>}
-          <span>{s?.status === 'syncing' ? 'Đang đồng bộ…' : s?.status === 'error' ? 'Lỗi đồng bộ' : 'Đã đồng bộ'}</span>
+          <span>{s?.status === 'syncing' ? 'Đang đồng bộ…' : s?.status === 'error' ? 'Lỗi đồng bộ' : s?.status === 'consent' ? 'Chưa đồng bộ' : 'Đã đồng bộ'}</span>
         </button>
       ) : (
         <div className="row">
-          {mod && s && <button type="button" className="btn-outline acct-small acct-login" title="Đăng nhập để đồng bộ giữa các máy" onClick={() => mod.login()}><IconUser /><span>Đăng nhập</span></button>}
+          {mod && s && <button type="button" className="btn-outline acct-small acct-login" title="Đăng nhập để đồng bộ giữa các máy" onClick={() => setAsking(true)}><IconUser /><span>Đăng nhập</span></button>}
           <button type="button" className="btn-outline acct-small acct-gear" aria-label="Cài đặt" aria-expanded={view !== 'closed'} onClick={() => setView(view === 'closed' ? 'settings' : 'closed')}><IconGear /></button>
         </div>
       )}
       {!user && s?.status === 'error' && <p className="error small">{s.msg}</p>}
+
+      {mod && s && (
+        <ConsentSheet open={asking || (s.status === 'consent' && !reading)} signedIn={!!user} error={s.status === 'consent' ? s.msg : undefined}
+          onAgree={() => { setAsking(false); mod.agree(); }}
+          onCancel={() => { setAsking(false); if (s.status === 'consent') mod.logout(); }}
+          onDelete={() => mod.deleteAccount()} />
+      )}
 
       {view === 'settings' && <div className="acct-menu card"><Settings onBack={user ? () => setView('menu') : close} /></div>}
       {view === 'menu' && user && mod && (

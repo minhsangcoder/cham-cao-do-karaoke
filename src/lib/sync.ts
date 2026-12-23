@@ -3,10 +3,11 @@
 // Muốn đổi sang dịch vụ khác thì viết backend mới và đổi dòng tạo `backend` bên dưới.
 import { firebaseBackend } from './backend/firebase';
 import type { Entry, SyncBackend } from './backend/types';
+import { CONSENT_KEY, isCurrent, newConsent, savePending, takePending } from './consent';
 import { firebaseConfig } from './firebaseConfig';
 import { MERGE, SYNC_KEYS, saveRemote, setSaveHook, stamp } from './storage';
 
-export type SyncState = { user: { name: string; email: string; photo: string | null } | null; status: 'off' | 'idle' | 'syncing' | 'error'; msg?: string };
+export type SyncState = { user: { name: string; email: string; photo: string | null } | null; status: 'off' | 'idle' | 'syncing' | 'consent' | 'error'; msg?: string };
 let state: SyncState = { user: null, status: firebaseConfig ? 'idle' : 'off' };
 const subs = new Set<(s: SyncState) => void>();
 const set = (s: Partial<SyncState>) => { state = { ...state, ...s }; subs.forEach(f => f(state)); };
@@ -23,6 +24,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 let uid: string | null = null;
 let stopWatch: (() => void) | null = null;
 let ready = false; // đã gộp xong lần đầu, mới được đẩy lên
+let waiting: Map<string, Entry> | null = null; // dữ liệu trên tài khoản, giữ lại trong lúc chờ người dùng đồng ý
 
 function flush() {
   if (timer) { clearTimeout(timer); timer = null; }
@@ -69,8 +71,27 @@ function merge(key: string, local: string | null, remote: string | null): string
   return remote;
 }
 
+/** Ghi bằng chứng đồng ý lên tài khoản. Ghi được rồi mới gộp và đẩy dữ liệu luyện tập. */
+async function recordConsent(id: string, e: Entry, data: Map<string, Entry>) {
+  waiting = data;
+  try {
+    await backend!.put(id, CONSENT_KEY, e);
+    if (uid !== id || !waiting) return;
+    const d = waiting; waiting = null;
+    onData(d.set(CONSENT_KEY, e), true);
+  } catch (err) { if (uid === id) set({ status: 'consent', msg: 'Chưa lưu được: ' + (err as Error).message }); }
+}
+
 function onData(changes: Map<string, Entry>, first: boolean) {
   if (!uid) return;
+  if (waiting) { changes.forEach((v, k) => waiting!.set(k, v)); return; }
+  if (first && !isCurrent(changes.get(CONSENT_KEY))) {
+    const e = takePending();
+    if (e) { void recordConsent(uid, e, changes); return; }
+    waiting = changes;
+    set({ status: 'consent', msg: undefined });
+    return;
+  }
   if (first) {
     const linked = localStorage.getItem(LINKED) === uid;
     for (const key of SYNC_KEYS) {
@@ -96,7 +117,7 @@ function onData(changes: Map<string, Entry>, first: boolean) {
 
 if (backend) {
   backend.onAuth(u => {
-    flush(); stopWatch?.(); stopWatch = null; setSaveHook(null); uid = null; ready = false; dirty.clear();
+    flush(); stopWatch?.(); stopWatch = null; setSaveHook(null); uid = null; ready = false; waiting = null; dirty.clear();
     if (!u) { set({ user: null, status: 'idle' }); return; }
     uid = u.id;
     set({ user: { name: u.name, email: u.email, photo: u.photo }, status: 'syncing' });
@@ -110,7 +131,10 @@ if (backend) {
   });
 }
 
-export async function login() {
+/** Gọi sau khi người dùng đã đánh dấu đồng ý: mở đăng nhập, hoặc nếu đã đăng nhập từ trước thì ghi nhận rồi đồng bộ. */
+export async function agree() {
+  if (uid && waiting) { set({ msg: undefined }); await recordConsent(uid, newConsent(), waiting); return; }
+  savePending();
   try { await backend?.login(); } catch (e) { set({ status: 'error', msg: (e as Error).message }); }
 }
 export async function logout() { flush(); await backend?.logout(); }
@@ -118,7 +142,7 @@ export async function logout() { flush(); await backend?.logout(); }
 export async function deleteAccount() {
   if (!backend || !uid) return;
   const id = uid;
-  stopWatch?.(); stopWatch = null; setSaveHook(null); ready = false; dirty.clear();
+  stopWatch?.(); stopWatch = null; setSaveHook(null); ready = false; waiting = null; dirty.clear();
   try { await backend.deleteAccount(id); localStorage.removeItem(LINKED); }
   catch (e) { set({ status: 'error', msg: 'Chưa xóa được: ' + (e as Error).message }); }
 }

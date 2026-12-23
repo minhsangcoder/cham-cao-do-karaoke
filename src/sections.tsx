@@ -77,6 +77,7 @@ const OldLesson = () => <Navigate to={`/hoc-nhac/kiem-tra/${useParams().id ?? ''
 /** Trang không có trên menu. */
 export const HIDDEN_ROUTES: [string, Page][] = [
   ['/rieng-tu', lazy(() => import('./features/rieng-tu/PrivacyPage'))],
+  ['/xoa-tai-khoan', lazy(() => import('./features/rieng-tu/DeleteAccountPage'))],
   ['/hoc', OldCourse],
   ['/hoc/:id', OldLesson],
   // Bài Thư viện video đã bỏ (video chỉ có trên máy riêng): đưa link cũ về phần Ableton
