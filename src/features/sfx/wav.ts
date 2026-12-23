@@ -1,6 +1,8 @@
 // Ghi mảng mẫu âm thanh thành file WAV (PCM mono) để dùng ngay trong game.
 // 16-bit là chuẩn chung; 8-bit nhẹ hơn một nửa, hợp với game pixel.
 
+import { IS_APP, shareFile } from '../../lib/native';
+
 export type Bits = 8 | 16;
 
 /** Nội dung file WAV dạng byte (dùng để gói ZIP). */
@@ -31,6 +33,7 @@ export function encodeWav(x: Float32Array, sr: number, bits: Bits = 16): Blob {
 
 /** Tải file về máy. */
 export function download(blob: Blob, name: string) {
+  if (IS_APP) { shareFile(blob, name).catch(e => alert('Chưa lưu được tệp: ' + (e as Error).message)); return; }
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);

@@ -1,10 +1,11 @@
 import { firebaseConfig } from '../../lib/firebaseConfig';
+import { IS_APP } from '../../lib/native';
 
 const CONTACT = 'https://github.com/minhsangcoder/vocal-gym/issues';
 const UPDATED = '21/12/2026';
 
 export default function PrivacyPage() {
-  const login = !!firebaseConfig;
+  const login = !!firebaseConfig && !IS_APP;
   return (
     <div className="page">
       <header className="page-head">
@@ -27,7 +28,7 @@ export default function PrivacyPage() {
         <p>Khi bạn hát vào micro, chấm bài hay so với ca sĩ, âm thanh được phân tích ngay trong trình duyệt trên máy bạn. Web không ghi âm lại, không lưu và không gửi âm thanh, video hay file nhạc đi đâu. Bạn có thể tắt quyền micro trong cài đặt trình duyệt bất cứ lúc nào.</p>
 
         <h2>3. Khi bạn đăng nhập để đồng bộ</h2>
-        {!login && <p className="muted">Hiện web chưa bật đăng nhập. Phần này áp dụng khi tính năng được bật.</p>}
+        {!login && <p className="muted">Bản này chưa bật đăng nhập. Phần này áp dụng khi tính năng được bật.</p>}
         <p>Đăng nhập là tùy chọn và dùng tài khoản Google qua dịch vụ Firebase của Google. Khi đó web lưu:</p>
         <ul>
           <li><b>Thông tin tài khoản:</b> tên hiển thị, email, ảnh đại diện Google và một mã định danh. Dùng để nhận ra bạn khi đăng nhập ở máy khác.</li>

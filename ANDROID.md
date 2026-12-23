@@ -1,0 +1,17 @@
+# App Android
+
+Web được đóng gói nguyên vẹn vào app bằng Capacitor. Thư mục `android/` là dự án Android, cấu hình ở `capacitor.config.ts`, phần code chỉ chạy trong app ở `src/lib/native.ts`.
+
+## Lấy bản cài thử
+Mỗi PR và mỗi lần đẩy lên `main`, GitHub Actions (App Android) dựng `mv-gym-thu.apk`, cài lên máy Android ảo, mở từng mục và chụp ảnh. Tải ở cuối trang của lượt chạy, phần Artifacts.
+
+Bản thử có tên **MV Gym thử** và tên gói riêng (`...mvgym.thu`), nên nằm cạnh bản Google Play được. `android/app/thu-nghiem.keystore` chỉ dùng cho bản thử.
+
+## Tự dựng trên máy
+Cần Android Studio (có SDK 36) và JDK 21: `npm run app:sync`, rồi `cd android && ./gradlew assembleDebug`.
+
+## Lưu ý
+- Tên gói `io.github.minhsangcoder.mvgym` không đổi được sau khi đăng lên Google Play.
+- Khóa ký bản Google Play là bí mật, **không đưa vào repo** (repo công khai).
+- Sửa web thì phải dựng và cập nhật app lại, app không tự lấy bản web mới.
+- App chưa có đăng nhập Google: Google chặn đăng nhập bằng popup trong WebView, cần làm đăng nhập riêng cho Android.

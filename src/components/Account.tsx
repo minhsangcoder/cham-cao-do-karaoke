@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { firebaseConfig } from '../lib/firebaseConfig';
+import { IS_APP } from '../lib/native';
 import type { SyncState } from '../lib/sync';
 import { IconGear, IconUser } from './Icons';
 import Settings from './Settings';
@@ -15,7 +16,7 @@ export default function Account() {
   const [s, setS] = useState<SyncState | null>(null);
   const [view, setView] = useState<View>('closed');
   useEffect(() => {
-    if (!firebaseConfig) return;
+    if (!firebaseConfig || IS_APP) return; // Google chặn đăng nhập bằng popup trong app, chờ làm đăng nhập riêng cho Android
     let off = () => {};
     import('../lib/sync').then(m => { setMod(m); setS(m.getSync()); off = m.onSync(setS); });
     return () => off();
