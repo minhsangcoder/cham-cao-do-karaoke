@@ -8,7 +8,7 @@ Mỗi PR và mỗi lần đẩy lên `main`, GitHub Actions (App Android) dựng
 Bản thử có tên **MV Gym thử** và tên gói riêng (`...mvgym.thu`), nên nằm cạnh bản Google Play được. `android/app/thu-nghiem.keystore` chỉ dùng cho bản thử.
 
 ## Tự dựng trên máy
-Cần Android Studio (có SDK 36) và JDK 21: `npm run app:sync`, rồi `cd android && ./gradlew assembleDebug`.
+Cần Android Studio (có SDK 37), JDK 21 và Node 24: `npm run app:sync`, rồi `cd android && ./gradlew assembleDebug`.
 
 ## Lưu ý
 - Tên gói `io.github.minhsangcoder.mvgym` không đổi được sau khi đăng lên Google Play.
