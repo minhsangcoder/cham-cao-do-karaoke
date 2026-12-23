@@ -1,8 +1,8 @@
 <!-- ===== Chế độ nhúng vào Cảm âm (thêm bởi scripts/hoc-nhac/import.py) =====
      Mở trang với ?muc=<id> thì chỉ hiện mục đó, ẩn thanh bên; trang React lo mục lục và tiến độ.
      Trao đổi với trang cha bằng postMessage:
-       cha → trang này: {type:'hoc-nhac:show', id, vid?, t?}  đổi sang mục khác (không tải lại trang)
-       trang này → cha: {type:'hoc-nhac:go', id, vid?, t?}    người học bấm link sang mục khác
+       cha → trang này: {type:'hoc-nhac:show', id}  đổi sang mục khác (không tải lại trang)
+       trang này → cha: {type:'hoc-nhac:go', id}    người học bấm link sang mục khác
        trang này → cha: {type:'hoc-nhac:height', h}           chiều cao nội dung, để iframe cao vừa đủ
                                                               (không có thanh cuộn riêng, chỉ cuộn trang cha) -->
 <style>
@@ -26,7 +26,7 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
   document.documentElement.classList.add('embed');
   const secs=[...document.querySelectorAll('main section')], vsel=document.querySelector('#side .vsel');
   let cur=null;
-  function show(id,vid,t){
+  function show(id){
     const s=document.getElementById(id); if(!s||s.tagName!=='SECTION') return;
     if(cur!==id){
       try{ if(typeof stopSess==='function') stopSess(); }catch(e){}
@@ -37,7 +37,6 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
       if(vsel){ if(s.textContent.includes('🎤')||s.querySelector('#room')) s.insertBefore(vsel,s.children[1]||null); else vsel.remove(); }
       cur=id; report();
     }
-    if(vid){ const a=document.createElement('a'); a.href='#'+id; a.dataset.vid=vid; a.dataset.t=t||0; a.hidden=true; s.appendChild(a); a.click(); a.remove(); }
   }
   // link sang mục khác: để trang cha đổi đường dẫn (giữ nút Quay lại của trình duyệt)
   document.addEventListener('click',e=>{
@@ -45,7 +44,7 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
     const id=a.getAttribute('href').slice(1), s=document.getElementById(id);
     if(!s||s.tagName!=='SECTION'||id===cur) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    parent.postMessage({type:'hoc-nhac:go',id,vid:a.dataset.vid||null,t:a.dataset.t?+a.dataset.t:null},location.origin);
+    parent.postMessage({type:'hoc-nhac:go',id},location.origin);
   },true);
   // báo chiều cao nội dung cho trang cha mỗi khi bài đổi cỡ (ảnh tải xong, mở bảng, đổi bài...)
   const main=document.querySelector('main'); let lastH=0;
@@ -61,7 +60,7 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
     setTimeout(()=>{ const w=lb.querySelector('.shotwrap'); if(!w) return; const ar=(+w.dataset.w)/(+w.dataset.h);
       w.style.width=Math.min(window.innerWidth*0.96,1600,(vh-32)*ar)+'px'; },0);
   },true);
-  window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id,e.data.vid,e.data.t); });
-  show(q.get('muc'),q.get('vid'),q.get('t'));
+  window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id); });
+  show(q.get('muc'));
 })();
 </script>

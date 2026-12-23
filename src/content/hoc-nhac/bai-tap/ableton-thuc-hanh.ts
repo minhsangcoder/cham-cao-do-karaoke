@@ -1,4 +1,4 @@
-// Bài tập phần "Dạy dùng Ableton" (mục 23–25) và "Thực hành và hát theo" (mục 26–30) của Sổ tay.
+// Bài tập phần "Dạy dùng Ableton" (mục 23–24) và "Thực hành và hát theo" (mục 25–29) của Sổ tay.
 import type { Question } from '../../nhac-ly/types';
 import { bam, chon } from './tao';
 
@@ -15,12 +15,7 @@ export const ABLETON_THUC_HANH: Record<string, Question[]> = {
     chon('Trong Drum Rack, mỗi pad là gì?', ['Một tiếng (kick, snare, hat…), kéo sample khác vào để thay', 'Một track riêng', 'Một hợp âm', 'Một hiệu ứng'], 'Kéo một bộ trống (kit) từ Browser → Drums vào track MIDI.'),
     chon('Sends A/B trên mỗi track dùng để làm gì?', ['Gửi một phần tín hiệu sang Return (reverb, delay dùng chung)', 'Đổi tempo', 'Pan trái phải', 'Ghi âm'], 'Nhiều track dùng chung một “căn phòng”, mix gắn kết hơn.'),
     chon('Muốn hiện làn automation và vẽ đường thì nhấn phím nào?', ['A để hiện, B để vẽ', 'Tab rồi Space', 'M rồi F9', 'Cmd+J'], 'Automation làm bài “sống”: filter mở dần, pitch bend, âm lượng theo đoạn.'),
-    chon('Trước khi master, đồng hồ Master nên có đỉnh khoảng bao nhiêu?', ['−12 đến −6 dB', '0 dB', '+3 dB', '−40 dB'], 'Theo bài 9 của JMC.'),
-  ],
-  video: [
-    chon('Thư viện có bao nhiêu video của JMC?', ['8 bài (không có bài 6)', '9 bài', '6 bài', '12 bài'], '8 bài JMC tiếng Việt và 1 bài Cymatics tiếng Anh.'),
-    chon('Bài 7 của JMC dạy gì?', ['Mixing: EQ, sidechain, compressor', 'Beat bằng Drum Rack', 'Mastering', 'Delay và reverb'], 'Bài 8 là delay, reverb; bài 9 là mastering.'),
-    chon('Mẹo nút Fold ở bài 4 giúp gì?', ['Chỉ hiện các nốt trong gam để viết đúng gam dù chưa học nhạc lí', 'Gập các track lại', 'Tắt tiếng clip', 'Đổi tông cả bài'], 'Vẽ đủ các nốt mẫu của gam rồi bật Fold.'),
+    chon('Trước khi master, đồng hồ Master nên có đỉnh khoảng bao nhiêu?', ['−12 đến −6 dB', '0 dB', '+3 dB', '−40 dB'], 'Chừa khoảng trống để EQ, nén và limiter còn chỗ làm việc.'),
   ],
   hattheo: [
     chon('Mỗi bài trong Phòng hát có 3 vòng nào?', ['Nghe → Hát theo → Tự hát', 'Hát → Thu → Xuất', 'Chậm → Nhanh → Rất nhanh', 'Nam → Nữ → Trẻ em'], 'Vòng cuối chỉ còn piano để bạn tự hát.'),
@@ -51,7 +46,7 @@ export const ABLETON_THUC_HANH: Record<string, Question[]> = {
     chon('LFO là gì?', ['Dao động chậm để tự động thay đổi thông số (wobble, tremolo)', 'Bộ lọc tần số thấp', 'Một loại compressor', 'Đồng hồ đo độ to'], 'Ví dụ wobble bass trong dubstep.'),
   ],
   nguon: [
-    chon('Bản dịch tiếng Việt “77 mẹo EQ”, “Mixing Handlist”, “Bí thuật Mastering” là của ai?', ['Bảo Kun', 'JMC', 'Cymatics', 'VCPMC'], 'Xem mục Nguồn tham khảo.'),
+    chon('Muốn tìm hiểu về thu và nhận tiền tác quyền âm nhạc ở Việt Nam thì xem trang nào?', ['VCPMC', 'Hooktheory', 'Freesound', 'Musicca'], 'VCPMC là Trung tâm Bảo vệ Quyền tác giả Âm nhạc Việt Nam.'),
     chon('Hợp âm bài Việt trong sổ tay lấy theo nguồn nào là chính?', ['Hợp Âm Chuẩn', 'Spotify', 'YouTube Audio Library', 'Freesound'], 'See tình lấy theo Hooktheory.'),
   ],
 };

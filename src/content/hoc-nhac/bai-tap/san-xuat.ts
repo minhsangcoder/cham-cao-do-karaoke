@@ -34,7 +34,7 @@ export const SAN_XUAT: Record<string, Question[]> = {
   mix: [
     chon('Gain staging: mỗi track nên có đỉnh khoảng bao nhiêu?', ['−10 đến −6 dBFS', '0 dBFS', '+3 dBFS', '−40 dBFS'], 'Chừa headroom cho mastering.'),
     chon('Bước nào chiếm khoảng 70% chất lượng mix?', ['Cân âm lượng và pan thô bằng fader', 'Thêm reverb', 'Mua plugin đắt', 'Master'], 'Chưa dùng plugin cho đến khi cân âm lượng xong.'),
-    chon('Bốn hiệu ứng chiếm 80% việc mix là gì?', ['EQ, compressor, delay, reverb', 'Chorus, flanger, phaser, distortion', 'Limiter, gate, autotune, vocoder', 'Saturator, OTT, bitcrusher, sampler'], 'Theo video bài 8, phút 9:36.'),
+    chon('Bốn hiệu ứng chiếm 80% việc mix là gì?', ['EQ, compressor, delay, reverb', 'Chorus, flanger, phaser, distortion', 'Limiter, gate, autotune, vocoder', 'Saturator, OTT, bitcrusher, sampler'], 'Thành thạo 4 thứ này trước khi mua thêm plugin.'),
     chon('Nên mix ở âm lượng nào?', ['Nhỏ, khoảng mức nói chuyện', 'Càng to càng tốt', 'To tối đa trên tai nghe', 'Tắt tiếng, chỉ nhìn đồng hồ'], 'Mix to làm tai mỏi và đánh giá sai.'),
     chon('So sánh A/B một plugin đúng cách là gì?', ['Bật/tắt ở cùng âm lượng', 'Bật lên to hơn để nghe rõ', 'Nghe một lần rồi giữ', 'Chỉ nhìn đồ thị'], 'Tai luôn thích bản to hơn nên phải cân âm lượng trước khi so.'),
   ],

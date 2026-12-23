@@ -79,6 +79,8 @@ export const HIDDEN_ROUTES: [string, Page][] = [
   ['/rieng-tu', lazy(() => import('./features/rieng-tu/PrivacyPage'))],
   ['/hoc', OldCourse],
   ['/hoc/:id', OldLesson],
+  // Bài Thư viện video đã bỏ (video chỉ có trên máy riêng): đưa link cũ về phần Ableton
+  ['/hoc-nhac/ableton/video', () => <Navigate to="/hoc-nhac/ableton" replace />],
 ];
 
 /** Trang hiện khi đường dẫn không khớp mục nào. */

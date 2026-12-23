@@ -6,7 +6,7 @@ export const NEN_TANG: Record<string, Question[]> = {
   lotrinh: [
     chon('Theo lộ trình, tuần 1–2 nên học gì?', ['Nền tảng: âm thanh, tên nốt, nhịp', 'Mix: EQ và compressor', 'Master và phát hành', 'Ableton: làm beat'], 'Tuần 1–2 là phần nền tảng, mỗi ngày hát gam Đô trưởng 5 phút.'),
     chon('Bài luyện hát mỗi ngày ở tuần đầu là gì?', ['Hát gam Đô trưởng khoảng 5 phút', 'Hát gam Si thứ 1 giờ', 'Hát nốt cao nhất có thể', 'Không cần hát, chỉ đọc'], 'Lộ trình gợi ý hát theo gam Đô trưởng 5 phút mỗi ngày ở mục Hát theo.'),
-    chon('Tuần 11–12 làm gì?', ['Master và đi hết checklist phát hành', 'Học tên nốt', 'Viết bassline', 'Học quãng'], 'Hai tuần cuối: video 9, mục Mastering và checklist phát hành.'),
+    chon('Tuần 11–12 làm gì?', ['Master và đi hết checklist phát hành', 'Học tên nốt', 'Viết bassline', 'Học quãng'], 'Hai tuần cuối: mục Mastering và checklist phát hành.'),
   ],
   amthanh: [
     chon('Tần số đo bằng đơn vị nào?', ['Hertz (Hz)', 'Decibel (dB)', 'BPM', 'LUFS'], 'Tần số là số lần dao động mỗi giây, đo bằng Hz. dB đo âm lượng.'),
