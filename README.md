@@ -8,7 +8,7 @@ Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạ
 - **Luyện thanh** (`/thanh`): 6 mẫu luyện thanh lên dần theo lượt, nốt chạy theo thời gian, đàn hát cùng, chấm từng nốt bằng micro và cho điểm % cuối bài. Thêm mẫu ở `src/content/vocalises.ts`.
 - **Hát theo nốt** (`/hat`): phát một nốt, nghe micro, kim chỉ lệch bao nhiêu cent. Micro cần HTTPS (GitHub Pages là được).
 - **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
-- **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 31 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo), cộng nhóm **Kiểm tra nhạc lý** (4 bài Nhạc lý căn bản có ví dụ nghe và bài kiểm tra cuối bài). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase. Link cũ `/hoc` tự chuyển sang nhóm Kiểm tra nhạc lý.
+- **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 30 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo), cộng nhóm **Kiểm tra nhạc lý** (4 bài Nhạc lý căn bản có ví dụ nghe và bài kiểm tra cuối bài). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase. Link cũ `/hoc` tự chuyển sang nhóm Kiểm tra nhạc lý.
 - **Kiến thức âm nhạc** (`/kien-thuc`): các dòng nhạc Việt Nam và Mỹ, Anh, Hàn, Trung, Nhật, tìm không cần dấu.
 - **Tạo SFX** (`/sfx`): tạo tiếng hiệu ứng cho game (nhảy, nhặt xu, bắn, nổ...), chỉnh bằng thanh trượt, xuất WAV, lưu thư viện.
 

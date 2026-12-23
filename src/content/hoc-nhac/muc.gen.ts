@@ -173,46 +173,39 @@ export const HOC_NHAC_ITEMS = [
   "num": 24,
   "title": "Ableton từng bước bằng ảnh",
   "group": "Ableton Live",
-  "summary": "Ảnh cắt từ các video bài giảng trong thư mục của bạn, có số đánh dấu. Bấm vào ảnh để phóng to. Mỗi bước có link tới đúng phút trong video (mục Thư viện video)."
- },
- {
-  "id": "video",
-  "num": 25,
-  "title": "Thư viện video bài giảng",
-  "group": "Ableton Live",
-  "summary": "9 video trong thư mục “Tài Liệu Ableton” của bạn: 8 bài của JMC (tiếng Việt, không có bài 6) và 1 bài của Cymatics (tiếng Anh). Mỗi bài có tóm tắt và mục…"
+  "summary": "Từ mở Ableton lần đầu đến master, làm theo 9 bước. Số trên ảnh khớp với chú thích bên dưới, bấm vào ảnh để phóng to."
  },
  {
   "id": "hattheo",
-  "num": 26,
+  "num": 25,
   "title": "Hát theo và luyện cao độ",
   "group": "Thực hành",
   "summary": "Hát tên nốt (Đô, Rê, Mi…) là cách nhanh nhất để tai và giọng nhớ cao độ. Mỗi bài có 3 vòng: Nghe giọng mẫu, Hát theo cùng giọng mẫu, rồi Tự hát khi chỉ còn…"
  },
  {
   "id": "apdung",
-  "num": 27,
+  "num": 26,
   "title": "Áp dụng: bài “Em à, 3 giờ sáng”",
   "group": "Thực hành",
-  "summary": "Ví dụ dùng chính bài ballad của bạn để thấy lí thuyết hoạt động thế nào."
+  "summary": "Mổ xẻ một bài ballad giọng Si thứ để thấy lí thuyết hoạt động thế nào."
  },
  {
   "id": "luyentai",
-  "num": 28,
+  "num": 27,
   "title": "Luyện tai",
   "group": "Thực hành",
   "summary": "Nghe và đoán. 5 phút mỗi ngày là đủ để tiến bộ rõ sau vài tuần."
  },
  {
   "id": "thuatngu",
-  "num": 29,
+  "num": 28,
   "title": "Thuật ngữ nhanh",
   "group": "Thực hành",
   "summary": "Các con số trong trang (tần số EQ, thông số compressor, mức LUFS) là điểm khởi đầu phổ biến, không phải luật. Luôn tin vào tai và so với bài tham chiếu."
  },
  {
   "id": "nguon",
-  "num": 30,
+  "num": 29,
   "title": "Nguồn tham khảo",
   "group": "Thực hành",
   "summary": "Giọng hát mẫu và 8 video hát theo được tạo riêng cho trang này: giọng đọc tiếng Việt tổng hợp, chỉnh cao độ bằng WORLD vocoder, piano tổng hợp bằng máy.…"

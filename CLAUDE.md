@@ -34,7 +34,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `separate.ts` + `sepWorker.ts`: AI htdemucs tách giọng hoặc cả 4 lớp (giọng, trống, bass, còn lại). `notes.ts`: cắt đường cao độ thành nốt, `pitchAt`/`notesUntil` đọc nốt ở một giây. `usePlayhead.ts`: giây đang phát của thẻ audio. `voiceType.ts`: đoán loại giọng từ nốt đã hát hoặc từ quãng đo được. `key.ts`: đoán tông từ phân bố 12 nốt. `keyFit.ts`: nên nâng/hạ tông bao nhiêu cho vừa quãng giọng.
   - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa) và `MERGE` (cách gộp khi đồng bộ). `sync.ts` + `backend/`: đồng bộ Firebase.
-- `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`.
+- `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`; câu chữ riêng của web gốc được đổi sang bản công khai ở `scripts/hoc-nhac/ban_cong_khai.py`.
 - `DESIGN.md`: quy tắc giao diện. Biến CSS và lớp dùng chung ở `src/index.css`.
 
 ## Không cần đọc
@@ -52,6 +52,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 - **Vẽ canvas**: dùng `fitCanvas` / `useResizeDraw` ở `lib/canvas.ts`; viết hàm vẽ thuần (nhận canvas + dữ liệu) tách khỏi component.
 
 ## Quy ước
+- **Web cho mọi người dùng**: không viết câu chỉ đúng với chủ web (thư mục, file PDF, video khóa học trên máy riêng, "tài liệu của bạn", "bài của bạn"), không dẫn người đọc tới thứ họ không mở được.
 - **Ít chữ trên màn hình** (chủ web chọn): trang chỉ có nút, ô nhập và kết quả. Cách dùng, giải thích, mẹo thì để trong `content/huong-dan/`; cách đọc một thẻ kết quả thì để trong `info` của `CardHead`. Tùy chọn ít dùng cho vào `More`. Chỉ giữ trên trang câu người dùng cần biết ngay lúc bấm (ví dụ sắp tải 180 MB).
 - Chữ trên giao diện và chú thích code viết tiếng Việt, câu đầy đủ, dễ hiểu cho người mới. Mỗi file mở đầu bằng một dòng chú thích nói file làm gì.
 - Mỗi file nên dưới khoảng 200 dòng. Trang chỉ ghép các phần; logic không cần giao diện để trong file `.ts` riêng (hook `useXxx.ts`, `advice.ts`, `draw.ts`...), phần giao diện lớn tách thành component cùng thư mục.

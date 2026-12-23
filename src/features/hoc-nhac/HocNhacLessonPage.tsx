@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ITEMS, groupOf, lessonPath } from '../../content/hoc-nhac';
 import { getReadProgress, setRead } from './progress';
 import { HOME, SO_TAY, SO_TAY_INFO } from './paths';
@@ -9,8 +9,7 @@ import PageHead from '../../components/PageHead';
 import css from './HocNhac.module.css';
 
 const PAGE = import.meta.env.BASE_URL + 'hoc-nhac/index.html';
-const src = (id: string, vid: string | null, t: string | null) =>
-  PAGE + '?muc=' + id + (vid ? '&vid=' + encodeURIComponent(vid) + '&t=' + (t ?? 0) : '');
+const src = (id: string) => PAGE + '?muc=' + id;
 
 /**
  * Một bài của mục Học nhạc. Nội dung (có nút nghe, giọng mẫu, phòng hát...) là trang tĩnh
@@ -20,24 +19,22 @@ const src = (id: string, vid: string | null, t: string | null) =>
 export default function HocNhacLessonPage() {
   useRemoteVersion();
   const { bai } = useParams();
-  const [search] = useSearchParams();
   const navigate = useNavigate();
   const idx = ITEMS.findIndex(i => i.id === bai);
   const item = ITEMS[idx];
-  const vid = search.get('vid'), t = search.get('t');
   const frame = useRef<HTMLIFrameElement>(null);
   const loaded = useRef(false);
-  const [first] = useState(() => (item ? src(item.id, vid, t) : ''));
+  const [first] = useState(() => (item ? src(item.id) : ''));
   const [, rerender] = useState(0);
   const [height, setHeight] = useState(0); // chiều cao nội dung bài, do trang trong iframe báo lên
 
   // Đổi bài: nhờ trang trong iframe đổi mục (iframe chưa tải xong thì onLoad sẽ gửi)
   const show = () => {
-    if (item && loaded.current) frame.current?.contentWindow?.postMessage({ type: 'hoc-nhac:show', id: item.id, vid, t: t ? +t : null }, location.origin);
+    if (item && loaded.current) frame.current?.contentWindow?.postMessage({ type: 'hoc-nhac:show', id: item.id }, location.origin);
   };
   const showRef = useRef(show);
   useEffect(() => { showRef.current = show; });
-  useEffect(() => { showRef.current(); }, [item?.id, vid, t]);
+  useEffect(() => { showRef.current(); }, [item?.id]);
 
   // Trang trong iframe báo chiều cao (iframe cao vừa đủ, chỉ cuộn trang chính) và link sang mục khác
   useEffect(() => {
@@ -46,7 +43,7 @@ export default function HocNhacLessonPage() {
       if (e.data?.type === 'hoc-nhac:height') { setHeight(e.data.h); return; }
       if (e.data?.type !== 'hoc-nhac:go') return;
       const to = ITEMS.find(i => i.id === e.data.id);
-      if (to) navigate(lessonPath(to) + (e.data.vid ? `?vid=${encodeURIComponent(e.data.vid)}&t=${e.data.t ?? 0}` : ''));
+      if (to) navigate(lessonPath(to));
     }
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);

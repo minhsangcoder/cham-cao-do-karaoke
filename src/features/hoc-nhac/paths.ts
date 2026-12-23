@@ -3,7 +3,7 @@ import { LESSONS } from '../../content/nhac-ly';
 
 /** Trang chọn khóa học (Sổ tay hoặc Nhạc lý căn bản). */
 export const HOME = '/hoc-nhac';
-/** Khóa Sổ tay nhạc lí: 7 phần, 31 bài. Trang phần là /hoc-nhac/<phần>, bài là /hoc-nhac/<phần>/<bài>. */
+/** Khóa Sổ tay nhạc lí: 7 phần, 30 bài. Trang phần là /hoc-nhac/<phần>, bài là /hoc-nhac/<phần>/<bài>. */
 export const SO_TAY = '/hoc-nhac/so-tay';
 /** Ôn tập: câu hỏi trộn từ nhiều bài (Sổ tay và Nhạc lý căn bản). */
 export const ON_TAP = '/hoc-nhac/on-tap';
