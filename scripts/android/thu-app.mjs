@@ -12,6 +12,14 @@ const shot = name => writeFileSync(`${OUT}/${name}.png`, adb('exec-out', 'screen
 const errors = [];
 const check = (name, ok, more = '') => { console.log(`${ok ? 'OK ' : 'LỖI'} ${name} ${more}`); if (!ok) errors.push(name); };
 
+/** Bấm một nút của hệ thống Android theo mã nút (đọc vị trí từ uiautomator). */
+function tapButton(id) {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  const m = String(adb('shell', 'cat', '/sdcard/ui.xml')).match(new RegExp(id + '"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"'));
+  check('hộp hỏi quyền', !!m);
+  if (m) adb('shell', 'input', 'tap', String((+m[1] + +m[3]) / 2 | 0), String((+m[2] + +m[4]) / 2 | 0));
+}
+
 mkdirSync(OUT, { recursive: true });
 adb('install', '-r', process.argv[2]);
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
@@ -41,8 +49,8 @@ const mic = page.evaluate(async () => {
   catch (e) { return 'lỗi ' + e.name; }
 });
 await wait(2500); shot('20-hoi-quyen-micro');
-await device.tap({ res: 'com.android.permissioncontroller:id/permission_allow_foreground_only_button' }, { timeout: 15000 }).catch(e => console.log(e.message));
-const m = await mic; check('micro', m.startsWith('mở được'), m);
+tapButton('permission_allow_foreground_only_button');
+const m = await Promise.race([mic, wait(15000).then(() => 'không trả lời sau 15 giây')]); check('micro', m.startsWith('mở được'), m);
 
 // Các thứ phần AI cần: tải được mô hình, bộ nhớ đệm, bộ chuyển đổi âm thanh
 const net = await page.evaluate(async () => ({
