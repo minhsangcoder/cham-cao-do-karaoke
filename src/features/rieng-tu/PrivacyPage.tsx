@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         {!login && <p className="muted">Hiện web chưa bật đăng nhập. Phần này áp dụng khi tính năng được bật.</p>}
         <p>Đăng nhập là tùy chọn và dùng tài khoản Google qua dịch vụ Firebase của Google. Khi đó web lưu:</p>
         <ul>
-          <li><b>Thông tin tài khoản:</b> tên hiển thị, email, ảnh đại diện Google và một mã định danh. Dùng để nhận ra bạn khi đăng nhập ở máy khác.</li>
+          <li><b>Thông tin tài khoản:</b> tên hiển thị, email, ảnh đại diện Google và một mã định danh. Dùng để nhận ra bạn khi đăng nhập ở máy khác. Google cũng ghi lại địa chỉ IP và loại trình duyệt lúc đăng nhập trong vài tuần để bảo mật.</li>
           <li><b>Kết quả luyện tập:</b> đúng những mục ở phần 1 (điểm, lịch sử, quãng giọng, tiến độ học, thông số tiếng hiệu ứng), không có bản ghi âm. Dùng để đồng bộ giữa điện thoại và máy tính.</li>
           <li><b>Lần bạn đồng ý:</b> nội dung bạn đã đồng ý và thời điểm bấm. Dùng làm bằng chứng.</li>
         </ul>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         <p>Như mọi trang web, các dịch vụ này có thể ghi nhận địa chỉ IP và loại trình duyệt khi tải tài nguyên, theo chính sách riêng của họ. Web không đặt cookie quảng cáo hay công cụ theo dõi nào.</p>
 
         <h2>5. Lưu bao lâu và cách xóa</h2>
-        <p>Dữ liệu đồng bộ được giữ đến khi bạn xóa. Để xóa: bấm vào ảnh đại diện ở góc trên, chọn <b>Xóa tài khoản và dữ liệu</b>. Web sẽ xóa hết dữ liệu của bạn trên Firebase và xóa tài khoản đăng nhập. Các bước có ở trang <Link to="/xoa-tai-khoan">Xóa tài khoản MV Gym</Link>. Dữ liệu trên máy đang dùng vẫn còn, bạn xóa thêm bằng cách xóa dữ liệu duyệt web. Chỉ đăng xuất thì dữ liệu trên tài khoản vẫn còn.</p>
+        <p>Dữ liệu đồng bộ được giữ đến khi bạn xóa. Để xóa: bấm vào ảnh đại diện ở góc trên, chọn <b>Xóa tài khoản và dữ liệu</b>. Web sẽ xóa hết dữ liệu của bạn trên Firebase và xóa tài khoản đăng nhập. Google có thể giữ bản sao lưu thêm tối đa 180 ngày rồi xóa hẳn. Các bước có ở trang <Link to="/xoa-tai-khoan">Xóa tài khoản MV Gym</Link>. Dữ liệu trên máy đang dùng vẫn còn, bạn xóa thêm bằng cách xóa dữ liệu duyệt web. Chỉ đăng xuất thì dữ liệu trên tài khoản vẫn còn.</p>
 
         <h2>6. Quyền của bạn</h2>
         <p>Bạn có quyền biết web lưu gì về mình, xem, sửa, yêu cầu xóa và rút lại sự đồng ý bất cứ lúc nào, theo quy định về bảo vệ dữ liệu cá nhân của Việt Nam. Rút lại sự đồng ý bằng cách xóa tài khoản như ở phần 5.</p>

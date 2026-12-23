@@ -15,7 +15,7 @@ export default function DeleteAccountPage() {
           <li>Chọn <b>Xóa tài khoản và dữ liệu</b> rồi xác nhận. Google có thể hỏi bạn đăng nhập lại một lần.</li>
         </ol>
         <h2>Những gì bị xóa</h2>
-        <p>Tài khoản đăng nhập (tên, email, ảnh đại diện) và mọi kết quả luyện tập đã đồng bộ. Việc xóa diễn ra ngay và không khôi phục được.</p>
+        <p>Tài khoản đăng nhập (tên, email, ảnh đại diện) và mọi kết quả luyện tập đã đồng bộ. Việc xóa diễn ra ngay và không khôi phục được. Google có thể giữ bản sao lưu thêm tối đa 180 ngày rồi xóa hẳn.</p>
         <h2>Những gì còn lại</h2>
         <p>Kết quả lưu trên máy bạn vẫn còn. Muốn xóa nốt thì xóa dữ liệu duyệt web của trang này, hoặc gỡ app.</p>
         <h2>Không đăng nhập được?</h2>
