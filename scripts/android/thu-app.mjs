@@ -6,6 +6,7 @@ import { _android } from 'playwright-core';
 
 const PKG = 'io.github.minhsangcoder.mvgym.thu', OUT = 'anh-chay-thu';
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 });
+setTimeout(() => { console.error('LỖI: quá 8 phút, dừng'); shot('99-luc-dung'); process.exit(1); }, 480_000).unref();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const shot = name => writeFileSync(`${OUT}/${name}.png`, adb('exec-out', 'screencap', '-p'));
 const errors = [];
@@ -17,7 +18,11 @@ adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 await wait(1000); shot('00-mo-app');
 
 const [device] = await _android.devices();
+device.setDefaultTimeout(60_000);
+console.log('đã nối máy', device.model());
 const page = await (await device.webView({ pkg: PKG })).page();
+page.setDefaultTimeout(30_000);
+console.log('đã nối trang', page.url());
 page.on('pageerror', e => check('lỗi trang ' + page.url(), false, e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
 await page.waitForSelector('h1'); await wait(3000); shot('01-trang-chu');

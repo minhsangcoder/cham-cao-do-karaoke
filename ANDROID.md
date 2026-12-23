@@ -3,7 +3,7 @@
 Web được đóng gói nguyên vẹn vào app bằng Capacitor. Thư mục `android/` là dự án Android, cấu hình ở `capacitor.config.ts`, phần code chỉ chạy trong app ở `src/lib/native.ts`.
 
 ## Lấy bản cài thử
-Mỗi PR và mỗi lần đẩy lên `main`, GitHub Actions (App Android) dựng `mv-gym-thu.apk`, cài lên máy Android ảo, mở từng mục và chụp ảnh. Tải ở cuối trang của lượt chạy, phần Artifacts.
+Mỗi PR và mỗi lần đẩy lên `main`, GitHub Actions (App Android) dựng `mv-gym-thu.apk`, cài lên máy Android ảo, mở từng mục và chụp ảnh. Tải thẳng file APK mới nhất: https://github.com/minhsangcoder/vocal-gym/releases/download/ban-thu/mv-gym-thu.apk
 
 Bản thử có tên **MV Gym thử** và tên gói riêng (`...mvgym.thu`), nên nằm cạnh bản Google Play được. `android/app/thu-nghiem.keystore` chỉ dùng cho bản thử.
 

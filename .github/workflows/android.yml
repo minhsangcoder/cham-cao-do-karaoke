@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,12 +42,43 @@ jobs:
         with:
           name: mv-gym-thu
           path: mv-gym-thu.apk
+
+  # Đặt file APK ở trang Releases (bản "ban-thu", luôn thay bằng bản mới nhất) để tải thẳng từ điện thoại.
+  phat-hanh:
+    needs: build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mv-gym-thu
+      - run: |
+          gh release view ban-thu || gh release create ban-thu --prerelease --target main --title "MV Gym thử (Android)" --notes "Bản cài thử mới nhất, chưa phải bản Google Play."
+          gh release upload ban-thu mv-gym-thu.apk --clobber
+
+  chay-thu:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: mv-gym-thu
       - name: Bật máy Android ảo nhanh (KVM)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: npm i --no-save --ignore-scripts playwright-core
+      - run: npm i --prefix /tmp/pw --ignore-scripts playwright-core && ln -s /tmp/pw/node_modules node_modules
       - name: Cài app lên máy ảo và chạy thử
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -62,3 +93,9 @@ jobs:
         with:
           name: anh-chay-thu
           path: anh-chay-thu
+      - name: Ảnh thu nhỏ trong nhật ký
+        if: always()
+        run: |
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          montage anh-chay-thu/*.png -tile 7x -geometry 300x+6+6 -quality 60 /tmp/m.jpg
+          echo ANH_BAT_DAU; base64 -w 1000 /tmp/m.jpg; echo ANH_KET_THUC
