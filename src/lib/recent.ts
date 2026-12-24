@@ -1,4 +1,4 @@
-// Các mục vừa mở gần đây, hiện ở Trang chủ. Chỉ lưu trên máy này (không đồng bộ).
+// Các mục vừa mở gần đây, hiện ở Trang chủ. Chỉ lưu trên máy này.
 const KEY = 'gan-day', MAX = 4;
 
 export function getRecent(): string[] {

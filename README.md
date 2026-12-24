@@ -24,7 +24,7 @@ npm run build    # xuất ra thư mục dist/
 Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu trữ và quy ước code: xem `CLAUDE.md`. Tóm tắt:
 - `src/features/<muc>/`: mỗi mục một thư mục (trang, phần xử lý, CSS riêng).
 - `src/content/`: nội dung dạng dữ liệu (bài Nhạc lý, mẫu luyện thanh, dòng nhạc, nhóm Học nhạc).
-- `src/lib/`: phần dùng chung (âm thanh, micro, lưu trữ, đồng bộ). `src/lib/pitchCore.js` là lõi chấm cao độ (YIN + so phổ 10 cent), kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
+- `src/lib/`: phần dùng chung (âm thanh, micro, lưu trữ). `src/lib/pitchCore.js` là lõi chấm cao độ (YIN + so phổ 10 cent), kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
 - `public/hoc-nhac/`: nội dung sổ tay Học nhạc (trang tĩnh nhúng iframe), sinh bằng `python3 scripts/hoc-nhac/import.py web-goc.html [thu-muc-hat-theo]`.
 - `DESIGN.md`: quy tắc giao diện. Biến CSS ở `src/index.css`.
 
@@ -53,12 +53,6 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - Đo quãng giọng bằng micro (trượt xuống nốt thấp nhất, trượt lên nốt cao nhất; chỉ nhận nốt giữ vững khoảng nửa giây), đoán loại giọng, bản đồ giọng trên piano.
 - Gợi ý tông: nhập nốt thấp/cao nhất và tông gốc của bài, trang tính nên nâng/hạ bao nhiêu nửa cung. Phân tích bài hát cũng tự gợi ý khi đã đo quãng.
 
-### Đăng nhập và đồng bộ (Firebase)
-- Điền cấu hình web của project Firebase vào `src/lib/firebaseConfig.ts`. Để `null` thì web ẩn nút đăng nhập, dữ liệu chỉ lưu trên máy như cũ.
-- Đăng nhập Google, dữ liệu ở Firestore `users/{uid}/kv/{khóa}`. Firestore Rules phải chỉ cho chính chủ đọc/ghi:
-```
-match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
-```
-- Lần đầu đăng nhập trên một máy, dữ liệu máy đó được gộp với dữ liệu trên tài khoản; sau đó bản sửa mới nhất thắng và máy khác nhận ngay.
-- Mã đồng bộ (`src/lib/sync.ts`) không gọi Firebase trực tiếp mà đi qua giao diện `SyncBackend` (`src/lib/backend/types.ts`). Đổi sang Supabase hay server riêng: viết `src/lib/backend/<ten>.ts` cài đặt 4 hàm `onAuth/login/logout/watch/put` rồi đổi một dòng trong `sync.ts`. Dữ liệu chỉ là 7 cặp khóa → chuỗi JSON nên chuyển dữ liệu cũ sang rất đơn giản.
-- Lượt dùng Firestore cho mỗi người: mở web khi đã đăng nhập tốn tối đa 7 lượt đọc (mở lại trong vòng 30 phút gần như 0); lưu được gom lại, đẩy lên sau 10 giây yên lặng hoặc khi ẩn tab, nên một buổi luyện chỉ vài lượt ghi.
+### Lưu dữ liệu
+- Không có đăng nhập. Mọi kết quả nằm trong localStorage của máy đang dùng.
+- Từ 21/12/2026 đến 24/12/2026 web từng có đăng nhập Google và đồng bộ bằng Firebase (Firestore `users/{uid}/kv/{khóa}`). `src/lib/oldAccount.ts` tải kết quả cũ về máy và xóa tài khoản, không ghi gì lên. Khi trên Firebase không còn tài khoản nào thì gỡ được: `oldAccount*.ts`, `firebaseConfig.ts`, `OldAccountNotice`, `DeleteAccountPage` và thư viện `firebase`.

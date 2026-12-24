@@ -14,4 +14,4 @@ Cần Android Studio (có SDK 37), JDK 21 và Node 24: `npm run app:sync`, rồi
 - Tên gói `io.github.minhsangcoder.mvgym` không đổi được sau khi đăng lên Google Play.
 - Khóa ký bản Google Play là bí mật, **không đưa vào repo** (repo công khai).
 - Sửa web thì phải dựng và cập nhật app lại, app không tự lấy bản web mới.
-- App chưa có đăng nhập Google: Google chặn đăng nhập bằng popup trong WebView, cần làm đăng nhập riêng cho Android.
+- App không có đăng nhập, dữ liệu chỉ nằm trên máy. Trang xóa tài khoản cũ mở bằng trình duyệt, vì Google chặn đăng nhập trong WebView.

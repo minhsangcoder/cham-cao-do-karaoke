@@ -1,7 +1,7 @@
 // Hướng dẫn các mục học (Học nhạc, Học chơi nhạc cụ, Kiến thức âm nhạc) và công cụ Tạo SFX.
 import type { Guide } from './types';
 
-const SAVE = 'Đăng nhập thì tiến độ được lưu vào tài khoản và dùng được trên máy khác.';
+const SAVE = 'Tiến độ được lưu trên máy bạn đang dùng. Xóa dữ liệu duyệt web là mất.';
 
 export const HOC_NHAC: Guide = {
   id: 'hoc-nhac',

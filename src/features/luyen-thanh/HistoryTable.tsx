@@ -1,4 +1,4 @@
-// Bảng lịch sử các buổi luyện thanh (lưu trên máy, đồng bộ khi đăng nhập).
+// Bảng lịch sử các buổi luyện thanh (lưu trên máy).
 export interface HistItem { name: string; date: string; percent: number; hit: number; total: number; avgCents: number | null }
 
 export default function HistoryTable({ hist }: { hist: HistItem[] }) {

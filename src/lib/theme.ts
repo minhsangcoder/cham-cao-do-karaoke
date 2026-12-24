@@ -1,4 +1,4 @@
-// Chế độ sáng/tối: lưu trên máy này (không đồng bộ), gắn data-theme lên thẻ <html> để index.css đổi bảng màu.
+// Chế độ sáng/tối: lưu trên máy này, gắn data-theme lên thẻ <html> để index.css đổi bảng màu.
 import { useEffect, useState } from 'react';
 import { setBars } from './native';
 

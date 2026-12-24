@@ -1,4 +1,4 @@
-// So sánh các bài đã chấm (lưu trên máy, đồng bộ khi đăng nhập).
+// So sánh các bài đã chấm (lưu trên máy).
 import CardHead from '../../components/CardHead';
 import { bestOf, type HistItem } from './advice';
 

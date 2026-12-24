@@ -1,5 +1,5 @@
 // Tiến độ mục Học chơi nhạc cụ: điểm bài kiểm tra cuối mỗi bài, đạt khi đúng từ 70%.
-// Lưu qua storage.ts (khóa KEYS.instrument) nên đăng nhập là tự đồng bộ lên tài khoản.
+// Lưu trên máy qua storage.ts (khóa KEYS.instrument).
 // Mã bài gồm cả mã khóa (ví dụ "piano/ban-phim") để hai khóa không trùng nhau.
 import { KEYS, load, save } from '../../lib/storage';
 import { PASS } from '../hoc-nhac/progress';
