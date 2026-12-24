@@ -30,8 +30,8 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `giong-hat.ts`: các loại giọng (quãng, vùng thoải mái, đệm hợp âm).
   - `vocalises.ts`: mẫu luyện thanh, âm để hát, tầm giọng.
 - `src/lib/`: phần dùng chung, không có giao diện. `theme.ts`: chế độ sáng/tối (lưu trên máy, khóa `giao-dien`, không đồng bộ).
-  - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro. `recorder.ts`: ghi âm khi micro đang mở, `takes.ts`: kho bản ghi (IndexedDB, chỉ trên máy). `canvas.ts`: canvas sắc nét + vẽ lại khi đổi cỡ.
-  - `separate.ts` + `sepWorker.ts`: AI htdemucs tách giọng hoặc cả 4 lớp (giọng, trống, bass, còn lại). `notes.ts`: cắt đường cao độ thành nốt, `pitchAt`/`notesUntil` đọc nốt ở một giây. `usePlayhead.ts`: giây đang phát của thẻ audio. `voiceType.ts`: đoán loại giọng từ nốt đã hát hoặc từ quãng đo được. `key.ts`: đoán tông từ phân bố 12 nốt. `keyFit.ts`: nên nâng/hạ tông bao nhiêu cho vừa quãng giọng.
+  - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro. `canvas.ts`: canvas sắc nét + vẽ lại khi đổi cỡ.
+  - `separate.ts` + `sepWorker.ts`: AI htdemucs tách giọng hoặc cả 4 lớp (giọng, trống, bass, còn lại). `notes.ts`: cắt đường cao độ thành nốt, `pitchAt`/`notesUntil` đọc nốt ở một giây. `usePlayhead.ts`: giây đang phát của thẻ audio. `voiceType.ts`: đoán loại giọng từ nốt đã hát hoặc từ quãng đo được. `key.ts`: đoán tông từ phân bố 12 nốt. `keyFit.ts`: nên nâng/hạ tông bao nhiêu cho vừa quãng giọng. `recorder.ts`: ghi âm khi micro đang mở, `takes.ts`: kho bản ghi (IndexedDB, chỉ trên máy).
   - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa) và `MERGE` (cách gộp khi đồng bộ). `sync.ts` + `backend/`: đồng bộ Firebase.
 - `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`; câu chữ riêng của web gốc được đổi sang bản công khai ở `scripts/hoc-nhac/ban_cong_khai.py`.
