@@ -1,6 +1,6 @@
 // Mở micro dùng chung cho các trang hát (Hát theo nốt, Luyện thanh, Khám phá giọng, Song ca).
-import { audioCtx } from './audio';
 import { micClosing, micOpened } from './recorder';
+import { audioCtx } from './audio';
 
 export const MIC_ERROR = 'Không mở được micro. Hãy cho phép micro trong cài đặt trình duyệt. Nếu đang xem trong claude.ai thì mở bản web riêng, vì claude.ai chặn micro.';
 
