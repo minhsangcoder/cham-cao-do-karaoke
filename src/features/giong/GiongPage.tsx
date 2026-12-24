@@ -7,6 +7,7 @@ import { guessFromRange } from '../../lib/voiceType';
 import { GIONG } from '../../content/huong-dan';
 import CardHead from '../../components/CardHead';
 import PageHead from '../../components/PageHead';
+import { TakeList } from '../../components/Recorder';
 import VoiceMap from '../../components/VoiceMap';
 import RangeTest from './RangeTest';
 import KeyFitTool from './KeyFitTool';
@@ -53,6 +54,7 @@ export default function GiongPage() {
           ) : <p className="muted">Đo xong, kết quả hiện ở đây.</p>}
         </div>
       </div>
+      <TakeList from="giong" />
       <div className="card stack">
         <h2>Bản đồ giọng</h2>
         <VoiceMap key={g?.best.id ?? 'none'} user={has ? { low: saved.low, high: saved.high, label: 'Bạn' } : null} initial={g?.best.id} />

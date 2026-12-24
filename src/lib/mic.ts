@@ -1,4 +1,5 @@
 // Mở micro dùng chung cho các trang hát (Hát theo nốt, Luyện thanh, Khám phá giọng, Song ca).
+import { micClosing, micOpened } from './recorder';
 import { audioCtx } from './audio';
 import { IS_APP } from './native';
 
@@ -12,10 +13,12 @@ export async function openMic(echo = false): Promise<{ stream: MediaStream; an: 
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: echo, noiseSuppression: false, autoGainControl: false } });
   const c = audioCtx(), an = c.createAnalyser(); an.fftSize = 2048;
   c.createMediaStreamSource(stream).connect(an);
+  micOpened(stream);
   return { stream, an };
 }
 
-/** Tắt micro đã mở. */
+/** Tắt micro đã mở (đang ghi âm thì cất bản ghi trước). */
 export function closeMic(stream: MediaStream | null | undefined) {
+  if (stream) micClosing(stream);
   stream?.getTracks().forEach(t => t.stop());
 }

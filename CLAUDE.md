@@ -31,7 +31,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `vocalises.ts`: mẫu luyện thanh, âm để hát, tầm giọng.
 - `src/lib/`: phần dùng chung, không có giao diện. `theme.ts`: chế độ sáng/tối (lưu trên máy, khóa `giao-dien`).
   - `audio.ts`: AudioContext dùng chung, phát nốt, YIN đo cao độ, tên nốt. `mic.ts`: mở/tắt micro. `canvas.ts`: canvas sắc nét + vẽ lại khi đổi cỡ.
-  - `separate.ts` + `sepWorker.ts`: AI htdemucs tách giọng hoặc cả 4 lớp (giọng, trống, bass, còn lại). `notes.ts`: cắt đường cao độ thành nốt, `pitchAt`/`notesUntil` đọc nốt ở một giây. `usePlayhead.ts`: giây đang phát của thẻ audio. `voiceType.ts`: đoán loại giọng từ nốt đã hát hoặc từ quãng đo được. `key.ts`: đoán tông từ phân bố 12 nốt. `keyFit.ts`: nên nâng/hạ tông bao nhiêu cho vừa quãng giọng.
+  - `separate.ts` + `sepWorker.ts`: AI htdemucs tách giọng hoặc cả 4 lớp (giọng, trống, bass, còn lại). `notes.ts`: cắt đường cao độ thành nốt, `pitchAt`/`notesUntil` đọc nốt ở một giây. `usePlayhead.ts`: giây đang phát của thẻ audio. `voiceType.ts`: đoán loại giọng từ nốt đã hát hoặc từ quãng đo được. `key.ts`: đoán tông từ phân bố 12 nốt. `keyFit.ts`: nên nâng/hạ tông bao nhiêu cho vừa quãng giọng. `recorder.ts`: ghi âm khi micro đang mở, `takes.ts`: kho bản ghi (IndexedDB, chỉ trên máy).
   - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa). **Web không có đăng nhập**, dữ liệu chỉ nằm trên máy đang dùng. `oldAccount.ts` + `oldAccountServer.ts` (Firebase): tải kết quả của tài khoản cũ về máy rồi xóa tài khoản, không ghi lên.
 - `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`; câu chữ riêng của web gốc được đổi sang bản công khai ở `scripts/hoc-nhac/ban_cong_khai.py`.
@@ -47,7 +47,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
 - **Thêm dòng nhạc**: thêm vào mảng `genres` trong file nước đó ở `src/content/kien-thuc/`, nhớ điền `start` (năm ra đời) để sắp xếp đúng.
 - **Lưu dữ liệu người dùng**: thêm khóa vào `KEYS` trong `lib/storage.ts` rồi dùng `useStored` / `useStoredList`. **Không đổi tên khóa cũ** (mất dữ liệu người dùng).
 - **Đổi đường dẫn**: giữ link cũ chạy được bằng một chuyển hướng trong `HIDDEN_ROUTES` (`sections.tsx`), như `/hoc` → `/hoc-nhac/kiem-tra`.
-- **Cần micro**: dùng `openMic()` / `closeMic()` / `MIC_ERROR` ở `lib/mic.ts`, không gọi `getUserMedia` trực tiếp.
+- **Cần micro**: dùng `openMic()` / `closeMic()` / `MIC_ERROR` ở `lib/mic.ts`, không gọi `getUserMedia` trực tiếp. Hát xong một lượt phải `closeMic()` để bản ghi âm được cất. Mục nào dùng micro cũng cho ghi âm (`components/Recorder`): đặt `<RecordToggle from="<muc>" />` cạnh nút bật micro và `<TakeList from="<muc>" />` ở trang.
 - **Phát nốt**: dùng `playNote`, `audioCtx` ở `lib/audio.ts`, không tạo AudioContext mới.
 - **Thêm hiệu ứng**: viết trong `fx.css`, dùng `--ease`, `--fast`, `--mid`, và nhớ phần `prefers-reduced-motion` ở cuối file.
 - **Vẽ canvas**: dùng `fitCanvas` / `useResizeDraw` ở `lib/canvas.ts`; viết hàm vẽ thuần (nhận canvas + dữ liệu) tách khỏi component.

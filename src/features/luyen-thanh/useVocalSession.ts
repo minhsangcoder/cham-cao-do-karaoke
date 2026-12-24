@@ -61,7 +61,7 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
 
   function stop() {
     const s = sess.current; if (!s) return;
-    cancelAnimationFrame(s.raf); s.bus.disconnect(); sess.current = null; setRunning(false); setLive('');
+    cancelAnimationFrame(s.raf); s.bus.disconnect(); closeMic(mic.current?.stream); mic.current = null; sess.current = null; setRunning(false); setLive('');
   }
   const stopRef = useRef(stop);
   useEffect(() => { stopRef.current = stop; });
