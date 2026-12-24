@@ -1,4 +1,4 @@
-// Tiến độ mục Học nhạc. Lưu qua storage.ts nên đăng nhập là tự đồng bộ lên tài khoản.
+// Tiến độ mục Học nhạc. Lưu trên máy qua storage.ts.
 // Hai khóa riêng, giữ nguyên tên cũ để không mất dữ liệu:
 // - KEYS.lessons: bài kiểm tra Nhạc lý căn bản (đạt khi đúng từ 70%).
 // - KEYS.music: bài trong sổ tay (người học tự đánh dấu đã học).

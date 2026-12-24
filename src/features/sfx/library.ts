@@ -1,5 +1,5 @@
 // Thư viện tiếng đã lưu: chỉ lưu thông số (rất nhẹ), khi cần thì tạo lại tiếng để nghe hoặc tải WAV.
-// Lưu bằng useStoredList nên tự đồng bộ giữa các máy khi đăng nhập.
+// Lưu trên máy bằng useStoredList.
 import { KEYS, useStoredList } from '../../lib/storage';
 import type { SfxParams } from './params';
 
