@@ -17,5 +17,7 @@ export const IconHome = () => <svg {...P}><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5
 export const IconHelp = () => <svg {...P}><circle cx="12" cy="12" r="9" /><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6h.01" /></svg>;
 export const IconClose = () => <svg {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>;
 export const IconUpload = () => <svg {...P}><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>;
+export const IconDownload = () => <svg {...P}><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" /></svg>;
+export const IconTrash = () => <svg {...P}><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>;
 export const IconChevron = () => <svg {...P}><path d="M6 9l6 6 6-6" /></svg>;
 export const IconUser = () => <svg {...P}><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.5-6 8-6s8 2.5 8 6" /></svg>;

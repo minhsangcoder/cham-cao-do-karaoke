@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { noteName, solName } from '../../lib/audio';
 import { typesAt, type Gender } from '../../lib/voiceType';
 import { exploreSummary, outsideNote } from './explore';
+import { RecordToggle, TakeList } from '../../components/Recorder';
 import LiveNotes from '../../components/LiveNotes';
 import { useVoiceExplorer } from './useVoiceExplorer';
 import css from './Giong.module.css';
@@ -22,6 +23,7 @@ export default function VoiceExplorer() {
         <div className="row">
           <div className="seg" role="group" aria-label="Người đang hát">{g(null, 'Tất cả')}{g('nam', 'Nam')}{g('nu', 'Nữ')}</div>
           {x.on ? <button type="button" className="btn-outline" onClick={x.stop}>Dừng</button> : <button type="button" className="btn-primary" onClick={x.start}>Bắt đầu hát</button>}
+          <RecordToggle from="giong" />
           {x.notes.length > 0 && <button type="button" className="btn-outline" onClick={x.clear}>Xóa nốt đã hát</button>}
         </div>
         {x.err && <p className="error">{x.err}</p>}
@@ -37,6 +39,7 @@ export default function VoiceExplorer() {
         )}
         {why && <p className="small review-warn">{why}</p>}
       </div>
+      <TakeList from="giong" />
       {sum && (
         <div className="card stack tight">
           <h2>Đoán đến giờ</h2>

@@ -1,6 +1,7 @@
 // Hướng dẫn các mục luyện tập bằng micro và đàn: Luyện thanh, Hát theo nốt, Đoán nốt, Giọng của bạn.
 import { VOCALISES } from '../vocalises';
 import type { Guide } from './types';
+import { GHI_AM } from './ghi-am';
 
 const HEADPHONE = 'Đeo tai nghe để micro không bắt tiếng đàn phát ra.';
 
@@ -21,7 +22,7 @@ export const LUYEN_THANH: Guide = {
       ['Độ khắt khe', 'Lệch bao nhiêu cent thì vẫn tính là đúng. 100 cent là một phím đàn.'],
     ] },
   ],
-  tips: ['Một nốt được tính đạt khi ít nhất một nửa thời gian bạn hát nằm trong khoảng cho phép. Đoạn đầu nốt được bỏ qua để bạn kịp vào.', HEADPHONE],
+  tips: ['Một nốt được tính đạt khi ít nhất một nửa thời gian bạn hát nằm trong khoảng cho phép. Đoạn đầu nốt được bỏ qua để bạn kịp vào.', HEADPHONE, GHI_AM],
 };
 
 export const HAT_NOT: Guide = {
@@ -33,7 +34,7 @@ export const HAT_NOT: Guide = {
     ['Khác quãng tám', 'Hát thấp hoặc cao hơn một quãng tám vẫn tính là đúng.'],
     ['Tự ra nốt mới', 'Hát đúng thì tự sang nốt tiếp theo.'],
   ] }],
-  tips: [HEADPHONE],
+  tips: [HEADPHONE, GHI_AM],
 };
 
 export const DOAN_NOT: Guide = {
@@ -69,5 +70,5 @@ export const GIONG: Guide = {
       ['Nâng, hạ tông', 'Karaoke và app nhạc thường có nút Key hoặc Tone: bấm + hay − đúng số nửa cung trang gợi ý. Hợp âm cũng dời theo.'],
     ] },
   ],
-  tips: ['Dừng ở nốt thấp nhất vẫn ra tiếng rõ, không phải thì thào. Dừng khi lên cao bắt đầu phải gào hay đau cổ. Giọng óc vẫn tính.', 'Âm thanh chỉ xử lý trên máy bạn, không ghi lại.'],
+  tips: ['Dừng ở nốt thấp nhất vẫn ra tiếng rõ, không phải thì thào. Dừng khi lên cao bắt đầu phải gào hay đau cổ. Giọng óc vẫn tính.', 'Âm thanh chỉ xử lý trên máy bạn, không gửi đi đâu.', GHI_AM],
 };

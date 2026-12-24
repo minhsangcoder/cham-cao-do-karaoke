@@ -1,5 +1,6 @@
 // Hướng dẫn các mục làm việc với file bài hát: Chấm bài hát, So với ca sĩ, Song ca, Phân tích bài hát.
 import type { Guide } from './types';
+import { GHI_AM } from './ghi-am';
 
 const TOL: [string, string] = ['Độ khắt khe', 'Lệch bao nhiêu cent thì vẫn tính là đúng. 100 cent là một phím đàn. Mới tập nên để Dễ (±50 cent).'];
 const PRIVATE = 'Mọi thứ chạy ngay trên máy bạn, file không gửi đi đâu.';
@@ -90,7 +91,7 @@ export const SONG_CA: Guide = {
       ['Độ trễ', 'Trang cho phép bạn chậm hơn ca sĩ tới 0,35 giây, vì tai nghe và phản xạ luôn có độ trễ.'],
     ] },
   ],
-  tips: [HEADPHONE, 'Tông của bạn được đoán dần sau vài giây hát.', PRIVATE],
+  tips: [HEADPHONE, 'Tông của bạn được đoán dần sau vài giây hát.', GHI_AM + ' Bản ghi chỉ có tiếng micro, không kèm nhạc.', PRIVATE],
 };
 
 export const PHAN_TICH: Guide = {
