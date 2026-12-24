@@ -24,6 +24,7 @@ function tapButton(id) {
 }
 
 mkdirSync(OUT, { recursive: true });
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); // máy ảo chậm hay hiện "Pixel Launcher isn't responding" che mất app
 adb('install', '-r', process.argv[2]);
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
 await wait(1000); shot('00-mo-app');
