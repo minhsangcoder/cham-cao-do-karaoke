@@ -21,7 +21,7 @@
 .rec > :global(.error) { grid-column: 1 / -1; }
 .recBtn { width: 72px; height: 72px; }
 .recBtn svg { width: 30px; height: 30px; }
-.recBtn[data-on=true] { background: var(--negative); animation: breathe 1.4s ease-in-out infinite alternate; }
+.recBtn[data-on=true], .recBtn[data-on=true]:hover { background: var(--negative); animation: breathe 1.4s ease-in-out infinite alternate; }
 @keyframes breathe { to { box-shadow: 0 0 0 10px color-mix(in srgb, var(--negative) 26%, transparent); } }
 .recText { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
 .recLive { display: grid; gap: 8px; }
