@@ -1,8 +1,8 @@
-// Lưu dữ liệu trên trình duyệt. Nếu đăng nhập, sync.ts đẩy thêm lên tài khoản để đồng bộ giữa các máy.
+// Lưu dữ liệu trên trình duyệt của máy đang dùng. Không gửi đi đâu.
 import { useEffect, useState } from 'react';
 
 // Khóa lưu trữ, giữ nguyên tên cũ để không mất dữ liệu người dùng đã có.
-// Thêm khóa mới: thêm vào KEYS (tự được đồng bộ khi đăng nhập), rồi chọn cách gộp trong MERGE nếu là dữ liệu tiến độ.
+// Thêm khóa mới: thêm vào KEYS.
 export const KEYS = {
   history: 'cham-cao-do-history',
   sing: 'luyen-hat',
@@ -18,12 +18,12 @@ export const KEYS = {
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**
- * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản ở lần đăng nhập đầu tiên trên máy (sync.ts dùng):
+ * Cách gộp dữ liệu máy này với dữ liệu trên tài khoản cũ (oldAccount.ts dùng, khóa mới không cần thêm vào đây):
  * - list: nối hai danh sách, bỏ mục trùng, giữ 100 mục.
  * - quiz: { [bài]: { done, best } }, giữ "đã xong" và điểm cao nhất.
  * - done: { [bài]: { done } }, giữ "đã xong".
  * - tries: lấy bản đã luyện nhiều lượt hơn (trường tries).
- * Khóa không có ở đây thì lấy bản trên tài khoản.
+ * Khóa không có ở đây thì giữ bản trên máy nếu đã từng sửa.
  */
 export type MergeRule = 'list' | 'quiz' | 'done' | 'tries';
 export const MERGE: Partial<Record<string, MergeRule>> = {
@@ -38,15 +38,12 @@ export const MERGE: Partial<Record<string, MergeRule>> = {
   [KEYS.sing]: 'tries',
   [KEYS.ear]: 'tries',
 };
-/** Các khóa được đồng bộ khi đăng nhập. */
+/** Các khóa có thể có trên tài khoản cũ. */
 export const SYNC_KEYS = Object.values(KEYS);
 const META = 'dong-bo-thoi-gian'; // khóa -> thời điểm sửa gần nhất trên máy này
 
 type Listener = (key: string) => void;
 const listeners = new Set<Listener>();
-let onLocalSave: ((key: string) => void) | null = null;
-/** sync.ts gắn hàm này để biết khi nào cần đẩy dữ liệu lên. */
-export function setSaveHook(f: ((key: string) => void) | null) { onLocalSave = f; }
 
 export function load<T>(key: string, fallback: T): T {
   try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } as T : fallback; } catch { return fallback; }
@@ -66,9 +63,8 @@ export function save(key: string, v: unknown) {
     if (localStorage.getItem(key) === s) return;
     localStorage.setItem(key, s); setStamp(key, Date.now());
   } catch { /* bộ nhớ đầy hoặc bị chặn */ }
-  onLocalSave?.(key);
 }
-/** Ghi dữ liệu kéo về từ tài khoản (không đẩy ngược lên), rồi báo cho các trang đang mở. */
+/** Ghi dữ liệu tải về từ tài khoản cũ, rồi báo cho các trang đang mở. */
 export function saveRemote(key: string, json: string, t: number) {
   try { localStorage.setItem(key, json); setStamp(key, t); } catch { /* bỏ qua */ }
   listeners.forEach(f => f(key));
@@ -81,21 +77,21 @@ function useRemoteRefresh(key: string, reload: () => void) {
   }, [key, reload]);
 }
 
-/** useState có lưu vào localStorage (và tự cập nhật khi máy khác đồng bộ về). */
+/** useState có lưu vào localStorage (và tự cập nhật khi tải dữ liệu từ tài khoản cũ về). */
 export function useStored<T>(key: string, fallback: T) {
   const [v, setV] = useState<T>(() => load(key, fallback));
   useEffect(() => save(key, v), [key, v]);
   useRemoteRefresh(key, () => setV(load(key, fallback)));
   return [v, setV] as const;
 }
-/** Danh sách lưu trên máy (lịch sử), tự cập nhật khi đồng bộ về. */
+/** Danh sách lưu trên máy (lịch sử), tự cập nhật khi tải dữ liệu từ tài khoản cũ về. */
 export function useStoredList<T>(key: string) {
   const [v, setV] = useState<T[]>(() => loadList<T>(key));
   useRemoteRefresh(key, () => setV(loadList<T>(key)));
   const set = (x: T[]) => { setV(x); save(key, x); };
   return [v, set] as const;
 }
-/** Đếm số lần dữ liệu được đồng bộ về, dùng để vẽ lại trang đọc thẳng localStorage. */
+/** Đếm số lần dữ liệu được tải về từ tài khoản cũ, dùng để vẽ lại trang đọc thẳng localStorage. */
 export function useRemoteVersion() {
   const [n, setN] = useState(0);
   useEffect(() => {

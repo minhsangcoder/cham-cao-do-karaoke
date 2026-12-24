@@ -1,4 +1,4 @@
-// Ô Cài đặt trong menu tài khoản. Hiện có chế độ sáng/tối, thêm cài đặt khác vào đây.
+// Ô Cài đặt mở bằng nút bánh răng. Hiện có chế độ sáng/tối, thêm cài đặt khác vào đây.
 import { useTheme, type ThemeChoice } from '../lib/theme';
 
 const THEMES: [ThemeChoice, string][] = [['dark', 'Tối'], ['light', 'Sáng'], ['system', 'Theo máy']];
