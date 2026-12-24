@@ -7,6 +7,7 @@ import { burst } from '../../lib/fx';
 import { IconPlay } from '../../components/Icons';
 import Legend from '../../components/Legend';
 import PageHead from '../../components/PageHead';
+import { RecordToggle, TakeList } from '../../components/Recorder';
 import { buildPlan } from './score';
 import { defaultSettings, derive, type VocalSettings } from './settings';
 import { drawVocal } from './draw';
@@ -58,6 +59,7 @@ export default function VocalPage() {
         <div className="row between">
           <div><h2>{cfg.v.name}</h2><p className="small muted">Hát “{cfg.lyrics.join(' ')}” · {cfg.adapt ? 'tự điều chỉnh' : `${cfg.nReps} lượt`} từ {noteName(cfg.root)} · {cfg.bpm} BPM</p></div>
           <div className="row">
+            <RecordToggle from="luyen-thanh" />
             <button type="button" className="btn-play" aria-label="Nghe mẫu" onClick={preview} disabled={running}><IconPlay /></button>
             {running ? <button type="button" className="btn-outline" onClick={stop}>Dừng</button>
               : <button type="button" className="btn-primary" onClick={() => { setSum(null); start(cfg); }}>Bắt đầu</button>}
@@ -69,6 +71,7 @@ export default function VocalPage() {
         {err && <p className="error">{err}</p>}
       </div>
 
+      <TakeList from="luyen-thanh" />
       {sum && <ResultCard sum={sum} />}
       {sum && <VocalReview sum={sum} name={cfg.v.name} />}
       <SettingsPanel cfg={cfg} range={range.v} disabled={running} set={p => setSettings(s => ({ ...s, ...p }))} setRange={v => setRange({ v })} />

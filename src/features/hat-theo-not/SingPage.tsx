@@ -7,6 +7,7 @@ import { HAT_NOT } from '../../content/huong-dan';
 import { burst } from '../../lib/fx';
 import { IconPlay } from '../../components/Icons';
 import PageHead from '../../components/PageHead';
+import { RecordToggle, TakeList } from '../../components/Recorder';
 import css from './HatTheoNot.module.css';
 
 const VOICES = [
@@ -107,6 +108,7 @@ export default function SingPage() {
             <button className="btn-primary" type="button" onClick={newNote}>Nốt mới</button>
             <button type="button" className="btn-play" aria-label="Nghe lại" disabled={target == null} onClick={() => target != null && playNote(target)}><IconPlay /></button>
             <button type="button" className={micOn ? 'btn-outline' : ''} onClick={toggleMic}>{micOn ? 'Tắt micro' : 'Bật micro'}</button>
+            <RecordToggle from="hat-theo-not" />
           </div>
           <div>
             <div className="meter" aria-hidden="true"><div className="zone" /><div className="mid" /><div className="needle" style={{ left: left + '%', opacity: cents == null ? 0.3 : 1 }} /></div>
@@ -130,6 +132,7 @@ export default function SingPage() {
           <button type="button" className="btn-outline" onClick={() => setStats({ tries: 0, ok: 0, sumAbs: 0 })}>Xóa thống kê</button>
         </div>
       </div>
+      <TakeList from="hat-theo-not" />
     </div>
   );
 }

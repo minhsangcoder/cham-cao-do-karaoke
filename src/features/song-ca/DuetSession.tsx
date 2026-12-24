@@ -1,6 +1,7 @@
 // Phần hát của Song ca: trình phát bản ca sĩ, nút bắt đầu / hết bài, hai bảng nốt, rồi kết quả và nhận xét khi hát xong.
 import { useEffect, useRef } from 'react';
 import ComparePhrases from '../../components/ComparePhrases';
+import { RecordToggle, TakeList } from '../../components/Recorder';
 import ReviewCard from '../../components/ReviewCard';
 import { fmt } from '../../lib/time';
 import DuetLive, { type Mode } from './DuetLive';
@@ -38,10 +39,13 @@ export default function DuetSession({ p, name, mode, setMode, opts, onBack }: Pr
           {singing
             ? <button type="button" className="btn-primary" onClick={d.finish}>Hết bài, so sánh</button>
             : <button type="button" className="btn-primary" onClick={d.start}>{d.phase === 'done' ? 'Hát lại' : 'Bắt đầu hát'}</button>}
+          <RecordToggle from="song-ca" />
           {singing && <span className={`muted ${css.time}`}>{fmt(d.live.t)} / {fmt(p.end - p.start)}</span>}
         </div>
         {d.err && <p className="error">{d.err}</p>}
       </section>
+
+      <TakeList from="song-ca" />
 
       <div ref={resRef} className="stack">
         {d.out && <DuetResult o={d.out} p={p} />}

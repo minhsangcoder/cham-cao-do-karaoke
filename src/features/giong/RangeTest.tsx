@@ -1,6 +1,7 @@
 // Thẻ Đo quãng giọng: hai bước (trượt xuống nốt thấp nhất, trượt lên nốt cao nhất), hiện nốt đang hát và kết quả.
 import { useEffect } from 'react';
 import { noteName, solName } from '../../lib/audio';
+import { RecordToggle } from '../../components/Recorder';
 import { useRangeTest } from './useRangeTest';
 import css from './Giong.module.css';
 
@@ -38,6 +39,7 @@ export default function RangeTest({ onDone }: { onDone: (low: number, high: numb
         {t.phase === 'low' && <button type="button" className="btn-primary" onClick={t.next} disabled={t.low == null}>Xong nốt thấp, đo nốt cao</button>}
         {t.phase === 'high' && <button type="button" className="btn-primary" onClick={t.next} disabled={t.high == null}>Xong</button>}
         {t.phase !== 'idle' && <button type="button" className="btn-outline" onClick={t.reset}>Đo lại</button>}
+        <RecordToggle from="giong" />
       </div>
       {t.err && <p className="error">{t.err}</p>}
     </div>
