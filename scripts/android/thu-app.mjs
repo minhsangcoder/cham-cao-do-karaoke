@@ -12,6 +12,9 @@ const shot = name => writeFileSync(`${OUT}/${name}.png`, adb('exec-out', 'screen
 const errors = [];
 const check = (name, ok, more = '') => { console.log(`${ok ? 'OK ' : 'LỖI'} ${name} ${more}`); if (!ok) errors.push(name); };
 
+const topActivity = () => String(adb('shell', 'dumpsys', 'activity', 'activities')).match(/topResumedActivity.*/)?.[0] ?? '';
+const sharing = () => /chooser|resolver/i.test(topActivity());
+
 /** Bấm một nút của hệ thống Android theo mã nút (đọc vị trí từ uiautomator). */
 function tapButton(id) {
   adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
@@ -52,6 +55,26 @@ await wait(2500); shot('20-hoi-quyen-micro');
 tapButton('permission_allow_foreground_only_button');
 const m = await Promise.race([mic, wait(15000).then(() => 'không trả lời sau 15 giây')]); check('micro', m.startsWith('mở được'), m);
 
+// Ghi âm: bật công tắc, hát vài giây, tắt micro, rồi nghe lại và tải về
+await page.evaluate(() => { location.hash = '/hat'; }); await wait(1500);
+await page.locator('label', { hasText: 'Ghi âm' }).locator('input').evaluate(x => x.click());
+await page.locator('button', { hasText: 'Bật micro' }).evaluate(b => b.click());
+await wait(4500); shot('21-dang-ghi-am');
+await page.locator('button', { hasText: 'Tắt micro' }).evaluate(b => b.click());
+await wait(2500); shot('22-ban-ghi-am');
+const played = await page.evaluate(async () => {
+  const a = document.querySelector('audio[aria-label^="Bản ghi"]'); if (!a) return 'không thấy bản ghi';
+  a.muted = true;
+  try { await a.play(); } catch (e) { return 'không phát được: ' + e.message; }
+  await new Promise(r => setTimeout(r, 1500));
+  return a.currentTime > 0.5 ? 'phát được, dài ' + a.duration.toFixed(1) + ' giây, ' + a.closest('li').querySelector('a[download]').download : 'đứng yên ở ' + a.currentTime;
+});
+check('ghi âm và nghe lại', played.startsWith('phát được'), played);
+await page.locator('a[download^="ghi-am"]').first().evaluate(a => a.click());
+await wait(4000); shot('23-tai-ban-ghi');
+check('tải bản ghi âm', sharing(), topActivity());
+adb('shell', 'input', 'keyevent', 'BACK'); await wait(1500);
+
 // Các thứ phần AI cần: tải được mô hình, bộ nhớ đệm, bộ chuyển đổi âm thanh
 const net = await page.evaluate(async () => ({
   model: await fetch('https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx', { headers: { Range: 'bytes=0-99' } }).then(r => r.status, e => String(e)),
@@ -64,8 +87,7 @@ check('tải mô hình AI', [200, 206].includes(net.model), JSON.stringify(net))
 await page.evaluate(() => { location.hash = '/sfx'; }); await wait(1500);
 await page.locator('button', { hasText: /^Tải WAV$|^Tải về|^Tải file/ }).first().evaluate(b => b.click());
 await wait(4000); shot('30-luu-file');
-const top = String(adb('shell', 'dumpsys', 'activity', 'activities')).match(/topResumedActivity.*/)?.[0] ?? '';
-check('bảng chia sẻ khi lưu file', /chooser|resolver/i.test(top), top);
+check('bảng chia sẻ khi lưu file', sharing(), topActivity());
 adb('shell', 'input', 'keyevent', 'BACK'); await wait(1500);
 
 // Nút quay lại: lùi một trang trong app
