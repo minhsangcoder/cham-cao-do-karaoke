@@ -1,11 +1,10 @@
 // Đọc âm thanh từ file người dùng chọn, có đường lùi khi trình duyệt không tự giải mã được.
 // Lỗi hay gặp: ghi âm "Lossless" của iPhone (mã ALAC) mà Chrome/Android không đọc được,
 // hoặc tệp còn nằm trên Drive/Zalo chưa tải hẳn về máy.
+import { loadFfmpeg } from './ffmpeg';
 
 /** Lỗi đọc file, kèm lời khuyên tiếng Việt cho người dùng. */
 export class FileReadError extends Error {}
-
-const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
 
 async function readBytes(file: File): Promise<ArrayBuffer> {
   try { return await file.arrayBuffer(); }
@@ -33,14 +32,11 @@ async function viaBrowser(buf: ArrayBuffer, sr: number, ch: number): Promise<Aud
   return new OfflineAudioContext(ch, 1, sr).decodeAudioData(buf.slice(0));
 }
 
-/** Đường lùi: giải mã bằng ffmpeg chạy trong trình duyệt (tải khoảng 32 MB một lần, trình duyệt tự giữ lại). */
+/** Đường lùi: giải mã bằng ffmpeg chạy trong trình duyệt. */
 async function viaFfmpeg(buf: ArrayBuffer, sr: number, ch: number, onStep?: (t: string) => void): Promise<AudioBuffer> {
   onStep?.('Định dạng này trình duyệt không tự đọc được, đang tải bộ chuyển đổi (khoảng 32 MB, chỉ lần đầu)');
-  const [{ FFmpeg }, { toBlobURL }] = await Promise.all([import('@ffmpeg/ffmpeg'), import('@ffmpeg/util')]);
-  const base = new URLSearchParams(location.search).get('ffcore') || CORE;
-  const ff = new FFmpeg();
+  const ff = await loadFfmpeg();
   try {
-    await ff.load({ coreURL: await toBlobURL(base + '/ffmpeg-core.js', 'text/javascript'), wasmURL: await toBlobURL(base + '/ffmpeg-core.wasm', 'application/wasm') });
     onStep?.('Đang chuyển định dạng tệp');
     await ff.writeFile('in', new Uint8Array(buf));
     const code = await ff.exec(['-i', 'in', '-vn', '-ac', String(ch), '-ar', String(sr), '-f', 'wav', 'out.wav']);

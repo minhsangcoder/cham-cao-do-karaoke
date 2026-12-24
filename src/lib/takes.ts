@@ -1,8 +1,8 @@
 // Kho bản ghi âm: lưu trong IndexedDB của trình duyệt trên máy đang dùng (không gửi đi, không đồng bộ).
 import { useSyncExternalStore } from 'react';
 
-/** from: mã mục đã ghi (ví dụ 'luyen-thanh'); t: lúc bắt đầu ghi; dur: số giây. */
-interface Stored { id: string; from: string; t: number; dur: number; blob: Blob }
+/** from: mã mục đã ghi (ví dụ 'luyen-thanh'); t: lúc bắt đầu ghi; dur: số giây; beat: thu trên nhạc nào và vào ở giây mấy (Phòng thu). */
+interface Stored { id: string; from: string; t: number; dur: number; blob: Blob; beat?: { name: string; at: number } }
 export interface Take extends Stored { url: string } // url: link nghe và tải, chỉ có khi trang đang mở
 const withUrl = (t: Stored): Take => ({ ...t, url: URL.createObjectURL(t.blob) });
 
@@ -49,8 +49,7 @@ export async function removeTake(id: string): Promise<boolean> {
 const stillStored = (id: string) => run('readonly', s => s.count(id)).then(n => n > 0, () => false);
 
 const subscribe = (f: () => void) => { listeners.add(f); loadAll(); return () => { listeners.delete(f); }; };
+/** Mọi bản ghi, mới nhất trước. */
+export const useAllTakes = (): Take[] => useSyncExternalStore(subscribe, () => takes);
 /** Các bản ghi của một mục, mới nhất trước. */
-export function useTakes(from: string): Take[] {
-  const all = useSyncExternalStore(subscribe, () => takes);
-  return all.filter(t => t.from === from);
-}
+export const useTakes = (from: string): Take[] => useAllTakes().filter(t => t.from === from);

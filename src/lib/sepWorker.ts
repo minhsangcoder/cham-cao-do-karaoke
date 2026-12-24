@@ -6,7 +6,7 @@ import { DemucsProcessor } from 'demucs-web';
 export const MODEL_URL = 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx';
 const CACHE = 'tach-giong-v1';
 
-type In = { left: Float32Array; right: Float32Array; modelUrl?: string; cpu?: boolean; all?: boolean };
+type In = { left: Float32Array; right: Float32Array; modelUrl?: string; cpu?: boolean; all?: boolean; karaoke?: boolean };
 const STEMS = ['vocals', 'drums', 'bass', 'other'] as const;
 const post = (m: object, t?: Transferable[]) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m, t || []);
 
@@ -36,7 +36,7 @@ let backend = '';
 
 self.onmessage = async (e: MessageEvent<In>) => {
   try {
-    const { left, right, modelUrl, cpu, all } = e.data;
+    const { left, right, modelUrl, cpu, all, karaoke } = e.data;
     if (!proc) {
       const model = await getModel(modelUrl || MODEL_URL);
       ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
@@ -50,6 +50,7 @@ self.onmessage = async (e: MessageEvent<In>) => {
     const SR = 44100, CH = 60 * SR, OV = 2 * SR, n = left.length;
     const names = all ? STEMS : STEMS.slice(0, 1);
     const out = Object.fromEntries(names.map(s => [s, new Float32Array(n)])) as Record<string, Float32Array>;
+    if (karaoke) { out.restL = new Float32Array(n); out.restR = new Float32Array(n); } // nhạc còn lại: lấy bản gốc trừ giọng, giữ stereo
     const starts: number[] = [];
     for (let s = 0; s < n; s += CH) starts.push(s);
     for (let k = 0; k < starts.length; k++) {
@@ -61,6 +62,7 @@ self.onmessage = async (e: MessageEvent<In>) => {
         const v = r[s], o = out[s];
         for (let i = starts[k]; i < end; i++) o[i] = 0.5 * (v.left[i - a] + v.right[i - a]);
       }
+      if (karaoke) for (let i = starts[k]; i < end; i++) { out.restL[i] = left[i] - r.vocals.left[i - a]; out.restR[i] = right[i] - r.vocals.right[i - a]; }
     }
     post({ type: 'done', stems: out, backend }, Object.values(out).map(x => x.buffer));
   } catch (err) {

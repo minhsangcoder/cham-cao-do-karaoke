@@ -5,8 +5,8 @@ import { aiStems, type Stems, type Step } from '../../lib/separate';
 import { detectChords, mainProgression, type Chord } from './chords';
 import { detectKeys, voiceShift, type Key } from '../../lib/key';
 import { guideMelody, transcribe, type Melody } from './melody';
-import { spectra } from './spectrum';
-import { detectTempo, type Tempo } from './tempo';
+import { spectra } from '../../lib/spectrum';
+import { detectTempo, type Tempo } from '../../lib/tempo';
 import { harmonize, voiceKeys, voiceTempo } from './voice';
 
 export type Kind = 'ca-si' | 'karaoke' | 'giong';   // giong: giọng hát mộc, không có nhạc

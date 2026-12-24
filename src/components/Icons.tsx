@@ -21,3 +21,8 @@ export const IconDownload = () => <svg {...P}><path d="M12 4v11M7.5 10.5L12 15l4
 export const IconTrash = () => <svg {...P}><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>;
 export const IconChevron = () => <svg {...P}><path d="M6 9l6 6 6-6" /></svg>;
 export const IconUser = () => <svg {...P}><circle cx="12" cy="8" r="4" /><path d="M4 20c0-3.5 3.5-6 8-6s8 2.5 8 6" /></svg>;
+export const IconMixer = () => <svg {...P}><path d="M6 4v4M6 13v7M12 4v9M12 18v2M18 4v2M18 11v9" /><rect x="4" y="8" width="4" height="5" rx="1.5" /><rect x="10" y="13" width="4" height="5" rx="1.5" /><rect x="16" y="6" width="4" height="5" rx="1.5" /></svg>;
+export const IconTools = () => <svg {...P}><path d="M14.5 6.5a4 4 0 0 1 5-3.8l-2.6 2.6.4 2 2 .4 2.5-2.5a4 4 0 0 1-5.3 4.8L8.6 18a2.1 2.1 0 0 1-3-3l7.9-7.9" /></svg>;
+export const IconPause = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>;
+export const IconStop = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></svg>;
+export const IconShare = () => <svg {...P}><path d="M12 15V4M8 7.5L12 4l4 3.5M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1" /></svg>;

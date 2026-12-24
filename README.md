@@ -10,6 +10,7 @@ Web chấm cao độ giọng hát, luyện cảm âm và học nhạc lý. Chạ
 - **Đoán nốt** (`/dan`): phát một nốt, bấm phím đàn để trả lời.
 - **Học nhạc** (`/hoc-nhac`): sổ tay nhạc lí cho người tự làm nhạc, 30 bài chia 7 phần (nhạc lí nền tảng; quãng, âm giai, hợp âm; sáng tác; mix, master; dạy dùng Ableton; thực hành hát theo), cộng nhóm **Kiểm tra nhạc lý** (4 bài Nhạc lý căn bản có ví dụ nghe và bài kiểm tra cuối bài). Bấm “Đánh dấu đã học” để lưu tiến độ, đăng nhập thì đồng bộ qua Firebase. Link cũ `/hoc` tự chuyển sang nhóm Kiểm tra nhạc lý.
 - **Kiến thức âm nhạc** (`/kien-thuc`): các dòng nhạc Việt Nam và Mỹ, Anh, Hàn, Trung, Nhật, tìm không cần dấu.
+- **Phòng thu** (`/phong-thu`): chỉnh giọng rồi trộn với nhạc nền. Thu ngay trên beat, dùng bản đã ghi hoặc file (cả video); giảm ồn, bỏ tiếng lặt vặt, đóng tune (sửa được từng nốt), mix, master, 8 kiểu có sẵn; tải M4A, WAV, riêng giọng hoặc video đã thay tiếng. Chạy hết trên trình duyệt.
 - **Tạo SFX** (`/sfx`): tạo tiếng hiệu ứng cho game (nhảy, nhặt xu, bắn, nổ...), chỉnh bằng thanh trượt, xuất WAV, lưu thư viện.
 
 ## Chạy và build
@@ -24,7 +25,7 @@ npm run build    # xuất ra thư mục dist/
 Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu trữ và quy ước code: xem `CLAUDE.md`. Tóm tắt:
 - `src/features/<muc>/`: mỗi mục một thư mục (trang, phần xử lý, CSS riêng).
 - `src/content/`: nội dung dạng dữ liệu (bài Nhạc lý, mẫu luyện thanh, dòng nhạc, nhóm Học nhạc).
-- `src/lib/`: phần dùng chung (âm thanh, micro, lưu trữ). `src/lib/pitchCore.js` là lõi chấm cao độ (YIN + so phổ 10 cent), kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`.
+- `src/lib/`: phần dùng chung (âm thanh, micro, lưu trữ). `src/lib/pitchCore.js` là lõi chấm cao độ (YIN + so phổ 10 cent), kiểm thử: `npm run test:core -- giong.f32 karaoke.f32 155`. Phần âm thanh của Phòng thu: `npm run test:studio`.
 - `public/hoc-nhac/`: nội dung sổ tay Học nhạc (trang tĩnh nhúng iframe), sinh bằng `python3 scripts/hoc-nhac/import.py web-goc.html [thu-muc-hat-theo]`.
 - `DESIGN.md`: quy tắc giao diện. Biến CSS ở `src/index.css`.
 

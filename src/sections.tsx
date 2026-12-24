@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconNotes, IconRange, IconScan, IconVoice, IconWave } from './components/Icons';
+import { IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconMixer, IconNotes, IconRange, IconScan, IconTools, IconVoice, IconWave } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -60,7 +60,8 @@ export const GROUPS: SectionGroup[] = [
     },
     { path: '/kien-thuc', label: 'Kiến thức âm nhạc', short: 'Dòng nhạc, loại giọng', icon: <IconGlobe />, page: lazy(() => import('./features/kien-thuc/KnowledgePage')) },
   ] },
-  { id: 'cong-cu', label: 'Công cụ', icon: <IconGame />, items: [
+  { id: 'cong-cu', label: 'Công cụ', icon: <IconTools />, items: [
+    { path: '/phong-thu', label: 'Phòng thu', short: 'Bỏ ồn, đóng tune, mix', icon: <IconMixer />, page: lazy(() => import('./features/phong-thu/PhongThuPage')) },
     { path: '/sfx', label: 'Tạo SFX', short: 'Tiếng hiệu ứng cho game', icon: <IconGame />, page: lazy(() => import('./features/sfx/SfxPage')) },
   ] },
 ];

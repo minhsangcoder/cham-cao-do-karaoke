@@ -2,7 +2,7 @@
 import { chordName, type Chord } from './chords';
 import { detectKeys, type Key } from '../../lib/key';
 import type { Melody, MNote } from './melody';
-import { detectTempo, type Tempo } from './tempo';
+import { detectTempo, type Tempo } from '../../lib/tempo';
 
 /** Trọng số 12 nốt để đoán tông: thời lượng, cộng thêm nốt cuối mỗi câu (câu hát hay kết ở nốt chủ). */
 export function voiceKeys(m: Melody): Key[] {

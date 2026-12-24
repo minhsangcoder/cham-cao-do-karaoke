@@ -14,6 +14,7 @@ export const KEYS = {
   musicQuiz: 'hoc-nhac-bai-tap',
   sfx: 'sfx-thu-vien',
   instrument: 'nhac-cu-tien-do',
+  studio: 'phong-thu-kieu',        // kiểu chỉnh giọng tự lưu ở Phòng thu
   range: 'quang-giong',            // quãng giọng đo bằng micro: { low, high, t }
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
