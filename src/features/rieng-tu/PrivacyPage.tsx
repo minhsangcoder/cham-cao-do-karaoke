@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
         <h2>2. Micro, video và file nhạc</h2>
         <p>Khi bạn hát vào micro, chấm bài hay so với ca sĩ, âm thanh được phân tích ngay trong trình duyệt trên máy bạn. Web không gửi âm thanh, video hay file nhạc đi đâu.</p>
-        <p>Web chỉ ghi âm khi bạn tự bật công tắc Ghi âm, hoặc bấm nút thu trong Phòng thu. Bản ghi nằm trên thiết bị đang dùng, bạn nghe lại, tải về hoặc xóa từng bản ngay ở mục đó. Xóa dữ liệu trang web là mất hết bản ghi. Bạn có thể tắt quyền micro trong cài đặt trình duyệt bất cứ lúc nào.</p>
+        <p>Web chỉ ghi âm khi bạn tự bật công tắc Ghi âm, hoặc bấm nút thu trong Phòng thu, Phối nhạc. File giọng bạn đưa vào Phối nhạc để dựng beat cũng được cất như một bản ghi. Bản ghi nằm trên thiết bị đang dùng, bạn nghe lại, tải về hoặc xóa từng bản ngay ở mục đó. Xóa dữ liệu trang web là mất hết bản ghi. Bạn có thể tắt quyền micro trong cài đặt trình duyệt bất cứ lúc nào.</p>
 
         <h2>3. Nếu bạn từng đăng nhập bằng Google</h2>
         <p>Từ 21/12/2026 đến khi bỏ đăng nhập, web có tùy chọn đồng bộ bằng tài khoản Google. Ai đã dùng thì tên, email, ảnh đại diện và kết quả luyện tập (không có âm thanh) còn nằm trên Firebase, máy chủ của Google ở nước ngoài. Web không gửi thêm gì lên đó nữa, và không dùng dữ liệu này vào việc nào khác ngoài trả lại cho bạn.</p>
