@@ -6,6 +6,7 @@ import PageHead from '../../components/PageHead';
 import { styleOf } from '../../content/phoi-nhac/the-loai';
 import { PHOI_NHAC } from '../../content/huong-dan';
 import ExportCard from './ExportCard';
+import ModeSwitch from './ModeSwitch';
 import PartCard from './PartCard';
 import css from './PhoiNhac.module.css';
 import StartView from './StartView';
@@ -20,6 +21,7 @@ export default function PhoiNhacPage() {
   return (
     <div className="page">
       <PageHead title="Phối nhạc" guide={PHOI_NHAC} meta={song ? <span className={css.meta}>{song.name} · {styleOf(song.style).name}<button type="button" className="btn-outline" onClick={() => st.close()}>Beat khác</button></span> : undefined} />
+      <ModeSwitch />
       {song ? <><Transport /><PartCard /><TrackList /><ExportCard /></> : <StartView />}
     </div>
   );

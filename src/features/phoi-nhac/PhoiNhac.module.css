@@ -81,6 +81,14 @@
 .panel { padding: 8px 14px 16px; animation: drop 0.28s var(--ease); }
 .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 28px; }
 
+/* Kho nhạc cụ (Dân chuyên) */
+.pickInst { width: 100%; justify-content: space-between; min-height: 44px; }
+.pickInst svg { width: 18px; height: 18px; }
+.stock { display: grid; gap: 8px; }
+.stock > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.stock button { min-height: 44px; padding: 8px 12px; border-radius: var(--r-card); justify-content: start; text-align: left; font-size: 14px; line-height: 1.25; white-space: normal; }
+.stock button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+
 /* Bảng nốt */
 .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tools select { width: auto; }
