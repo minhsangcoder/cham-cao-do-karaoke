@@ -2,19 +2,19 @@
 // Nằm ngoài React nên chuyển mục rồi quay lại vẫn còn bài đang làm.
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { BEATS } from '../../content/phoi-nhac/beat-mau.ts';
-import { KEYS, loadList, save } from '../../lib/storage';
+import { KEYS, load, loadList, save } from '../../lib/storage';
 import { notesOf } from './arrange.ts';
 import { buildSong } from './build.ts';
 import { Player, type Mode } from './player.ts';
 import { editLane, newId, partSteps, songParts, type Note, type Part, type Song, type Track } from './song.ts';
 import { isReady, loadSong } from './sounds.ts';
 
-/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. */
-interface State { song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; undo: boolean; redo: boolean; list: Song[] }
+/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. pro: chế độ Dân chuyên. */
+interface State { pro: boolean; song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; undo: boolean; redo: boolean; list: Song[] }
 const MAX = 30, UNDO = 80;
 
 class Store {
-  state: State = { song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
+  state: State = { pro: load(KEYS.beatMode, { pro: false }).pro, song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
   readonly player = new Player(); private subs = new Set<() => void>(); private past: Song[] = []; private future: Song[] = []; private last = { key: '', t: 0 }; private timer = 0; private turn = 0;
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   get = () => this.state;
@@ -41,7 +41,15 @@ class Store {
   notes(t: Track, f: (n: Note[]) => Note[], key = '') { const p = this.part; if (p) this.edit(s => editLane(s, p.id, t.id, { on: true, notes: f(notesOf(s, { ...p, tr: { ...p.tr, [t.id]: { ...(p.tr[t.id] ?? { seed: 0 }), on: true } } }, t)).sort((a, b) => a[0] - b[0]) }), key); }
   get part(): Part | null { const { song, at } = this.state; return song ? songParts(song)[at] ?? null : null; }
 
+  setPro(pro: boolean) { this.set({ pro }); save(KEYS.beatMode, { pro }); }
+
   // Phát
+  /** Nghe thử tiếng của một nhạc cụ vừa đổi. Đang phát thì thôi, vì đã nghe được ngay trong bài. */
+  async hear(id: string) {
+    if (!await this.need() || this.player.playing) return; const { song } = this.state, t = song?.tracks.find(x => x.id === id); if (!song || !t) return;
+    const inst = t.inst, notes: [number, Note][] = t.kind === 'drum' ? [0, 4, 1, 4].map((l, i) => [i * 180, [0, 1, l, 0.9]]) : (t.kind === 'bass' ? [36, 43, 48] : [60, 64, 67]).map((m, i) => [i * 220, [0, 4, m + song.key % 12 - (song.key > 6 ? 12 : 0), 0.85]]);
+    for (const [ms, n] of notes) setTimeout(() => { const now = this.state.song, x = now?.tracks.find(y => y.id === id); if (now && x?.inst === inst && !this.player.playing) this.player.tap(now, x, n); }, ms);
+  }
   private async need(song = this.state.song): Promise<boolean> {
     if (!song || isReady(song)) return !!song; const turn = ++this.turn; this.set({ loading: 0, err: '' });
     try { await loadSong(song, p => { if (turn === this.turn) this.set({ loading: p }); }); if (turn === this.turn) this.set({ loading: null }); return true; } catch (e) { if (turn === this.turn) this.set({ loading: null, err: (e as Error).message || String(e) }); return false; }

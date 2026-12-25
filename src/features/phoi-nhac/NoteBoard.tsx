@@ -4,14 +4,14 @@ import { IconTrash } from '../../components/Icons';
 import { notesOf } from './arrange';
 import { boardHeight, boardOf, drawBoard, GUT, noteLabel, rangeOf, TOP } from './draw';
 import css from './PhoiNhac.module.css';
-import { LANE_NAME, LANES, partSteps, type Note, type Part, type Song, type Track } from './song';
+import { BASIC_LANES, LANE_NAME, LANES, partSteps, type Note, type Part, type Song, type Track } from './song';
 import { useBeat, useLiveCanvas } from './store';
 
 const FORCE: [string, number, number][] = [['Mạnh', 0.95, 1], ['Vừa', 0.65, 1], ['Nhẹ', 0.38, 1], ['Rền 2', 0.6, 2], ['Rền 3', 0.6, 3], ['Rền 4', 0.6, 4]];
 const same = (a: Note, b: Note | null) => !!b && a[0] === b[0] && a[2] === b[2];
 
 export default function NoteBoard({ song, part, t }: { song: Song; part: Part; t: Track }) {
-  const { st, at } = useBeat(), drum = t.kind === 'drum', notes = notesOf(song, part, t), total = partSteps(song, part), beat = song.spb / 4;
+  const { st, at, pro } = useBeat(), drum = t.kind === 'drum', notes = notesOf(song, part, t), total = partSteps(song, part), beat = song.spb / 4;
   const [sel, setSel] = useState<Note | null>(null), [len, setLen] = useState(t.kind === 'chord' ? beat * 2 : beat / (song.spb === 16 ? 2 : 1)), [brush, setBrush] = useState(0), [extra, setExtra] = useState<number[]>([]), [big, setBig] = useState(false), [range] = useState(() => rangeOf(t, notes));
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), drag = useRef<{ x: number; y: number; n: Note; end: boolean; moved: boolean } | null>(null), dropped = useRef(0);
   const b = boardOf(t, notes, extra, big ? 34 : 22, range), cur = sel && notes.find(n => same(n, sel)) ? sel : null, height = boardHeight(b);
@@ -53,7 +53,7 @@ export default function NoteBoard({ song, part, t }: { song: Song; part: Part; t
       <div className={css.tools}>
         {drum ? <div className="seg" role="group" aria-label="Cách gõ">{FORCE.map(([l], i) => <button key={l} type="button" aria-pressed={brush === i} onClick={() => setBrush(i)}>{l}</button>)}</div>
           : <div className="seg" role="group" aria-label="Độ dài nốt mới">{lens.map(([l, v]) => <button key={l} type="button" aria-pressed={len === v} onClick={() => setLen(v)}>{l}</button>)}</div>}
-        {drum && <select aria-label="Thêm tiếng" value="" onChange={e => setExtra([...extra, +e.target.value])}><option value="">Thêm tiếng</option>{LANES.map((l, i) => !b.rows.includes(i) && <option key={l} value={i}>{LANE_NAME[l]}</option>)}</select>}
+        {drum && <select aria-label="Thêm tiếng" value="" onChange={e => setExtra([...extra, +e.target.value])}><option value="">Thêm tiếng</option>{LANES.slice(0, pro ? undefined : BASIC_LANES).map((l, i) => !b.rows.includes(i) && <option key={l} value={i}>{LANE_NAME[l]}</option>)}</select>}
         <button type="button" className="btn-outline" onClick={() => setBig(!big)}>{big ? 'Thu nhỏ' : 'Phóng to'}</button>
       </div>
       <div ref={box} className={css.board} tabIndex={0} role="group" aria-label={`Bảng nốt, ${notes.length} nốt. Chọn một nốt rồi dùng phím mũi tên để dời, Delete để xóa.`} onKeyDown={keys}>

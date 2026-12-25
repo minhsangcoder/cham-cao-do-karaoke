@@ -38,7 +38,7 @@ function Row({ song, part, t }: { song: Song; part: Part; t: Track }) {
 export default function TrackList() {
   const { st, song } = useBeat(), [adding, setAdding] = useState(false), part = st.part; if (!song || !part) return null;
   function add(kind: Kind) {
-    const id = newId(), used = new Set(song!.tracks.map(t => t.inst)), inst = INSTRUMENTS.find(i => i.kinds.includes(kind) && !used.has(i.id)) ?? INSTRUMENTS.find(i => i.kinds.includes(kind))!, play = PLAYS[kind].find(p => p.spb === song!.spb)!.id;
+    const id = newId(), used = new Set(song!.tracks.map(t => t.inst)), inst = INSTRUMENTS.find(i => i.kinds.includes(kind) && !i.pro && !used.has(i.id)) ?? INSTRUMENTS.find(i => i.kinds.includes(kind))!, play = PLAYS[kind].find(p => p.spb === song!.spb)!.id;
     st.edit(s => editLane({ ...s, tracks: [...s.tracks, newTrack(id, kind, inst.id, play)] }, part!.id, id, { on: true, seed: 0 })); st.set({ open: id }); setAdding(false);
   }
   return (

@@ -27,11 +27,15 @@ export interface Song {
 }
 
 export const PART_NAME: Record<PartKind, string> = { intro: 'Mở đầu', verse: 'Lời', pre: 'Chuẩn bị', chorus: 'Điệp khúc', bridge: 'Cầu nối', outro: 'Kết' };
-export const LANES = ['kick', 'snare', 'rim', 'clap', 'hat', 'ohat', 'ride', 'crash', 'tom1', 'tom2', 'tom3', 'tamb', 'shaker', 'conga1', 'conga2', 'bongo1', 'bongo2', 'cowbell', 'clave'] as const;
+export const LANES = ['kick', 'snare', 'rim', 'clap', 'hat', 'ohat', 'ride', 'crash', 'tom1', 'tom2', 'tom3', 'tamb', 'shaker', 'conga1', 'conga2', 'bongo1', 'bongo2', 'cowbell', 'clave',
+  'maraca', 'cabasa', 'guiro', 'tri', 'timb1', 'timb2', 'agogo1', 'agogo2', 'block1', 'block2', 'casta', 'vibra', 'splash', 'china', 'bell', 'pedal'] as const; // thêm tiếng mới thì nối vào cuối, vì bài đã lưu ghi số thứ tự
+/** Số tiếng trống hiện ở chế độ Người mới, các tiếng sau đó dành cho Dân chuyên. */
+export const BASIC_LANES = 19;
 export type LaneId = typeof LANES[number];
 export const LANE_NAME: Record<LaneId, string> = {
   kick: 'Trống cái', snare: 'Trống lẫy', rim: 'Gõ vành', clap: 'Vỗ tay', hat: 'Chập đóng', ohat: 'Chập mở', ride: 'Chập ride', crash: 'Chập crash', tom1: 'Tom cao', tom2: 'Tom vừa', tom3: 'Tom trầm',
   tamb: 'Lục lạc', shaker: 'Shaker', conga1: 'Conga cao', conga2: 'Conga trầm', bongo1: 'Bongo cao', bongo2: 'Bongo trầm', cowbell: 'Chuông bò', clave: 'Phách gỗ',
+  maraca: 'Maraca', cabasa: 'Cabasa', guiro: 'Guiro', tri: 'Kẻng tam giác', timb1: 'Timbale cao', timb2: 'Timbale trầm', agogo1: 'Agogo cao', agogo2: 'Agogo trầm', block1: 'Mõ cao', block2: 'Mõ trầm', casta: 'Castanet', vibra: 'Vibraslap', splash: 'Chập splash', china: 'Chập china', bell: 'Núm ride', pedal: 'Chập đạp',
 };
 
 /** Mã ngắn không trùng cho bài, đoạn, nhạc cụ. */

@@ -1,5 +1,6 @@
 // Kiểm tra phần dựng nốt của mục Phối nhạc. Chạy: npm run test:beat
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 
 const at = p => import('../src/' + p);
 const S = await at('features/phoi-nhac/song.ts'), H = await at('features/phoi-nhac/chords.ts'), { notesOf } = await at('features/phoi-nhac/arrange.ts'), { buildSong, readProg } = await at('features/phoi-nhac/build.ts');
@@ -17,7 +18,10 @@ for (const s of STYLES) {
   for (const pr of [s.verse, s.pre, s.chorus]) assert(readProg(pr, s.minor).filter((_, i) => i % 2 === 0).every(Boolean), `${s.id}: ${pr}`);
 }
 for (const p of PROGS) assert(readProg(p.text, p.minor).filter((_, i) => i % 2 === 0).every(Boolean), p.text);
-for (const i of INSTRUMENTS) assert.equal(!!i.file, i.id in ZONES, i.id);
+assert.equal(new Set(INSTRUMENTS.map(i => i.id)).size, INSTRUMENTS.length);
+for (const i of INSTRUMENTS) { assert.equal(!!i.file, i.id in ZONES, i.id); assert(!i.file || existsSync(new URL(`../public/phoi-nhac/${i.id}.mp3`, import.meta.url)), i.id); }
+for (const id of Object.keys(ZONES)) assert(id === 'bo-go' || INSTRUMENTS.some(i => i.id === id), `${id} có file mà không có trong danh sách`);
+for (const s of STYLES) for (const t of s.tracks) assert(!INSTRUMENTS.find(i => i.id === t.inst).pro, `${s.id} dùng nhạc cụ chỉ dành cho Dân chuyên`);
 ok('15 thể loại dùng đúng nhạc cụ, kiểu chơi và hợp âm');
 
 assert.deepEqual(H.parseChord('F#m7', 0), { r: 6, q: 'm7' }); assert.deepEqual(H.parseChord('G/B', 0), { r: 7, q: '', b: 11 }); assert.equal(H.parseChord('H'), null); assert.equal(H.chordName({ r: 7, q: '7' }, 9, true), 'E7'); assert.equal(H.chordName({ r: 8, q: '' }, 2, true), 'Bb'); assert.equal(H.roman({ r: 9, q: 'm' }, false), 'vi'); assert.equal(H.roman({ r: 8, q: '' }, true), 'VI');

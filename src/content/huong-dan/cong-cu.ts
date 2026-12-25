@@ -59,6 +59,7 @@ export const PHOI_NHAC: Guide = {
   id: 'phoi-nhac',
   intro: 'Tạo beat từ trống, bass, đàn, dàn dây và nhiều nhạc cụ khác. Web dựng sẵn cả bài, bạn sửa tới đâu nghe tới đó, xong thì hát lên hoặc tải về.',
   steps: [
+    'Chọn Người mới (ít nhạc cụ, dễ dùng) hoặc Dân chuyên (đủ mọi nhạc cụ). Đổi lúc nào cũng được, bài đang làm giữ nguyên.',
     'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat. Có sẵn câu hát trong đầu thì dùng Hát rồi tự phối beat.',
     'Bấm nút nghe. Lặp đoạn thì nghe đi nghe lại đoạn đang chọn, hợp để sửa. Cả bài thì chạy từ chỗ đang đứng tới hết.',
     'Bấm một đoạn ở thanh trên (Lời, Điệp khúc...) rồi bấm vào hợp âm muốn đổi. Bass, đàn và giai điệu tự chơi theo hợp âm mới.',
@@ -75,6 +76,10 @@ export const PHOI_NHAC: Guide = {
       ['Phách đầu', 'Trống và hợp âm vào lệch câu hát thì bấm Sớm hơn hoặc Trễ hơn, mỗi lần dời một phách.'],
       ['Tông', 'Ở thẻ Bản hát của bạn: nói cho web biết bạn hát tông nào nếu hợp âm nghe chỏi. Muốn cả beat lẫn giọng lên hay xuống thì dùng nút Tông ở thanh phát.'],
       ['Mix giọng với beat', 'Đưa giọng đã khớp nhịp cùng beat sang Phòng thu để đóng tune, mix và tải về.'],
+    ] },
+    { title: 'Người mới, Dân chuyên', items: [
+      ['Người mới', 'Hơn 30 nhạc cụ hay dùng nhất, chọn từ danh sách ngắn.'],
+      ['Dân chuyên', 'Khoảng 180 nhạc cụ: đủ dàn nhạc giao hưởng, guitar, bass, kèn, nhạc cụ các nước, tiếng điện tử, hiệu ứng. Bấm vào ô Nhạc cụ để mở kho, bấm tên để đổi và nghe thử. Bảng trống có thêm 16 tiếng gõ ở ô Thêm tiếng.'],
     ] },
     { title: 'Thanh phát', items: [
       ['BPM', 'Số phách trong một phút. Ballad khoảng 60 đến 80, V-pop khoảng 90 đến 120, trap khoảng 130 đến 150.'],

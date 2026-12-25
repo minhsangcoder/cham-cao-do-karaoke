@@ -1,5 +1,6 @@
-// Danh sách nhạc cụ của mục Phối nhạc. file: có bản thu trong public/phoi-nhac/<mã>.mp3; không có thì web tự tạo tiếng (features/phoi-nhac/synth.ts).
+// Danh sách nhạc cụ của mục Phối nhạc: bộ cơ bản ở đây, bộ đầy đủ cho Dân chuyên ở nhac-cu-chuyen.ts. file: có bản thu trong public/phoi-nhac/<mã>.mp3; không có thì web tự tạo tiếng (features/phoi-nhac/synth.ts).
 import type { Kind } from '../../features/phoi-nhac/song.ts';
+import { PRO } from './nhac-cu-chuyen.ts';
 
 export interface Instrument {
   id: string; name: string; group: string; kinds: Kind[];
@@ -7,12 +8,12 @@ export interface Instrument {
   gain: number;       // cân cho các nhạc cụ to ngang nhau
   rel: number;        // nhả phím xong ngân thêm mấy giây
   program: number;    // số nhạc cụ khi xuất MIDI
-  oneShot?: boolean;  // gõ là vang hết tiếng, không tắt khi nhả
+  pro?: boolean;      // chỉ hiện ở chế độ Dân chuyên
 }
-const i = (id: string, name: string, group: string, kinds: Kind[], gain: number, rel: number, program: number, file = true, oneShot = false): Instrument => ({ id, name, group, kinds, gain, rel, program, file, oneShot });
+const i = (id: string, name: string, group: string, kinds: Kind[], gain: number, rel: number, program: number, file = true): Instrument => ({ id, name, group, kinds, gain, rel, program, file });
 const HL: Kind[] = ['chord', 'lead'];
 
-export const INSTRUMENTS: Instrument[] = [
+const BASIC: Instrument[] = [
   i('trong-that', 'Trống thật', 'Trống', ['drum'], 2.5, 0.05, 0), i('trong-rock', 'Trống rock', 'Trống', ['drum'], 1.67, 0.05, 16), i('trong-choi', 'Trống chổi', 'Trống', ['drum'], 2.53, 0.05, 40),
   i('trong-808', 'Trống 808', 'Trống', ['drum'], 1.27, 0.05, 25, false), i('trong-dance', 'Trống dance', 'Trống', ['drum'], 1.07, 0.05, 24, false), i('trong-lofi', 'Trống lo-fi', 'Trống', ['drum'], 1.44, 0.05, 0, false),
   i('bass', 'Bass điện', 'Bass', ['bass'], 1.54, 0.08, 33), i('bass-dung', 'Bass đứng', 'Bass', ['bass'], 1.65, 0.1, 32), i('bass-808', 'Bass 808', 'Bass', ['bass'], 0.73, 0.06, 38, false), i('bass-tong-hop', 'Bass điện tử', 'Bass', ['bass'], 0.83, 0.06, 38, false), i('bass-sub', 'Bass trầm mịn', 'Bass', ['bass'], 0.93, 0.06, 39, false),
@@ -23,5 +24,7 @@ export const INSTRUMENTS: Instrument[] = [
   i('sao', 'Sáo', 'Dây kéo, hơi', HL, 0.67, 0.15, 73), i('sax', 'Saxophone', 'Dây kéo, hơi', HL, 0.61, 0.12, 65), i('ken', 'Dàn kèn', 'Dây kéo, hơi', HL, 1.03, 0.12, 61), i('hop-xuong', 'Hợp xướng', 'Dây kéo, hơi', HL, 0.96, 0.4, 52),
   i('pad', 'Pad ấm', 'Điện tử', HL, 0.7, 0.7, 89, false), i('supersaw', 'Supersaw', 'Điện tử', HL, 1.03, 0.15, 81, false), i('pluck', 'Pluck', 'Điện tử', HL, 1.05, 0.25, 90, false), i('lead', 'Lead điện tử', 'Điện tử', HL, 0.4, 0.1, 80, false), i('chuong-fm', 'Chuông điện tử', 'Điện tử', HL, 0.67, 0.8, 98, false),
 ];
-export const instOf = (id: string) => INSTRUMENTS.find(x => x.id === id) ?? INSTRUMENTS[0];
+export const INSTRUMENTS: Instrument[] = [...BASIC, ...Object.entries(PRO).flatMap(([group, rows]) => rows.map(([id, name, gain, rel, program, kinds]): Instrument => ({ id, name, group, kinds, gain, rel, program, file: true, pro: true })))];
+const BY_ID = new Map(INSTRUMENTS.map(i => [i.id, i]));
+export const instOf = (id: string) => BY_ID.get(id) ?? INSTRUMENTS[0];
 export const KIND_NAME: Record<Kind, string> = { drum: 'Trống', bass: 'Bass', chord: 'Hợp âm', lead: 'Giai điệu' };
