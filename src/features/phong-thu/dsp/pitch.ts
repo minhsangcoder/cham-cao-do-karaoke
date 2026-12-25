@@ -1,5 +1,5 @@
 // Dò cao độ giọng hát cho phần đóng tune: YIN mỗi 10 ms, giữ vài ứng viên rồi chọn đường đi mượt nhất (Viterbi) để khỏi nhảy quãng tám.
-import { coef, filter } from './biquad.ts';
+import { coef, filter } from '../../../lib/dsp/biquad.ts';
 
 export const HOP = 0.01; // giây mỗi khung
 /** midi: cao độ (số MIDI có phần lẻ, NaN khi không có giọng); level: độ to từng khung (dB). */

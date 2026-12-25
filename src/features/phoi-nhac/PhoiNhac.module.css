@@ -1,0 +1,115 @@
+/* Mục Phối nhạc */
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.meta button { min-height: 32px; padding: 6px 14px; font-size: 13px; }
+.icon { width: 40px; min-height: 40px; padding: 0; background: transparent; color: var(--muted); }
+.icon svg { width: 20px; height: 20px; }
+.icon span { display: grid; transition: rotate var(--mid) var(--ease); }
+.left { rotate: 90deg; } .right { rotate: -90deg; } .up { rotate: 180deg; }
+
+/* Trang chọn */
+.beats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.beats li { display: flex; align-items: center; gap: 6px; padding: 10px; border-radius: var(--r-card); background: var(--card); transition: background-color var(--fast); }
+.beats li:hover, .beats li[data-on=true] { background: var(--card-hover); }
+.beats :global(.btn-play), .player :global(.btn-play) { width: 48px; height: 48px; }
+.beats li[data-on=false] :global(.btn-play) { background: var(--btn); color: var(--text); }
+[data-wait=true] { animation: wait 0.6s ease-in-out infinite alternate; }
+@keyframes wait { to { opacity: 0.45; } }
+.beatOpen { flex: 1; display: grid; justify-items: start; justify-content: start; gap: 4px; text-align: left; padding: 6px 10px; border-radius: var(--r-card); background: transparent; font-weight: 400; }
+.beatOpen:hover { background: transparent; }
+.beatOpen b { font-size: 16px; }
+.beatOpen span { font-size: 13px; line-height: 1.25; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.create { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px 24px; align-items: end; }
+.create :global(.seg) { justify-self: stretch; }
+.mine, .made, .tracks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mine li { display: flex; gap: 4px; align-items: center; }
+.mine li > button:first-child { flex: 1; justify-content: flex-start; flex-wrap: wrap; gap: 4px 12px; text-align: left; }
+.mine span { font-weight: 400; font-size: 13px; }
+
+/* Thanh phát */
+.player { position: sticky; top: 8px; z-index: 4; display: grid; gap: 10px; box-shadow: var(--shadow-lg); padding: 14px 16px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.step { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--pill); background: var(--well); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.step b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.step span { min-width: 74px; text-align: center; }
+.step button { width: 40px; min-height: 40px; padding: 0; font-size: 18px; background: transparent; }
+.wideOnly { display: flex; gap: 14px; } .phoneOnly { display: none; }
+.hist { display: flex; margin-left: auto; }
+.time { order: 1; min-width: 86px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.time b { font-size: 18px; color: var(--text); }
+.stripBox { order: 2; flex: 1 1 300px; overflow-x: auto; scrollbar-width: none; }
+.strip { position: relative; display: flex; gap: 3px; min-width: max-content; }
+.strip button { flex: var(--n) 1 auto; display: grid; gap: 3px; min-width: 74px; min-height: 48px; padding: 6px 8px; border-radius: 6px; background: var(--card); font-size: 12px; text-align: left; justify-content: start; align-content: center; box-shadow: inset 0 -3px 0 var(--border); }
+.strip button[data-lv='2'] { box-shadow: inset 0 -5px 0 var(--border-light); }
+.strip button[data-lv='3'] { box-shadow: inset 0 -7px 0 var(--accent); }
+.strip button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.strip small { font-weight: 400; font-size: 11px; opacity: 0.75; white-space: nowrap; }
+.head { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--accent); pointer-events: none; }
+
+/* Đoạn và hợp âm */
+.partRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.partRow > select { width: auto; min-width: 150px; }
+.chords { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.chordBar { display: flex; gap: 2px; }
+.chordBar button, .inKey button { flex: 1; display: grid; gap: 3px; justify-items: center; padding: 10px 2px; min-height: 56px; border-radius: var(--r-card); background: var(--card); overflow: hidden; }
+.chordBar button b { font-size: 15px; } .chordBar button + button b, .chordBar button:not(:only-child) b { font-size: 12px; }
+.chordBar small, .inKey small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.chordBar button[aria-pressed=true], .inKey button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.chordBar button[aria-pressed=true] small, .inKey button[aria-pressed=true] small { color: inherit; }
+.picker { padding: 14px; border-radius: var(--r-card); background: var(--well); animation: drop 0.28s var(--ease); }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+.inKey { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.free { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* Nhạc cụ */
+.track { border-radius: var(--r-card); background: var(--card); }
+.trackRow { display: grid; grid-template-columns: auto minmax(120px, 170px) minmax(0, 1fr) auto 110px auto; gap: 10px; align-items: center; padding: 6px 6px 6px 12px; }
+.trackName { display: grid; justify-items: start; justify-content: start; gap: 4px; padding: 6px; border-radius: var(--r-sm); background: transparent; text-align: left; }
+.trackName:hover { background: transparent; }
+.trackName b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.trackName small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.mini { padding: 0; min-height: 0; height: 44px; border-radius: 6px; background: #1b1b1b; /* nét vẽ màu cố định nên nền luôn tối */ overflow: hidden; }
+.mini:hover { background: #1b1b1b; }
+.mini canvas { width: 100%; height: 100%; }
+.track[data-on=false] .mini, .track[data-on=false] .trackName { opacity: 0.45; }
+.ms { display: flex; gap: 4px; }
+.ms button { width: 36px; min-height: 36px; padding: 0; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
+.ms button[aria-pressed=true] { background: var(--warning); color: #1a1000; box-shadow: none; }
+.ms button + button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.vol { width: 100%; height: 40px; margin: 0; accent-color: var(--accent); touch-action: pan-y; }
+.panel { padding: 8px 14px 16px; animation: drop 0.28s var(--ease); }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 28px; }
+
+/* Bảng nốt */
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools select { width: auto; }
+.tools :global(.seg) button { min-width: 0; }
+.board { max-height: 540px; overflow: auto; border-radius: var(--r-card); background: #1b1b1b; /* nét vẽ màu cố định nên nền luôn tối */ overscroll-behavior-x: contain; }
+.board canvas { position: sticky; left: 0; display: block; width: 100%; cursor: pointer; }
+.board > div { display: grid; }
+.noteBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
+.noteBar p { min-width: 130px; }
+.noteBar button { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+
+/* Tải về */
+.made li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px 16px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+.made p { display: grid; } .made b { overflow: hidden; text-overflow: ellipsis; }
+.made audio { width: 100%; }
+
+@media (max-width: 720px) {
+  .player { top: 4px; padding: 10px 12px; gap: 8px; }
+  .player :global(.seg) { justify-self: auto; } .player :global(.seg) button { min-width: 0; }
+  .bar { gap: 8px; }
+  .step button { width: 36px; } .step span { min-width: 62px; }
+  .wideOnly { display: none; } .phoneOnly { display: flex; gap: 8px; }
+  .player :global(.seg) button { padding-inline: 9px; }
+  .hist .icon { width: 34px; } .time { order: 0; min-width: 0; } .time span { display: none; } .time b { font-size: 15px; }
+  .stripBox { flex-basis: 100%; }
+  .chords { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .inKey { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .trackRow { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 6px; }
+  .mini { grid-column: 1 / 3; grid-row: 2; height: 40px; } .vol { grid-column: 3 / 5; grid-row: 2; }
+  .made li { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 8px 10px 14px; }
+}

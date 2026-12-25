@@ -1,5 +1,5 @@
 // Nhận ra chỗ đang hát, tiếng lấy hơi và khoảng nghỉ, rồi hạ nhỏ tiếng thở và tiếng lặt vặt ở khoảng nghỉ.
-import { Biquad, coef } from './biquad.ts';
+import { Biquad, coef } from '../../../lib/dsp/biquad.ts';
 import { HOP, type Track } from './pitch.ts';
 
 export const SING = 0, BREATH = 1, REST = 2;

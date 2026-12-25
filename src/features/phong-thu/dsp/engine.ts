@@ -1,8 +1,8 @@
 // Bàn mix: giọng (EQ, nén, giảm chói, vang, nhại, hát đôi) + nhạc nền (nhường giọng) → master (sáng tối, dán, rộng, chặn đỉnh).
 // Cùng một lớp này chạy khi nghe thử (worklet.ts) và khi xuất file (worker.ts), nên file tải về giống hệt lúc nghe.
-import { Biquad, coef } from './biquad.ts';
+import { Biquad, coef } from '../../../lib/dsp/biquad.ts';
 import { NEUTRAL, type Chain } from './chain.ts';
-import { Comp, DeEsser, Limiter } from './dynamics.ts';
+import { Comp, DeEsser, Limiter } from '../../../lib/dsp/dynamics.ts';
 import { Doubler, Echo, Reverb } from './space.ts';
 
 const M = 64; // xử lý từng khối 64 mẫu

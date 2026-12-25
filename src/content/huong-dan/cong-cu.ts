@@ -1,4 +1,4 @@
-// Hướng dẫn cho nhóm Công cụ: Phòng thu.
+// Hướng dẫn cho nhóm Công cụ: Phòng thu, Phối nhạc.
 import type { Guide } from './types';
 
 export const PHONG_THU: Guide = {
@@ -52,5 +52,60 @@ export const PHONG_THU: Guide = {
     'Web không cứu được bản thu bị vỡ tiếng do hát sát micro quá to.',
     'Bài đang làm mất khi đóng trang, nên tải về trước. Bản thu gốc thì vẫn còn trong Bản đã ghi.',
     'Mọi thứ xử lý ngay trên máy bạn, không gửi giọng hát đi đâu.',
+  ],
+};
+
+export const PHOI_NHAC: Guide = {
+  id: 'phoi-nhac',
+  intro: 'Tạo beat từ trống, bass, đàn, dàn dây và nhiều nhạc cụ khác. Web dựng sẵn cả bài, bạn sửa tới đâu nghe tới đó, xong thì hát lên hoặc tải về.',
+  steps: [
+    'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat.',
+    'Bấm nút nghe. Lặp đoạn thì nghe đi nghe lại đoạn đang chọn, hợp để sửa. Cả bài thì chạy từ chỗ đang đứng tới hết.',
+    'Bấm một đoạn ở thanh trên (Lời, Điệp khúc...) rồi bấm vào hợp âm muốn đổi. Bass, đàn và giai điệu tự chơi theo hợp âm mới.',
+    'Ở thẻ Nhạc cụ, gạt công tắc để cho nhạc cụ vào hay ra khỏi đoạn, kéo thanh để to nhỏ.',
+    'Bấm tên nhạc cụ để đổi tiếng, đổi Kiểu chơi, bấm Biến thể khác, hoặc sửa từng nốt trong bảng.',
+    'Bấm Hát lên beat này để sang Phòng thu với beat đã sẵn, hoặc tải M4A, WAV.',
+  ],
+  groups: [
+    { title: 'Thanh phát', items: [
+      ['BPM', 'Số phách trong một phút. Ballad khoảng 60 đến 80, V-pop khoảng 90 đến 120, trap khoảng 130 đến 150.'],
+      ['Tông', 'Cả bài lên hay xuống nửa cung mỗi lần bấm. Hát bị với thì hạ xuống, hát bị trầm thì nâng lên.'],
+      ['Mũi tên cong', 'Hoàn tác và làm lại, lùi được 80 bước.'],
+      ['Vạch dưới tên đoạn', 'Vạch mỏng là đoạn nhẹ, vạch dày màu cam là đoạn căng nhất.'],
+    ] },
+    { title: 'Đoạn', items: [
+      ['Nhẹ, Vừa, Căng', 'Nhẹ thì trống thưa, đàn chơi ít nốt. Căng thì thêm chập, thêm tiếng gõ, có câu dồn trống to.'],
+      ['Lặp thêm', 'Cho đoạn này chơi thêm một lần nữa. Các lần dùng chung một bản nên sửa một lần là đổi hết.'],
+      ['Tách riêng', 'Biến lần này thành bản riêng, sửa mà không ảnh hưởng các lần khác.'],
+      ['Chia đôi ô nhịp', 'Một ô nhịp chơi hai hợp âm, mỗi hợp âm hai phách.'],
+      ['Chữ nhỏ I, iv, V', 'Số thứ tự của hợp âm trong tông. Chữ thường là hợp âm thứ.'],
+    ] },
+    { title: 'Nhạc cụ', items: [
+      ['M, S', 'M tắt tiếng nhạc cụ đó, S chỉ nghe riêng nó.'],
+      ['Kiểu chơi', 'Cách đánh: rải, đập phách, quạt, walking bass, trap, bolero... Đổi kiểu thì nốt được dựng lại.'],
+      ['Biến thể khác', 'Vẫn kiểu đó nhưng thêm bớt vài nốt. Chưa ưng thì bấm tiếp.'],
+      ['Sửa tay', 'Khi bạn sửa một nốt, nhạc cụ đó trong đoạn đó giữ nguyên nốt của bạn, không tự đổi theo hợp âm nữa. Bấm Về mẫu gốc để web dựng lại.'],
+      ['Nhún theo trống cái', 'Mỗi lần trống cái đánh, nhạc cụ này nhỏ xuống rồi nổi lên lại, nghe nhún nhảy như nhạc house.'],
+      ['Vang, Nhại, Tối sáng', 'Vang là tiếng ngân căn phòng, nhại là tiếng lặp theo nhịp, tối sáng là bớt hay để nguyên tiếng cao.'],
+    ] },
+    { title: 'Bảng nốt', items: [
+      ['Trống', 'Mỗi hàng là một tiếng, mỗi ô là một phần tư phách. Bấm ô để gõ, bấm lại để bỏ. Rền là gõ dồn nhiều tiếng trong một ô.'],
+      ['Nhạc cụ khác', 'Càng lên trên càng cao, càng sang phải càng về sau. Bấm ô trống để thêm nốt, bấm vào nốt để chọn rồi sửa ở hàng nút bên dưới.'],
+      ['Chuột và bàn phím', 'Kéo nốt để dời, kéo mép phải để dài ngắn. Chọn nốt rồi dùng phím mũi tên hoặc Delete.'],
+      ['Ô cam nhạt', 'Nốt thuộc hợp âm đang vang. Đặt nốt dài vào đó thì chắc chắn thuận tai.'],
+    ] },
+    { title: 'Tải về', items: [
+      ['M4A, WAV', 'Cả bài, độ to đã đưa về -14 LUFS như các mạng nghe nhạc.'],
+      ['MIDI', 'Bản nốt không có tiếng, để làm tiếp trong FL Studio, Ableton, GarageBand, MuseScore.'],
+      ['Từng nhạc cụ', 'Mỗi nhạc cụ một file WAV dài bằng nhau, xếp chồng lên là khớp.'],
+    ] },
+  ],
+  tips: [
+    'Làm điệp khúc trước, vì đó là đoạn đầy nhất. Lời và mở đầu chỉ là điệp khúc bớt nhạc cụ đi.',
+    'Beat để hát thì chừa chỗ cho giọng: lúc có lời, tắt bớt nhạc cụ giai điệu.',
+    'Đeo tai nghe khi chỉnh bass, vì loa điện thoại gần như không phát ra tiếng trầm.',
+    'Bài tự lưu trên máy này sau mỗi lần sửa, tối đa 30 bài. Xóa dữ liệu trình duyệt thì mất, nên tải MIDI hoặc WAV về giữ.',
+    'Beat bạn làm ở đây là của bạn, được dùng để kiếm tiền. Tiếng nhạc cụ lấy từ bộ MuseScore General (giấy phép MIT), phần còn lại web tự tạo.',
+    'Muốn hiểu vì sao phối như vậy, học khóa Làm beat trong mục Học nhạc.',
   ],
 };

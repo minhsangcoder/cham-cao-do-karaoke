@@ -6,7 +6,7 @@ import { shapeOf } from './dsp/tune.ts';
 import NoteEditor from './NoteEditor';
 import css from './PhongThu.module.css';
 import type { Tune } from './settings.ts';
-import Slider from './Slider';
+import Slider from '../../components/Slider';
 import { useStudio } from './useStudio.ts';
 
 const KEYS = [false, true].flatMap(minor => NAMES.map((_, tonic) => ({ tonic, minor })));

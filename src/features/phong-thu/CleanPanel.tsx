@@ -2,7 +2,7 @@
 import More from '../../components/More';
 import css from './PhongThu.module.css';
 import { DEFAULTS, type Clean } from './settings.ts';
-import Slider from './Slider';
+import Slider from '../../components/Slider';
 import { useStudio } from './useStudio.ts';
 
 export default function CleanPanel() {

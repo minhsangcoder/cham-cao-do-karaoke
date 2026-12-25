@@ -1,6 +1,6 @@
-// Thanh trượt của Phòng thu: tên bên trái, con số bên phải (bấm vào để về mức của kiểu đang chọn).
+// Thanh trượt dùng chung (Phòng thu, Phối nhạc): tên bên trái, con số bên phải (bấm vào để về mức của kiểu đang chọn).
 import { useId, type CSSProperties } from 'react';
-import css from './PhongThu.module.css';
+import css from './Slider.module.css';
 
 interface Props { label: string; value: number; set: (v: number) => void; def?: number; min?: number; max?: number; step?: number; show?: (v: number) => string; ends?: [string, string] }
 

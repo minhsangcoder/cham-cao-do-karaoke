@@ -17,19 +17,20 @@ export type Block =
   | { type: 'tab'; lines: string[]; play?: Seq; gap?: number; caption?: string } // tab guitar (chữ đơn cách), có nút nghe
   | { type: 'staff'; clef: 'sol' | 'fa'; notes: number[]; names?: boolean; caption?: string }; // khuông nhạc 5 dòng, nốt là số MIDI phím trắng
 
-export interface Lesson {
+/** B: kiểu khối nội dung, khóa Làm beat dùng khối riêng của nó. */
+export interface Lesson<B = Block> {
   id: string;
   title: string;
   summary: string;
   minutes: number;
-  blocks: Block[];
+  blocks: B[];
   quiz: Question[];
 }
 
-export interface Course {
+export interface Course<B = Block> {
   id: string;           // dùng trong đường dẫn: /nhac-cu/<id>
   title: string;
   summary: string;      // một câu trên thẻ chọn khóa
   intro: string;        // đoạn giới thiệu ở trang khóa
-  lessons: Lesson[];
+  lessons: Lesson<B>[];
 }

@@ -1,10 +1,12 @@
-// /hoc-nhac: chọn 1 trong 2 khóa học. /hoc-nhac/so-tay: các phần của Sổ tay. /hoc-nhac/:nhom: các bài trong một phần.
+// /hoc-nhac: chọn 1 trong 3 khóa học. /hoc-nhac/so-tay: các phần của Sổ tay. /hoc-nhac/:nhom: các bài trong một phần.
 import { Link, useParams } from 'react-router-dom';
 import { GROUPS, ITEMS } from '../../content/hoc-nhac';
 import { LESSONS } from '../../content/nhac-ly';
 import { useRemoteVersion } from '../../lib/storage';
 import { getQuizProgress, getReadProgress } from './progress';
-import { ON_TAP, QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
+import { LAM_BEAT_INFO } from '../../content/lam-beat/info';
+import { getScores } from './courseScores';
+import { LAM_BEAT_PATH, ON_TAP, QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
 import SoTayOverview from './SoTayOverview';
 import GroupView from './GroupView';
 import { HOC_NHAC } from '../../content/huong-dan';
@@ -33,7 +35,7 @@ function CourseCard({ to, title, meta, desc, n, total }: { to: string; title: st
 }
 
 function Chooser() {
-  const read = getReadProgress(), quiz = getQuizProgress();
+  const read = getReadProgress(), quiz = getQuizProgress(), beat = Object.entries(getScores()).filter(([id, s]) => id.startsWith(LAM_BEAT_INFO.id + '/') && s.done).length;
   return (
     <div className="page">
       <PageHead title="Học nhạc" guide={HOC_NHAC} />
@@ -44,6 +46,7 @@ function Chooser() {
         <CourseCard to={QUIZ} title={QUIZ_GROUP.title} meta={`${LESSONS.length} bài ngắn · có kiểm tra`}
           desc="Khóa ngắn cho người mới: tên nốt, quãng, gam và hợp âm."
           n={LESSONS.filter(l => quiz[l.id]?.done).length} total={LESSONS.length} />
+        <CourseCard to={LAM_BEAT_PATH} title={LAM_BEAT_INFO.title} meta={`${LAM_BEAT_INFO.total} bài · có kiểm tra`} desc={LAM_BEAT_INFO.summary} n={beat} total={LAM_BEAT_INFO.total} />
       </div>
       <Link to={ON_TAP} className={`card hover row between ${css.reviewCard}`}>
         <div><b>Ôn tập</b><p className="small muted">Câu hỏi trộn ngẫu nhiên từ nhiều bài.</p></div>

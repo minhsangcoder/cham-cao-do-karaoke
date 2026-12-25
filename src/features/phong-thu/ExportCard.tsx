@@ -4,7 +4,8 @@ import CardHead from '../../components/CardHead';
 import { IconDownload, IconShare } from '../../components/Icons';
 import StepProgress from '../../components/StepProgress';
 import { burst } from '../../lib/fx';
-import { exportFile, safeName, type Kind, type Made } from './export.ts';
+import { safeName } from '../../lib/audioFile';
+import { exportFile, type Kind, type Made } from './export.ts';
 import css from './PhongThu.module.css';
 import { useStudio } from './useStudio.ts';
 

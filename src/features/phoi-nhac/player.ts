@@ -1,0 +1,66 @@
+// Trình phát: cứ 25 ms lại nhìn trước một chút và hẹn giờ các nốt sắp tới, nên đang nghe mà sửa bài là nghe thấy ngay.
+import { audioCtx } from '../../lib/audio.ts';
+import { notesOf } from './arrange.ts';
+import { Mixer } from './mixer.ts';
+import { partSteps, songParts, songSteps, stepSec, swung, type Note, type Song, type Track } from './song.ts';
+
+/** doan: lặp một đoạn; bai: chạy hết bài rồi dừng. */
+export type Mode = 'doan' | 'bai';
+/** Đang ở đâu: lần thứ mấy trong thứ tự bài, bước thứ mấy trong đoạn đó, và bước tính từ đầu bài. */
+export interface Place { at: number; step: number; abs: number }
+
+export class Player {
+  playing = false; mode: Mode = 'doan'; private at = 0; private mix: Mixer | null = null; private song: Song | null = null; private only: string[] | null = null;
+  private t0 = 0; private s0 = 0; private next = 0; private rate = 0.125; private timer = 0; private subs = new Set<() => void>(); private frame = 0; private lim: DynamicsCompressorNode | null = null;
+
+  /** Bàn mix nối ra loa, có chặn đỉnh để không vỡ tiếng. */
+  private mixer() {
+    if (this.mix) return this.mix; const c = audioCtx(), lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12; lim.knee.value = 2; lim.connect(c.destination); this.lim = lim; return this.mix = new Mixer(c, lim);
+  }
+  get output() { this.mixer(); return this.lim!; }
+  on(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; }
+  private tell() { this.subs.forEach(f => f()); }
+
+  /** Đổi bài đang phát (sau mỗi lần sửa). Đổi tốc độ thì chạy tiếp từ đúng chỗ đang nghe. */
+  set(s: Song, at: number, only: string[] | null = null) {
+    const r = stepSec(s); if (this.playing && r !== this.rate) { const c = audioCtx().currentTime; this.s0 = this.now(); this.t0 = c; this.next = Math.max(this.next, this.s0); }
+    this.rate = r; if (this.playing && this.mode === 'doan' && at !== this.at) { this.song = s; this.at = at; this.jump(0); }
+    this.song = s; this.at = at; this.only = only; if (this.mix) this.mix.set(s, only); if (!this.playing) this.tell();
+  }
+  private now() { return this.playing ? Math.max(this.s0, this.s0 + (audioCtx().currentTime - this.t0) / this.rate) : this.s0; }
+  private total() { const s = this.song!; return this.mode === 'bai' ? songSteps(s) : partSteps(s, songParts(s)[this.at] ?? s.parts[0]); }
+
+  place(): Place {
+    const s = this.song; if (!s) return { at: 0, step: 0, abs: 0 }; const parts = songParts(s); let abs = this.now();
+    if (this.mode === 'doan') { const n = this.total(), step = abs % n; return { at: this.at, step, abs: parts.slice(0, this.at).reduce((a, p) => a + partSteps(s, p), 0) + step }; }
+    const all = abs = Math.min(abs, this.total() - 0.001); for (let i = 0; i < parts.length; i++) { const n = partSteps(s, parts[i]); if (abs < n || i === parts.length - 1) return { at: i, step: abs, abs: all }; abs -= n; } return { at: 0, step: 0, abs: 0 };
+  }
+
+  play(mode: Mode, from = 0) {
+    if (!this.song) return; this.stop(); const c = audioCtx(), m = this.mixer(); m.set(this.song, this.only);
+    this.mode = mode; this.s0 = from; this.next = from; this.rate = stepSec(this.song); this.t0 = c.currentTime + 0.08; this.playing = true; if (this.song.vinyl) m.startVinyl(this.t0);
+    this.tick(); this.timer = window.setInterval(() => this.tick(), 25); const loop = () => { if (!this.playing) return; this.tell(); this.frame = requestAnimationFrame(loop); }; loop();
+  }
+  /** Nhảy tới bước `step` (của đoạn hoặc của cả bài, tùy chế độ). */
+  jump(step: number) { if (this.playing) this.play(this.mode, step); else { this.s0 = step; this.tell(); } }
+  stop() { if (!this.playing) return; const p = this.now(); this.playing = false; clearInterval(this.timer); cancelAnimationFrame(this.frame); this.mix?.hush(); this.s0 = this.mode === 'bai' ? p : p % this.total(); this.tell(); }
+
+  private tick() {
+    const s = this.song!, c = audioCtx(), end = this.total(), ahead = document.hidden ? 1.6 : 0.14, until = (c.currentTime + ahead - this.t0) / this.rate + this.s0;
+    if (this.mode === 'bai' && this.now() >= end) { this.stop(); this.s0 = 0; this.tell(); return; }
+    while (this.next < until) {
+      const a = this.next, k = this.mode === 'doan' ? Math.floor(a / end) * end : 0; if (this.mode === 'bai' && a >= end) break;
+      const b = Math.min(until, this.mode === 'doan' ? k + end : end); this.span(s, a - k, b - k, k); this.next = b;
+    }
+  }
+  /** Hẹn giờ mọi nốt có bước nằm trong [a, b). base: bước bắt đầu của vòng lặp này. */
+  private span(s: Song, a: number, b: number, base: number) {
+    const parts = songParts(s); let start = 0;
+    parts.forEach((p, i) => {
+      const n = partSteps(s, p), off = this.mode === 'bai' ? start : i === this.at ? 0 : -1; start += n; if (off < 0 || off >= b || off + n <= a) return;
+      for (const t of s.tracks) for (const x of notesOf(s, p, t)) { const at = x[0] + off; if (at >= b) break; if (at >= a) this.mix!.play(s, t, x, Math.max(audioCtx().currentTime, this.t0 + (base + off + swung(x[0], s) - this.s0) * this.rate), x[1] * this.rate); }
+    });
+  }
+  /** Nghe thử một nốt ngay lúc bấm. */
+  tap(s: Song, t: Track, n: Note) { const m = this.mixer(); this.song = s; m.set(s, this.playing ? this.only : [t.id]); m.play(s, t, n, audioCtx().currentTime + 0.005, Math.max(0.18, n[1] * stepSec(s))); }
+}

@@ -50,3 +50,7 @@
 /* Ôn tập */
 .reviewList { justify-items: center; }
 .reviewCard { text-decoration: none; }
+
+/* Khóa có kiểm tra cuối bài (CourseView, LessonView): biểu tượng phát trong bài cỡ vừa */
+.lesson { text-decoration: none; gap: 10px; }
+.lessonBody button > svg:first-child { width: 18px; height: 18px; flex: none; }

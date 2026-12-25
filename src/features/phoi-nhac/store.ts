@@ -1,0 +1,75 @@
+// Bộ não của mục Phối nhạc: bài đang mở, đoạn đang chọn, hoàn tác, tự lưu trên máy, và trình phát.
+// Nằm ngoài React nên chuyển mục rồi quay lại vẫn còn bài đang làm.
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
+import { BEATS } from '../../content/phoi-nhac/beat-mau.ts';
+import { KEYS, loadList, save } from '../../lib/storage';
+import { notesOf } from './arrange.ts';
+import { buildSong } from './build.ts';
+import { Player, type Mode } from './player.ts';
+import { editLane, newId, partSteps, songParts, type Note, type Part, type Song, type Track } from './song.ts';
+import { isReady, loadSong } from './sounds.ts';
+
+/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. */
+interface State { song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; undo: boolean; redo: boolean; list: Song[] }
+const MAX = 30, UNDO = 80;
+
+class Store {
+  state: State = { song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
+  readonly player = new Player(); private subs = new Set<() => void>(); private past: Song[] = []; private future: Song[] = []; private last = { key: '', t: 0 }; private timer = 0; private turn = 0;
+  subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
+  get = () => this.state;
+  set(c: Partial<State>) { this.state = { ...this.state, ...c, undo: this.past.length > 0, redo: this.future.length > 0 }; this.subs.forEach(f => f()); }
+
+  // Mở, đóng, lưu
+  open(song: Song) { this.stop(); this.keep(); this.past = []; this.future = []; this.set({ song, at: Math.max(0, song.order.findIndex(id => song.parts.find(p => p.id === id)?.kind === 'chorus')), open: null, trial: null, mode: 'doan' }); this.player.set(song, this.state.at); void this.need(); }
+  openSample(id: string) { const b = BEATS.find(x => x.id === id); if (b) this.open({ ...buildSong(b), id: newId() }); }
+  /** Mở bài vừa dựng và cất luôn vào danh sách của người dùng. */
+  create(song: Song) { this.open(song); this.keep(true); }
+  close() { this.stop(); this.keep(); this.set({ song: null }); }
+  remove(id: string) { const list = this.state.list.filter(s => s.id !== id); this.set({ list }); save(KEYS.beat, list); }
+  private keep = (always = false) => { clearTimeout(this.timer); const { song, list } = this.state; if (!song || (!always && !this.past.length)) return; const next = [song, ...list.filter(s => s.id !== song.id)].slice(0, MAX); this.set({ list: next }); save(KEYS.beat, next); };
+
+  /** Sửa bài. key: các lần sửa liền nhau cùng key (kéo một thanh trượt) gộp thành một bước hoàn tác. */
+  edit(f: (s: Song) => Song, key = '') {
+    const { song } = this.state; if (!song) return; const next = f(song); if (next === song) return;
+    const now = Date.now(); if (!key || key !== this.last.key || now - this.last.t > 900) { this.past.push(song); if (this.past.length > UNDO) this.past.shift(); } this.last = { key, t: now }; this.future = []; this.put(next);
+  }
+  private put(song: Song) { const at = Math.min(this.state.at, song.order.length - 1); this.set({ song, at }); this.player.set(song, at); if (!isReady(song)) void this.need(); clearTimeout(this.timer); this.timer = window.setTimeout(() => this.keep(), 700); }
+  undo = () => { const { song } = this.state, s = this.past.pop(); if (s && song) { this.future.push(song); this.last.key = ''; this.put(s); } };
+  redo = () => { const { song } = this.state, s = this.future.pop(); if (s && song) { this.past.push(song); this.last.key = ''; this.put(s); } };
+  /** Sửa nốt của một nhạc cụ trong đoạn đang chọn. Từ lúc này nốt do người dùng giữ, web không tự dựng lại nữa. */
+  notes(t: Track, f: (n: Note[]) => Note[], key = '') { const p = this.part; if (p) this.edit(s => editLane(s, p.id, t.id, { on: true, notes: f(notesOf(s, { ...p, tr: { ...p.tr, [t.id]: { ...(p.tr[t.id] ?? { seed: 0 }), on: true } } }, t)).sort((a, b) => a[0] - b[0]) }), key); }
+  get part(): Part | null { const { song, at } = this.state; return song ? songParts(song)[at] ?? null : null; }
+
+  // Phát
+  private async need(song = this.state.song): Promise<boolean> {
+    if (!song || isReady(song)) return !!song; const turn = ++this.turn; this.set({ loading: 0, err: '' });
+    try { await loadSong(song, p => { if (turn === this.turn) this.set({ loading: p }); }); if (turn === this.turn) this.set({ loading: null }); return true; } catch (e) { if (turn === this.turn) this.set({ loading: null, err: (e as Error).message || String(e) }); return false; }
+  }
+  async play() {
+    const { song, mode, at } = this.state; if (!song) return; if (this.player.playing) { this.player.stop(); return; }
+    if (!await this.need() || this.state.song?.id !== song.id) return; this.player.set(this.state.song, this.state.at); const { step, abs } = this.player.place(); this.player.play(mode, mode === 'doan' ? (this.state.at === at ? step : 0) : abs);
+  }
+  stop() { this.player.stop(); if (this.state.trial) this.set({ trial: null }); }
+  setMode(mode: Mode) { const { song, at } = this.state; if (!song) return; const pl = this.player.place(), was = this.player.playing, i = mode === 'doan' && this.player.mode === 'bai' && was ? pl.at : at; this.player.stop(); this.set({ mode, at: i }); this.player.set(song, i); const from = mode === 'doan' ? pl.step : this.startOf(i) + pl.step; if (was) this.player.play(mode, from); else { this.player.mode = mode; this.player.jump(from); } }
+  private startOf(i: number) { const s = this.state.song!; return songParts(s).slice(0, i).reduce((n, p) => n + partSteps(s, p), 0); }
+  /** Chọn một đoạn. Đang nghe cả bài thì nhảy tới đoạn đó. */
+  pick(at: number) { const { song, mode } = this.state; if (!song) return; this.set({ at }); if (mode === 'bai') { this.player.set(song, at); this.player.jump(this.startOf(at)); } else if (this.player.playing) this.player.set(song, at); else { this.player.set(song, at); this.player.jump(0); } }
+  /** Nghe thử điệp khúc của beat mẫu ở trang chọn. */
+  async trial(id: string) {
+    if (this.state.trial === id) { this.stop(); return; } this.stop(); const b = BEATS.find(x => x.id === id); if (!b) return; const song = buildSong(b); this.set({ trial: id });
+    if (!await this.need(song) || this.state.trial !== id) return; const at = song.order.indexOf('diep-khuc'); this.player.set(song, at); this.player.play('doan');
+  }
+}
+
+let one: Store | null = null;
+export const beatStore = () => one ??= new Store();
+export function useBeat() { const st = beatStore(); return { st, ...useSyncExternalStore(st.subscribe, st.get) }; }
+/** Đang phát hay không. */
+export function usePlaying() { const { player } = beatStore(); return useSyncExternalStore(f => player.on(f), () => player.playing); }
+/** Vẽ lại canvas mỗi khung hình khi đang phát, khi khung đổi cỡ và khi trang vẽ lại. */
+export function useLiveCanvas(ref: RefObject<HTMLCanvasElement | null>, draw: (cv: HTMLCanvasElement) => void) {
+  const { player } = beatStore(), last = useRef(draw);
+  useEffect(() => { last.current = draw; if (ref.current) draw(ref.current); });
+  useEffect(() => { const cv = ref.current; if (!cv) return; const f = () => last.current(cv), ro = new ResizeObserver(f); ro.observe(cv); const off = player.on(f); return () => { ro.disconnect(); off(); }; }, [ref, player]);
+}

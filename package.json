@@ -8,6 +8,7 @@
     "test:studio": "node --import ./test/ts-hook.mjs test/studio.test.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test:beat": "node --import ./test/ts-hook.mjs test/beat.test.mjs",
     "test:core": "node test/core.test.mjs",
     "preview": "vite preview",
     "app:sync": "npm run build && cap sync android"

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { Studio } from './studio.ts';
 
 let one: Studio | null = null;
-const studio = () => one ??= new Studio();
+/** Phòng thu đang dùng. Mục Phối nhạc gọi để đưa beat sang làm nhạc nền. */
+export const studio = () => one ??= new Studio();
 
 export function useStudio() { const st = studio(); return { st, ...useSyncExternalStore(st.subscribe, st.get) }; }
 
