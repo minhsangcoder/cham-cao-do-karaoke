@@ -22,7 +22,8 @@ const loadApi = () => api ??= new Promise<YtApi>((ok, fail) => {
   document.head.append(s);
 });
 
-const NO_EMBED = 'Chủ video không cho phát ngoài YouTube. Chọn bản karaoke khác nhé.';
+// YouTube dùng chung mã này cho video bị chặn nhúng và lúc bắt xác nhận không phải robot, nên chỉ người dùng đọc khung video mới biết là gì.
+const NO_EMBED = 'YouTube chưa cho phát video này ở đây. Xem lý do trên khung video, hoặc chọn bản karaoke khác nhé.';
 const ERRORS: Record<number, string> = {
   2: 'Link video không đúng. Chép lại link rồi thử nhé.',
   5: 'Trình duyệt này không phát được video đó.',

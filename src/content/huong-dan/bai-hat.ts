@@ -117,7 +117,7 @@ export const YOUTUBE: Guide = {
   ],
   tips: [
     'Web chỉ phát video bằng trình phát của YouTube, không tải và không đọc tiếng của video. Vì vậy bản ghi chỉ có giọng bạn, và muốn so với nhạc thì cần file nhạc riêng.',
-    'Có video chủ kênh không cho phát ngoài YouTube. Gặp thì chọn bản karaoke khác.',
+    'Có video chủ kênh không cho phát ngoài YouTube. Gặp thì chọn bản karaoke khác. YouTube hỏi có phải robot không thì làm theo khung video rồi hát lại.',
     'Bản ghi chỉ nằm trên máy bạn, không gửi đi đâu. YouTube biết bạn xem video nào, như khi xem trên trang của họ.',
   ],
 };

@@ -71,13 +71,15 @@ export function useSing(tube: Tube | null) {
     if (r.el < 1) setErr('Chưa ghi được gì vì video chưa chạy. Bấm phát trên video rồi hát lại nhé.');
     else setRes({ sum, since: r.since, entry: (r.from ?? 0) + (sum?.first ?? 0) });
   }
-  const forget = () => { setRes(null); setErr(''); begin.current = 0; };
 
   /** Trình phát báo đổi trạng thái: dừng thì ngừng ghi ngay, hết video thì kết thúc lượt hát. */
   function onState(s: number) {
     const r = run.current; if (!r) return;
     if (s === ENDED && r.el > 1) finish(); else if (s !== PLAYING) setRun(r, false);
   }
+
+  /** Video báo lỗi giữa chừng: tắt micro, phần đã hát (nếu có) vẫn được giữ. */
+  const onError = () => { if (run.current) { finish(); setErr(''); } };
 
   useEffect(() => {
     alive.current = true;
@@ -86,5 +88,5 @@ export function useSing(tube: Tube | null) {
     return () => { alive.current = false; document.removeEventListener('visibilitychange', hide); close(); };
   }, []);
 
-  return { phase, running, live, res, err, start, finish, forget, onState };
+  return { phase, running, live, res, err, start, finish, onState, onError };
 }

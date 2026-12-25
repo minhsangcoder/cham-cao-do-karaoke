@@ -6,7 +6,7 @@ import { IconMic, IconStop } from '../../components/Icons';
 import { noteName, solName } from '../../lib/audio';
 import { useRecorder } from '../../lib/recorder';
 import { watchUrl, type YtLink } from './link';
-import { mountTube, type Tube } from './player';
+import { mountTube, PLAYING, type Tube } from './player';
 import SingResult from './SingResult';
 import { useSing } from './useSing';
 import css from './Youtube.module.css';
@@ -17,10 +17,14 @@ export default function SingStage({ video, onBack }: { video: YtLink; onBack: ()
   const [bad, setBad] = useState('');
   const [echo, setEcho] = useState(false);
   const s = useSing(tube), rec = useRecorder(), singing = s.phase === 'singing';
-  const onState = useRef(s.onState);
-  useEffect(() => { onState.current = s.onState; });
+  const on = useRef({ state: s.onState, error: s.onError });
+  useEffect(() => { on.current = { state: s.onState, error: s.onError }; });
 
-  useEffect(() => mountTube(box.current!, video.id, video.at, { ready: setTube, state: x => onState.current(x), error: setBad }), [video]);
+  useEffect(() => mountTube(box.current!, video.id, video.at, {
+    ready: setTube,
+    state: x => { if (x === PLAYING) setBad(''); on.current.state(x); }, // phát lại được thì bỏ lời báo lỗi
+    error: text => { on.current.error(); setBad(text); },
+  }), [video]);
   useEffect(() => { if (s.res) resRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [s.res]);
 
   const n = s.live == null ? null : Math.round(s.live), cents = n == null ? 0 : Math.round((s.live! - n) * 100);
