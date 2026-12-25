@@ -1,5 +1,6 @@
 // Chế độ sáng/tối: lưu trên máy này, gắn data-theme lên thẻ <html> để index.css đổi bảng màu.
 import { useEffect, useState } from 'react';
+import { setBars } from './native';
 
 export type ThemeChoice = 'dark' | 'light' | 'system';
 const KEY = 'giao-dien';
@@ -14,6 +15,7 @@ export function applyTheme(choice = getTheme()) {
   const light = choice === 'light' || (choice === 'system' && media().matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f4f4f5' : '#121212');
+  setBars(light);
 }
 
 /** Gọi một lần khi mở web: áp chế độ đã lưu và đổi theo máy nếu chọn "Theo máy". */

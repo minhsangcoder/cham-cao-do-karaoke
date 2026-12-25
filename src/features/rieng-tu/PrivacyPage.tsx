@@ -1,7 +1,9 @@
 // Chính sách quyền riêng tư: web lưu gì, ở đâu, ai chịu trách nhiệm và cách xóa.
 import { Link } from 'react-router-dom';
+import { IS_APP } from '../../lib/native';
 
 const CONTACT = 'https://github.com/minhsangcoder/vocal-gym/issues';
+const DELETE_URL = 'https://minhsangcoder.github.io/vocal-gym/#/xoa-tai-khoan'; // trong app thì mở bằng trình duyệt, vì Google chặn đăng nhập trong WebView
 const UPDATED = '24/12/2026';
 
 export default function PrivacyPage() {
@@ -29,7 +31,7 @@ export default function PrivacyPage() {
 
         <h2>3. Nếu bạn từng đăng nhập bằng Google</h2>
         <p>Từ 21/12/2026 đến khi bỏ đăng nhập, web có tùy chọn đồng bộ bằng tài khoản Google. Ai đã dùng thì tên, email, ảnh đại diện và kết quả luyện tập (không có âm thanh) còn nằm trên Firebase, máy chủ của Google ở nước ngoài. Web không gửi thêm gì lên đó nữa, và không dùng dữ liệu này vào việc nào khác ngoài trả lại cho bạn.</p>
-        <p>Khi bạn mở web trên máy đang đăng nhập sẵn, kết quả được tải về máy đó. Để lấy về máy khác hoặc xóa tài khoản, vào trang <Link to="/xoa-tai-khoan">Xóa tài khoản MV Gym</Link>. Sau khi xóa, Google có thể giữ bản sao lưu thêm tối đa 180 ngày.</p>
+        <p>Khi bạn mở web trên máy đang đăng nhập sẵn, kết quả được tải về máy đó. Để lấy về máy khác hoặc xóa tài khoản, vào trang {IS_APP ? <a href={DELETE_URL} target="_blank" rel="noreferrer">Xóa tài khoản MV Gym</a> : <Link to="/xoa-tai-khoan">Xóa tài khoản MV Gym</Link>}. Sau khi xóa, Google có thể giữ bản sao lưu thêm tối đa 180 ngày.</p>
 
         <h2>4. Dịch vụ bên ngoài web có kết nối tới</h2>
         <ul>

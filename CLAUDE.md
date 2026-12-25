@@ -36,6 +36,7 @@ Web luyện hát và học nhạc tiếng Việt. React 19 + Vite + TypeScript, 
   - `pitchCore.js`: lõi chấm cao độ (dùng ở Chấm bài và So với ca sĩ, có test `npm run test:core`). `time.ts`: đọc/ghi phút:giây.
   - `storage.ts`: lưu localStorage, `KEYS` (tên khóa). **Web không có đăng nhập**, dữ liệu chỉ nằm trên máy đang dùng. `oldAccount.ts` + `oldAccountServer.ts` (Firebase): tải kết quả của tài khoản cũ về máy rồi xóa tài khoản, không ghi lên.
 - `public/hoc-nhac/`: nội dung sổ tay (trang HTML nhúng iframe, ảnh, video). Sinh bằng `scripts/hoc-nhac/import.py`; câu chữ riêng của web gốc được đổi sang bản công khai ở `scripts/hoc-nhac/ban_cong_khai.py`.
+- `android/`, `capacitor.config.ts`: app Android đóng gói từ web, cách dựng ở `ANDROID.md`. `lib/native.ts`: phần chỉ chạy trong app (`IS_APP`, lưu file qua bảng chia sẻ, nút quay lại, màu thanh trạng thái). Tải file thì dùng `<a download>` hoặc `download()` ở `sfx/wav.ts`, cả hai đã chạy được trong app.
 - `DESIGN.md`: quy tắc giao diện. Biến CSS và lớp dùng chung ở `src/index.css`.
 
 ## Không cần đọc

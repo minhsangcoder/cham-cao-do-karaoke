@@ -106,12 +106,12 @@ p { margin: 0; }
 .bullets { margin: 0; padding-left: 20px; line-height: 1.6; }           /* danh sách gạch đầu dòng lời khuyên */
 
 /* Khung ứng dụng: menu bên trái trên máy tính (components/SideNav), thanh dưới đáy trên điện thoại (components/MobileNav) */
-.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 100%; gap: 8px; padding: 8px; }
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 100%; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 8px calc(8px + env(safe-area-inset-left, 0px)); }
 .main { position: relative; background: linear-gradient(180deg, var(--main-top) 0, var(--surface) 280px); border-radius: var(--r-card); overflow-y: auto; }
 .page { padding: clamp(16px, 3vw, 32px); max-width: 1200px; display: grid; gap: 20px; }
 .page-head { display: grid; gap: 4px; padding-right: 52px; min-height: 40px; align-content: center; } /* chừa chỗ cho nút Cài đặt góc phải */
 @media (max-width: 896px) {
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: 0; gap: 0; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); gap: 0; }
   .main { border-radius: 0; }
 }
 @media (max-width: 640px) {
