@@ -15,19 +15,23 @@ const check = (name, ok, more = '') => { console.log(`${ok ? 'OK ' : 'LỖI'} ${
 const topActivity = () => String(adb('shell', 'dumpsys', 'activity', 'activities')).match(/topResumedActivity.*/)?.[0] ?? '';
 const sharing = () => /chooser|resolver/i.test(topActivity());
 
-/** Bấm một nút của hệ thống Android theo mã nút (đọc vị trí từ uiautomator). */
-function tapButton(id) {
+/** Tìm một nút của hệ thống Android theo mã nút (đọc vị trí từ uiautomator) và bấm. Trả về false nếu không thấy. */
+function tapId(id) {
   adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
   const m = String(adb('shell', 'cat', '/sdcard/ui.xml')).match(new RegExp(id + '"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"'));
-  check('hộp hỏi quyền', !!m);
   if (m) adb('shell', 'input', 'tap', String((+m[1] + +m[3]) / 2 | 0), String((+m[2] + +m[4]) / 2 | 0));
+  return !!m;
+}
+/** Máy ảo khởi động chậm hay hiện "Pixel Launcher isn't responding", có khi trước cả lúc tắt được loại hộp này. Bấm Wait để nó không che app. */
+async function closeAnr() {
+  for (let i = 0; i < 3 && tapId('android:id/aerr_wait'); i++) { console.log('đã đóng hộp báo máy ảo bị chậm'); await wait(1000); }
 }
 
 mkdirSync(OUT, { recursive: true });
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); // máy ảo chậm hay hiện "Pixel Launcher isn't responding" che mất app
 adb('install', '-r', process.argv[2]);
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
-await wait(1000); shot('00-mo-app');
+await wait(1000); shot('00-mo-app'); await closeAnr();
 
 const [device] = await _android.devices();
 device.setDefaultTimeout(60_000);
@@ -53,7 +57,8 @@ const mic = page.evaluate(async () => {
   catch (e) { return 'lỗi ' + e.name; }
 });
 await wait(2500); shot('20-hoi-quyen-micro');
-tapButton('permission_allow_foreground_only_button');
+await closeAnr();
+check('hộp hỏi quyền', tapId('permission_allow_foreground_only_button'));
 const m = await Promise.race([mic, wait(15000).then(() => 'không trả lời sau 15 giây')]); check('micro', m.startsWith('mở được'), m);
 
 // Ghi âm: bật công tắc, hát vài giây, tắt micro, rồi nghe lại và tải về
