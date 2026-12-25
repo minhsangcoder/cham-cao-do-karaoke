@@ -57,10 +57,10 @@ export const PHONG_THU: Guide = {
 
 export const PHOI_NHAC: Guide = {
   id: 'phoi-nhac',
-  intro: 'Tạo beat từ trống, bass, đàn, dàn dây và nhiều nhạc cụ khác. Web dựng sẵn cả bài, bạn sửa tới đâu nghe tới đó, xong thì hát lên hoặc tải về.',
+  intro: 'Tạo beat từ trống, bass, đàn, dàn dây và nhiều nhạc cụ khác. Để web dựng sẵn cả bài rồi sửa, hoặc tự đặt từng nốt từ trang trống. Xong thì hát lên hoặc tải về.',
   steps: [
     'Chọn Người mới (ít nhạc cụ, dễ dùng) hoặc Dân chuyên (đủ mọi nhạc cụ). Đổi lúc nào cũng được, bài đang làm giữ nguyên.',
-    'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat. Có sẵn câu hát trong đầu thì dùng Hát rồi tự phối beat.',
+    'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat. Có sẵn câu hát trong đầu thì dùng Hát rồi tự phối beat. Muốn tự đặt từng nốt thì dùng Tự làm từ trang trống.',
     'Bấm nút nghe. Lặp đoạn thì nghe đi nghe lại đoạn đang chọn, hợp để sửa. Cả bài thì chạy từ chỗ đang đứng tới hết.',
     'Bấm một đoạn ở thanh trên (Lời, Điệp khúc...) rồi bấm vào hợp âm muốn đổi. Bass, đàn và giai điệu tự chơi theo hợp âm mới.',
     'Ở thẻ Nhạc cụ, gạt công tắc để cho nhạc cụ vào hay ra khỏi đoạn, kéo thanh để to nhỏ.',
@@ -68,6 +68,24 @@ export const PHOI_NHAC: Guide = {
     'Bấm Hát lên beat này để sang Phòng thu với beat đã sẵn, hoặc tải M4A, WAV.',
   ],
   groups: [
+    { title: 'Tự làm từ trang trống', items: [
+      ['Hướng dẫn từng bước', 'Làm một beat đầu tay qua 21 bước. Khung nét đứt trên bảng nốt là chỗ cần bấm. Bí thì bấm Làm hộ tôi. Bấm Vì sao để đọc bài giảng của bước đó.'],
+      ['Mở trang trống', 'Một đoạn 4 ô nhịp, chưa có nhạc cụ nào. Bấm + Trống, + Hợp âm, + Bass hay + Giai điệu để thêm, rồi đặt nốt trong bảng.'],
+      ['Tự đặt nốt, Có sẵn mẫu', 'Lúc thêm nhạc cụ: để bảng trống cho bạn đặt, hoặc cho web chơi theo mẫu. Bài nào cũng chọn được. Muốn lấy mẫu sau thì đổi ở ô Kiểu chơi.'],
+      ['Chơi tay', 'Hàng phím to để chơi bằng ngón tay, hoặc bằng phím A S D F G H J K L ; trên máy tính. Chỉ có nốt hợp tông nên không sợ chỏi.'],
+      ['Ghi, Gõ nhịp', 'Bấm Ghi rồi chơi, web chép vào bảng nốt và tự kéo vào ô lưới. Chơi thêm ở vòng sau thì nốt chồng thêm lên.'],
+      ['Sắp xếp bài', 'Mỗi cột một đoạn, mỗi hàng một nhạc cụ, bấm ô để bật tắt. Chép thành đoạn mới là bản riêng, sửa không ảnh hưởng đoạn cũ.'],
+      ['Đổi hợp âm', 'Nốt bạn tự đặt thì đứng yên khi đổi hợp âm. Dời lại vào hàng cam nhạt cho khỏi chỏi.'],
+    ] },
+    { title: 'File của bạn', items: [
+      ['Thêm vào beat', 'Ở thẻ Nhạc cụ bấm Thêm nhạc cụ, rồi + File của bạn. Nhận file âm thanh, video và các bản đã ghi trên web, dài tối đa 5 phút. File chỉ nằm trên máy bạn.'],
+      ['Lặp theo nhịp', 'Cho vòng lặp và bản thu dài. File ngắn thì lặp lại ở mỗi đoạn, file dài hơn đoạn thì chạy nối tiếp qua các đoạn liền nhau.'],
+      ['Kéo cho khớp tốc độ bài', 'Giữ cao độ, chỉ đổi nhanh chậm. Nghe nhanh gấp đôi thì tăng số ô nhịp, chậm quá thì giảm. Biết tốc độ gốc thì gõ thẳng vào.'],
+      ['Dò tốc độ', 'Web nghe file rồi tìm BPM và phách đầu. Đúng với nhạc có nhịp rõ, dễ sai với bản thu tự do.'],
+      ['Đặt từng tiếng', 'Cho tiếng ngắn như vỗ tay, búng tay. Đặt nốt ở hàng Gốc là phát đúng tiếng thật. Ngân hết tiếng: phát trọn file dù nốt ngắn.'],
+      ['Cao độ', 'Nâng hạ riêng file này. Trong khoảng 3 nửa cung thì tiếng còn tự nhiên. Đổi Tông của bài không làm đổi vòng lặp.'],
+      ['Bắt đầu từ, Kết thúc ở', 'Phần cam là phần giữ lại. Cắt sát tiếng đầu tiên thì vòng lặp mới vào đúng nhịp.'],
+    ] },
     { title: 'Hát rồi tự phối beat', items: [
       ['Cách làm', 'Chọn thể loại, bấm nút micro rồi hát không cần nhạc. Hát xong bấm dừng, web nghe ra nốt, tông, tốc độ và mở luôn beat. Dùng bản đã ghi ở mục khác hoặc file có sẵn cũng được.'],
       ['Hát sao cho dễ nghe ra', 'Chỗ yên tĩnh, đều nhịp, rõ chữ, từ 20 giây trở lên. Rap hoặc hát ngẫu hứng thì web dễ đoán sai nhịp hơn.'],
@@ -105,6 +123,8 @@ export const PHOI_NHAC: Guide = {
     { title: 'Bảng nốt', items: [
       ['Trống', 'Mỗi hàng là một tiếng, mỗi ô là một phần tư phách. Bấm ô để gõ, bấm lại để bỏ. Rền là gõ dồn nhiều tiếng trong một ô.'],
       ['Nhạc cụ khác', 'Càng lên trên càng cao, càng sang phải càng về sau. Bấm ô trống để thêm nốt, bấm vào nốt để chọn rồi sửa ở hàng nút bên dưới.'],
+      ['Từng nốt, Cả hợp âm', 'Cả hợp âm: bấm một lần là đặt đủ các nốt của hợp âm đang vang, nốt bạn bấm là nốt thấp nhất.'],
+      ['Lặp nốt', 'Chép 1, 2 hoặc 4 ô nhịp đầu ra hết đoạn, thay cho nốt đang có ở các ô sau.'],
       ['Chuột và bàn phím', 'Kéo nốt để dời, kéo mép phải để dài ngắn. Chọn nốt rồi dùng phím mũi tên hoặc Delete.'],
       ['Ô cam nhạt', 'Nốt thuộc hợp âm đang vang. Đặt nốt dài vào đó thì chắc chắn thuận tai.'],
     ] },
@@ -120,6 +140,6 @@ export const PHOI_NHAC: Guide = {
     'Đeo tai nghe khi chỉnh bass, vì loa điện thoại gần như không phát ra tiếng trầm.',
     'Bài tự lưu trên máy này sau mỗi lần sửa, tối đa 30 bài. Xóa dữ liệu trình duyệt thì mất, nên tải MIDI hoặc WAV về giữ.',
     'Beat bạn làm ở đây là của bạn, được dùng để kiếm tiền. Tiếng nhạc cụ lấy từ bộ MuseScore General (giấy phép MIT), phần còn lại web tự tạo.',
-    'Muốn hiểu vì sao phối như vậy, học khóa Làm beat trong mục Học nhạc.',
+    'Muốn hiểu vì sao phối như vậy, học khóa Làm beat trong mục Học nhạc. Chưa biết gì thì bắt đầu ở khóa Tự làm beat từ trang trống.',
   ],
 };

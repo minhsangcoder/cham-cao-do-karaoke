@@ -31,8 +31,8 @@ export function load(id: string): Promise<Voice> {
   j = (id in ZONES ? sampled(id) : create(id)).then(v => { ready.set(id, v); return v; }, e => { jobs.delete(id); throw e; }); jobs.set(id, j); return j;
 }
 
-/** Mọi tiếng một bài cần. */
-export const needs = (s: Song) => [...new Set([...s.tracks.map(t => t.inst), ...(s.tracks.some(t => t.kind === 'drum') ? ['bo-go'] : [])])];
+/** Mọi tiếng một bài cần. File riêng của người dùng thì file-rieng/bank.ts lo. */
+export const needs = (s: Song) => [...new Set([...s.tracks.filter(t => !t.clip).map(t => t.inst), ...(s.tracks.some(t => t.kind === 'drum') ? ['bo-go'] : [])])];
 export async function loadSong(s: Song, onStep?: (p: number) => void) {
   const ids = needs(s); let n = 0; await Promise.all(ids.map(id => load(id).then(() => onStep?.(++n / ids.length))));
 }

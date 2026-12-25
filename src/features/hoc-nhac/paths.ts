@@ -14,3 +14,5 @@ export const quizPath = (id: string) => `${QUIZ}/${id}`;
 export const QUIZ_GROUP = { title: 'Nhạc lý căn bản', desc: 'Nốt, quãng, gam và hợp âm, có ví dụ nghe ngay và bài kiểm tra cuối mỗi bài.', count: LESSONS.length };
 /** Khóa Làm beat: trang khóa, bài ở /hoc-nhac/lam-beat/<bài>. */
 export const LAM_BEAT_PATH = '/hoc-nhac/lam-beat';
+/** Khóa Tự làm beat từ trang trống: thực hành từng bước trong Phối nhạc. */
+export const HAND_BEAT_PATH = '/hoc-nhac/tu-lam-beat';

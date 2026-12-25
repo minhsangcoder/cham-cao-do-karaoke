@@ -48,12 +48,16 @@ assert.equal(S.dropPart(S.repeatPart(s, 3, true), 4).order.length, s.order.lengt
 assert.notDeepEqual(notesOf(S.editLane(up, pc.id, drum.id, { notes: undefined, seed: 3 }), S.editLane(up, pc.id, drum.id, { notes: undefined, seed: 3 }).parts.find(p => p.id === pc.id), drum), notesOf(S.editLane(up, pc.id, drum.id, { notes: undefined }), S.editLane(up, pc.id, drum.id, { notes: undefined }).parts.find(p => p.id === pc.id), drum));
 ok('đổi tông, đổi số ô nhịp, tách đoạn, biến thể');
 
-// Khóa Làm beat
+// Khóa Làm beat và khóa Tự làm beat
 const { LAM_BEAT } = await at('content/lam-beat/index.ts'), { LAM_BEAT_INFO } = await at('content/lam-beat/info.ts'), { clipSong, gridSong, gridNotes } = await at('features/lam-beat/song.ts');
+const { HAND_BEAT } = await at('content/tu-lam-beat/index.ts'), { HAND_BEAT_INFO } = await at('content/tu-lam-beat/info.ts'), { stepOf } = await at('features/phoi-nhac/tap-lam/steps.ts'), { recipeSong, sampleSong } = await at('features/phoi-nhac/tap-lam/recipe.ts');
+assert.equal(HAND_BEAT.lessons.length, HAND_BEAT_INFO.total); assert.equal(new Set(HAND_BEAT.lessons.map(l => l.id)).size, HAND_BEAT_INFO.total);
 assert.equal(LAM_BEAT.lessons.length, LAM_BEAT_INFO.total); assert.equal(new Set(LAM_BEAT.lessons.map(l => l.id)).size, LAM_BEAT_INFO.total); let clips = 0, grids = 0;
-for (const l of LAM_BEAT.lessons) {
+for (const l of [...LAM_BEAT.lessons, ...HAND_BEAT.lessons]) {
   assert(l.quiz.length >= 5, l.id); for (const q of l.quiz) if (q.type === 'choice') assert.equal(new Set(q.options).size, q.options.length, q.q);
   for (const b of l.blocks) {
+    if (b.type === 'practice') assert(stepOf(b.step), b.step); if (b.type === 'recipe') assert(recipeSong(b.id), b.id); if (b.type === 'image') assert(existsSync(new URL('../public/' + b.src, import.meta.url)), b.src);
+    if (b.type === 'board') { const g = sampleSong(b.song), p = g.parts[0], t = g.tracks.find(x => x.kind === b.kind); assert(t && INSTRUMENTS.find(i => i.id === t.inst)?.kinds.includes(b.kind), `${l.id} ${b.song}`); const ns = notesOf(g, p, t); assert(ns.length && ns.every(n => n[0] + n[1] <= p.bars * g.spb + 1e-9), `${l.id} ${b.song} ${b.kind}`); }
     if (b.type === 'open') assert(BEATS.some(x => x.id === b.beat), b.beat);
     if (b.type === 'table') for (const r of b.rows) assert.equal(r.length, b.head.length, `${l.id}: ${r[0]}`);
     if (b.type === 'text') assert.equal(b.md.split('**').length % 2, 1, `${l.id}: dấu ** lẻ`);
@@ -64,4 +68,42 @@ for (const l of LAM_BEAT.lessons) {
     }
   }
 }
-ok(`khóa Làm beat: ${LAM_BEAT.lessons.length} bài, ${clips} đoạn nghe, ${grids} lưới trống đều dựng được`);
+ok(`khóa Làm beat và Tự làm beat: ${LAM_BEAT.lessons.length + HAND_BEAT.lessons.length} bài, ${clips} đoạn nghe, ${grids} lưới trống đều dựng được`);
+
+// Tự làm từ trang trống và hướng dẫn từng bước
+const { blankSong, addTrack, addPart, loopNotes, stack, scaleFrom } = await at('features/phoi-nhac/hand.ts'), { STEPS, apply, isDone, songAt, progress } = await at('features/phoi-nhac/tap-lam/steps.ts');
+{
+  let b = blankSong(); assert.equal(b.tracks.length, 0); b = addTrack(b, b.parts[0].id, 'chord', true, 'dan'); assert.deepEqual(notesOf(b, b.parts[0], b.tracks[0]), []);
+  b = addPart(b, 0); assert.equal(b.order.length, 2); assert.deepEqual(b.parts[1].tr.dan, { on: true, seed: 0, notes: [] });
+  const tay = addTrack(b, b.parts[0].id, 'bass', false, 'b2'); assert(notesOf(tay, tay.parts[0], tay.tracks[1]).length); assert.equal(tay.parts[1].tr.b2.on, false);
+  assert.deepEqual(loopNotes([[0, 1, 36, 1], [14, 8, 36, 1], [20, 1, 36, 1]], 16, 32).map(n => [n[0], n[1]]), [[0, 1], [14, 2], [16, 1], [30, 2]]);
+  assert.deepEqual(stack({ r: 0, q: 'm' }, 9, 56), [57, 60, 64]); assert.deepEqual(stack({ r: 0, q: 'm7' }, 9, 60), [60, 64, 67, 69]); assert(scaleFrom({ key: 9, minor: true }, 69, 10).every(m => [9, 11, 0, 2, 4, 5, 7].includes(m % 12)));
+  for (const minor of [true, false]) assert(blankSong({ minor }).parts[0].chords.filter(Boolean).length === 4);
+}
+assert.equal(new Set(STEPS.map(x => x.id)).size, STEPS.length); for (const x of STEPS) assert(HAND_BEAT.lessons.some(l => l.id === x.lesson), `bước ${x.id} trỏ tới bài không có`);
+for (const [i, x] of STEPS.entries()) {
+  const s = songAt(x.id); for (const y of STEPS.slice(0, i)) assert(isDone(s, y), `mở ở bước ${x.id} mà bước ${y.id} chưa xong`);
+  if (!x.want && !x.check) continue; assert(!isDone(s, x), `bước ${x.id} chưa làm mà đã xong`); assert(isDone(apply(s, x), x), `làm hộ bước ${x.id} không xong`);
+  if (x.want) { const up = S.setKey(s, 2); assert(!isDone(up, x)); assert(isDone(apply(up, x), x)); assert(isDone(S.setKey(apply(s, x), 2), x), `${x.id} đổi tông`); assert.equal(progress(s, x)[1], x.want.length); }
+}
+ok(`trang trống, và ${STEPS.length} bước hướng dẫn đều làm được`);
+
+// File của người dùng làm một lớp
+const C = await at('features/phoi-nhac/file-rieng/clip.ts'), { fitClip } = await at('features/phoi-nhac/file-rieng/fit.ts'), { fineTempo } = await at('features/phoi-nhac/file-rieng/tempo.ts');
+{
+  const k = C.newClip('f', 'Trong hay_100bpm.wav', 9.62, 0, 1, 90); assert.equal(k.mode, 'lap'); assert(Math.abs(k.bpm - 100) < 0.01 && Math.abs(k.to - 9.6) < 0.01); assert.equal(C.clipBars(k, 90), 4); assert(C.isTight(k));
+  assert.equal(C.newClip('f', 'vo tay.m4a', 0.4, 0.05, 1, 90).mode, 'tieng'); const g = C.newClip('f', 'guitar.wav', 5, 0, 1, 90); assert.equal(C.clipBars(g, 90), 2); assert.equal(C.newClip('f', 'hat ca bai.wav', 200, 0, 1, 90).bpm, undefined);
+  let b = blankSong(); const p1 = b.parts[0].id; b = addPart(b, 0); b = C.addClip(b, p1, k, 'x'); const t = b.tracks[0]; assert.deepEqual(notesOf(b, b.parts[0], t), []); assert.equal(b.parts[1].tr.x.on, false); assert.deepEqual(C.pieces(b, t, 'bai', 0), [{ t: 0, d: 64, skip: 0, more: false }]);
+  const len = (bars, to = b) => C.addClip({ ...to, tracks: [] }, p1, { ...k, bpm: C.bpmFor(k, bars) }, 'x'), two = len(2); assert.deepEqual(C.pieces(two, two.tracks[0], 'doan', 0).map(x => [x.t, x.d, x.skip]), [[0, 32, 0], [32, 32, 0]]); assert.deepEqual(C.pieces(two, two.tracks[0], 'doan', 1), []);
+  const six = len(6); assert.deepEqual(C.pieces(six, six.tracks[0], 'bai', 0), [{ t: 0, d: 64, skip: 0, more: true }, { t: 64, d: 32, skip: 64, more: false }, { t: 96, d: 32, skip: 0, more: true }]); // dài hơn đoạn thì chạy nối tiếp
+  assert.deepEqual(C.pieces(six, six.tracks[0], 'doan', 1).map(x => x.t), [0, 32]); assert(addPart(two, 0).parts.at(-1).tr.x.on === false);
+  // Kéo vòng lặp có tiếng gõ mỗi phách: gõ vẫn rơi đúng phách mới, cao độ giữ nguyên hoặc đổi đúng
+  const sr = 48000, beat = (n, bpm, hz) => Float32Array.from({ length: Math.round(n * 60 / bpm * sr) }, (_, i) => { const s = i / sr, u = s % (60 / bpm); return Math.sin(2 * Math.PI * hz * s) * Math.exp(-u * 18); }), src = beat(8, 100, 440);
+  for (const bpm of [84, 90, 100, 118]) for (const semi of [0, 3]) {
+    const total = Math.round(8 * 60 / bpm * sr), [y, z] = fitClip([src, src.map(v => v * 0.5)], { sr, total, semi, loop: true }); assert.equal(y.length, total); for (let i = 0; i < total; i += 997) assert(Math.abs(y[i] * 0.5 - z[i]) < 1e-5);
+    for (let q = 0; q < 8; q++) { const a = Math.round(q * 60 / bpm * sr), e = (from, n) => { let s = 0; for (let i = from; i < from + n; i++) s += (y[(i + total) % total] ?? 0) ** 2; return Math.sqrt(s / n); }; assert(e(a + 480, 960) > 3 * e(a - 2400, 960), `phách ${q} ở ${bpm} BPM`); }
+    let up = 0; const w = y.subarray(0, 4800); for (let i = 1; i < w.length; i++) if (w[i - 1] < 0 && w[i] >= 0) up++; assert(Math.abs(12 * Math.log2(up * 10 / 440) - semi) < 0.6, `cao độ ${up * 10}`);
+  }
+  const hop = 512 / 22050, on = new Float32Array(4000); for (let i = 0; 0.31 + i * 60 / 93.4 < 90; i++) on[Math.round((0.31 + i * 60 / 93.4) / hop)] = 1; const f = fineTempo(on, hop); assert(Math.abs(f.bpm - 93.4) < 0.1 && Math.abs(f.first - 0.31) < 0.04, JSON.stringify(f));
+}
+ok('file của người dùng: đoán cách dùng, xếp khúc, kéo khớp tốc độ, dò tốc độ');

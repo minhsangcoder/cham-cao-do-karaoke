@@ -1,0 +1,9 @@
+/* Thẻ hướng dẫn: dính đáy vùng nội dung để vừa đọc vừa bấm bảng nốt */
+.guide { position: sticky; bottom: 8px; z-index: 5; display: grid; gap: 10px; padding: 14px 18px; background: var(--card); box-shadow: var(--shadow-lg), inset 0 0 0 2px var(--border-light); }
+.guide[data-done=true] { box-shadow: var(--shadow-lg), inset 0 0 0 2px var(--accent); }
+.top { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding-right: 36px; }
+.count { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.close { position: absolute; top: 6px; right: 6px; width: 40px; min-height: 40px; padding: 0; background: transparent; color: var(--muted); }
+.close svg { width: 18px; height: 18px; }
+.why { font-size: 14px; font-weight: 700; padding: 8px; }
+@media (max-width: 720px) { .guide { padding: 12px 14px; gap: 8px; } .guide p { font-size: 14px; line-height: 1.4; } .guide :global(.row) { gap: 6px; } .guide :global(.row) button { min-height: 40px; padding: 8px 12px; font-size: 13px; } }

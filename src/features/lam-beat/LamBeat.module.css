@@ -11,6 +11,11 @@
 .cell[data-now="true"]::after { content: ""; position: absolute; inset: 0; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--text); }
 .cell i { position: absolute; inset: 0; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font: 800 12px/34px var(--font); text-align: center; }
 
+.board { overflow-x: auto; border-radius: var(--r-card); background: #1b1b1b; /* nét vẽ màu cố định nên nền luôn tối */ }
+.board canvas { display: block; }
+.shot { margin: 0; display: grid; gap: 8px; }
+.shot img { width: 100%; height: auto; border-radius: var(--r-card); border: 1px solid var(--line); }
+
 .links { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .links li { background: var(--surface-2); border-radius: var(--r-card); padding: 14px 16px; display: grid; gap: 4px; }
 .links a { font-weight: 700; justify-self: start; }

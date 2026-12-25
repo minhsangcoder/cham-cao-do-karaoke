@@ -13,6 +13,11 @@ export type Block =
   | { type: 'grid'; bpm: number; kit: string; swing?: number; rows: [LaneId, string][]; caption?: string }
   | { type: 'clips'; items: Clip[]; caption?: string }              // các nút nghe, để so hai cách phối
   | { type: 'open'; beat: string; text: string }                    // nút mở một beat mẫu trong Phối nhạc
+  /** Hình bảng nốt của một nhạc cụ, có nút nghe. song: mã bước (bài sau khi xong bước đó) hoặc mã công thức ở content/tu-lam-beat. bars: chỉ hiện mấy ô nhịp đầu. */
+  | { type: 'board'; song: string; kind: Kind; bars?: number; caption?: string }
+  | { type: 'practice'; step: string; text: string }                // nút mở Phối nhạc ở đúng bước hướng dẫn
+  | { type: 'recipe'; id: string; text: string }                    // nút mở bài đã làm theo công thức
+  | { type: 'image'; src: string; w: number; h: number; alt: string; caption?: string } // ảnh trong public/
   | { type: 'links'; items: { name: string; url: string; note: string }[] };
 
 export type Lesson = BaseLesson<Block>;
