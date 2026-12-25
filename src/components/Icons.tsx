@@ -26,3 +26,6 @@ export const IconTools = () => <svg {...P}><path d="M14.5 6.5a4 4 0 0 1 5-3.8l-2
 export const IconPause = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg>;
 export const IconStop = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></svg>;
 export const IconShare = () => <svg {...P}><path d="M12 15V4M8 7.5L12 4l4 3.5M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1" /></svg>;
+export const IconUndo = () => <svg {...P}><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3" /></svg>;
+export const IconRedo = () => <svg {...P}><path d="M16 5l4 4-4 4M20 9H10a6 6 0 0 0 0 12h3" /></svg>;
+export const IconBeat = () => <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M7 8.5h3M12 8.5h5M7 12h6M16 12h1M7 15.5h1M11 15.5h6" /></svg>;

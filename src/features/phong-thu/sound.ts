@@ -46,15 +46,6 @@ export function slice(x: Float32Array, from: number, n: number): Float32Array {
   const o = new Float32Array(n), a = Math.max(0, from); if (a < x.length && from + n > a) o.set(x.subarray(a, Math.min(x.length, from + n)), a - from); return o;
 }
 
-/** File WAV 16-bit, một hay nhiều kênh. */
-export function wavFile(chs: Float32Array[], sr = SR): Blob {
-  const C = chs.length, n = chs[0].length, v = new DataView(new ArrayBuffer(44)), pcm = new Int16Array(n * C), str = (o: number, s: string) => { for (let i = 0; i < 4; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); v.setUint32(4, 36 + n * C * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, C, true);
-  v.setUint32(24, sr, true); v.setUint32(28, sr * C * 2, true); v.setUint16(32, C * 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * C * 2, true);
-  chs.forEach((x, c) => { for (let i = 0; i < n; i++) pcm[i * C + c] = Math.round(Math.max(-1, Math.min(1, x[i])) * 32767); });
-  return new Blob([v.buffer as ArrayBuffer, pcm.buffer], { type: 'audio/wav' });
-}
-
 const FROM: Record<string, string> = { 'phong-thu': 'Phòng thu', 'luyen-thanh': 'Luyện thanh', 'hat-theo-not': 'Hát theo nốt', giong: 'Giọng của bạn', 'song-ca': 'Song ca' };
 /** Bản ghi trong kho thành một file có tên dễ hiểu. */
 export const takeFile = (t: Take) => new File([t.blob], `${FROM[t.from] ?? 'Bản ghi'} ${new Date(t.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' })}`, { type: t.blob.type });

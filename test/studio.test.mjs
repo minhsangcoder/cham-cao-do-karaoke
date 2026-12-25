@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 
 const at = p => import('../src/features/phong-thu/' + p);
-const { lufs, truePeak } = await at('dsp/loudness.ts'), { trackPitch, decimate } = await at('dsp/pitch.ts'), { findOffset, searchOffset } = await at('dsp/align.ts'), { shapeOf } = await at('dsp/tune.ts');
-const P = await at('dsp/pipeline.ts'), { toChain, DEFAULTS, FLAT_LEVELS } = await at('settings.ts'), { STYLES, applyStyle, baseOf, isEdited, toOwn } = await at('styles.ts'), { muxM4a } = await at('m4a.ts');
+const { lufs, truePeak } = await at('../../lib/dsp/loudness.ts'), { trackPitch, decimate } = await at('dsp/pitch.ts'), { findOffset, searchOffset } = await at('dsp/align.ts'), { shapeOf } = await at('dsp/tune.ts');
+const P = await at('dsp/pipeline.ts'), { toChain, DEFAULTS, FLAT_LEVELS } = await at('settings.ts'), { STYLES, applyStyle, baseOf, isEdited, toOwn } = await at('styles.ts'), { muxM4a } = await at('../../lib/m4a.ts');
 
 const SR = 48000; let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741824 - 1;

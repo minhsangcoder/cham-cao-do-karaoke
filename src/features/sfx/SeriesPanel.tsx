@@ -6,7 +6,7 @@ import type { SfxParams } from './params';
 import { JINGLES, renderCombo, renderJingle } from './sequence';
 import { playSamples } from './useSfxEditor';
 import { download, encodeWav, type Bits } from './wav';
-import { makeZip } from './zip';
+import { makeZip } from '../../lib/zip';
 import css from './Sfx.module.css';
 
 /** Nối các tiếng combo, cách nhau một khoảng, để nghe cả chuỗi một lần. */

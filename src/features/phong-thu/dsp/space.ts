@@ -1,5 +1,5 @@
 // Không gian quanh giọng: vang (mạng 8 đường trễ), nhại, và hát đôi. Vào mono, cộng thêm vào hai kênh ra. Xử lý từng khối cho nhanh.
-import { Biquad, coef } from './biquad.ts';
+import { Biquad, coef } from '../../../lib/dsp/biquad.ts';
 
 const ring = (n: number) => { let k = 1; while (k < n + 4) k *= 2; return new Float32Array(k); };
 const LENS = [1433, 1601, 1867, 2053, 2251, 2399, 2687, 2939]; // độ dài 8 đường trễ ở 48 kHz, lệch nhau để đuôi vang không bị "kim loại"

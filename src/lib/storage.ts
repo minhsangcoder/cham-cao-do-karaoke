@@ -16,6 +16,7 @@ export const KEYS = {
   instrument: 'nhac-cu-tien-do',
   studio: 'phong-thu-kieu',        // kiểu chỉnh giọng tự lưu ở Phòng thu
   range: 'quang-giong',            // quãng giọng đo bằng micro: { low, high, t }
+  beat: 'phoi-nhac-bai',           // các bài đang phối ở mục Phối nhạc, mới sửa đứng trước
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**

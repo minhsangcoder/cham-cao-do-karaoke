@@ -6,7 +6,7 @@ import { addTake } from '../../lib/takes';
 import { fmt, parseStart } from '../../lib/time';
 import css from './PhongThu.module.css';
 import { startRecording, type Session } from './record.ts';
-import { wavFile } from './sound.ts';
+import { wavFile } from '../../lib/audioFile';
 import { useStudio } from './useStudio.ts';
 
 export default function RecordPanel({ onDone }: { onDone: () => void }) {

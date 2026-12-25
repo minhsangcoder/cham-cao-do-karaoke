@@ -1,12 +1,12 @@
 // Cả quy trình xử lý giọng, không dính tới giao diện: nghe bản thu một lần (analyze), làm sạch, đóng tune, cân độ to, xuất bản mix.
-import { filter, coef } from './biquad.ts';
+import { filter, coef } from '../../../lib/dsp/biquad.ts';
 import type { Chain } from './chain.ts';
 import { declick } from './declick.ts';
 import { denoise, noiseProfile } from './denoise.ts';
-import { Limiter } from './dynamics.ts';
+import { Limiter } from '../../../lib/dsp/dynamics.ts';
 import { Engine } from './engine.ts';
 import { SING, duckGaps, findZones, type Zones } from './gaps.ts';
-import { lufs, truePeak } from './loudness.ts';
+import { lufs, truePeak } from '../../../lib/dsp/loudness.ts';
 import { HOP, trackPitch, type Track } from './pitch.ts';
 import { shiftPitch } from './psola.ts';
 import { segment, type VNote } from './segment.ts';

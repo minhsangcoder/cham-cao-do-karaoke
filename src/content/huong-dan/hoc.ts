@@ -5,11 +5,15 @@ const SAVE = 'Tiến độ được lưu trên máy bạn đang dùng. Xóa dữ
 
 export const HOC_NHAC: Guide = {
   id: 'hoc-nhac',
-  intro: 'Hai khóa độc lập, tiến độ tính riêng: Sổ tay (đầy đủ, cho người tự làm nhạc) và Nhạc lý căn bản (ngắn, cho người mới).',
+  intro: 'Ba khóa độc lập, tiến độ tính riêng: Sổ tay (đầy đủ, cho người tự làm nhạc), Nhạc lý căn bản (ngắn, cho người mới) và Làm beat (từ trống, bass tới mix, bản quyền).',
   steps: ['Chưa biết gì về nhạc thì học Nhạc lý căn bản trước.', 'Đọc bài, bấm các nút nghe, rồi làm bài tập cuối bài.', 'Dùng Ôn tập để trộn câu hỏi từ nhiều bài. Làm xong sẽ thấy bài nào nên đọc lại.'],
   groups: [{ title: 'Cách tính tiến độ', items: [
     ['Sổ tay', 'Bấm "Đánh dấu đã học" cuối mỗi bài, hoặc làm bài tập đúng từ 70%.'],
-    ['Nhạc lý căn bản', 'Bài kiểm tra đúng từ 70% là đạt.'],
+    ['Nhạc lý căn bản, Làm beat', 'Bài kiểm tra đúng từ 70% là đạt.'],
+  ] }, { title: 'Trong khóa Làm beat', items: [
+    ['Nút nghe', 'Đoạn nhạc lặp tới khi bạn bấm dừng. Bấm nút bên cạnh lúc đang nghe để so hai cách phối.'],
+    ['Lưới trống', 'Mỗi hàng một tiếng, mỗi ô một bước, đọc từ trái sang phải. Bấm ô để thêm hoặc bỏ tiếng, kể cả lúc đang nghe. Ô nhạt là gõ nhẹ, ô có số là gõ dồn mấy tiếng.'],
+    ['Mở trong Phối nhạc', 'Mở beat mẫu của bài để xem từng nhạc cụ và sửa thử.'],
   ] }],
   tips: [SAVE],
 };

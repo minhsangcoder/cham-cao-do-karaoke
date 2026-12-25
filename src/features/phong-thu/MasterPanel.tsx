@@ -2,7 +2,7 @@
 import { loadList, KEYS } from '../../lib/storage';
 import css from './PhongThu.module.css';
 import type { Master } from './settings.ts';
-import Slider from './Slider';
+import Slider from '../../components/Slider';
 import { baseOf } from './styles.ts';
 import { usePlayTime, useStudio } from './useStudio.ts';
 

@@ -3,7 +3,7 @@ import More from '../../components/More';
 import { KEYS, loadList } from '../../lib/storage';
 import css from './PhongThu.module.css';
 import type { Mix, Room } from './settings.ts';
-import Slider from './Slider';
+import Slider from '../../components/Slider';
 import { baseOf } from './styles.ts';
 import SyncRow from './SyncRow';
 import { useStudio } from './useStudio.ts';

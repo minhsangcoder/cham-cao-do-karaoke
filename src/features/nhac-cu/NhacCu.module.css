@@ -1,10 +1,9 @@
 /* Mục Học chơi nhạc cụ (Piano, Guitar) */
 
-/* Trang chọn khóa và danh sách bài */
+/* Trang chọn khóa */
 .courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .course { text-decoration: none; gap: 12px; padding: 28px; }
 .course :global(.btn) { justify-self: start; margin-top: 4px; }
-.lesson { text-decoration: none; gap: 10px; }
 
 /* Khối ví dụ trong bài */
 .example { background: var(--surface-2); border-radius: var(--r-card); padding: 16px; display: grid; gap: 12px; }
@@ -33,6 +32,3 @@
 .note:hover .head { fill: var(--text); }
 .head { fill: var(--accent); }
 .noteName { fill: var(--muted-2); font: 600 10px var(--font); text-anchor: middle; }
-
-/* Thân bài: biểu tượng phát cỡ vừa */
-.body button > svg:first-child { width: 18px; height: 18px; flex: none; }

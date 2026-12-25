@@ -4,7 +4,7 @@ import { JINGLES, renderCombo, renderJingle } from './sequence';
 import type { SfxParams } from './params';
 import { renderSfx } from './synth';
 import { wavBytes, type Bits } from './wav';
-import { makeZip, type ZipFile } from './zip';
+import { makeZip, type ZipFile } from '../../lib/zip';
 
 export const COMBO_COUNT = 6;
 

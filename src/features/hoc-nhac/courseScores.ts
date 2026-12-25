@@ -1,8 +1,8 @@
-// Tiến độ mục Học chơi nhạc cụ: điểm bài kiểm tra cuối mỗi bài, đạt khi đúng từ 70%.
+// Điểm bài kiểm tra cuối mỗi bài của các khóa Piano, Guitar và Làm beat, đạt khi đúng từ 70%.
 // Lưu trên máy qua storage.ts (khóa KEYS.instrument).
-// Mã bài gồm cả mã khóa (ví dụ "piano/ban-phim") để hai khóa không trùng nhau.
+// Mã bài gồm cả mã khóa (ví dụ "piano/ban-phim") để các khóa không trùng nhau.
 import { KEYS, load, save } from '../../lib/storage';
-import { PASS } from '../hoc-nhac/progress';
+import { PASS } from './progress';
 
 export interface LessonScore { done: boolean; best: number; total: number; date?: string }
 export type ScoreMap = Record<string, LessonScore>;

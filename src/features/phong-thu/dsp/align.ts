@@ -1,6 +1,6 @@
 // Tự căn giọng khớp với beat: bản thu nào cũng lọt một chút tiếng nhạc từ tai nghe hay loa vào micro.
 // Làm phẳng phổ hai bên rồi dò xem phần lọt đó khớp với beat ở giây nào, chính xác tới vài phần nghìn giây.
-import { coef, filter } from './biquad.ts';
+import { coef, filter } from '../../../lib/dsp/biquad.ts';
 import { RealFFT } from './fft.ts';
 import { decimate } from './pitch.ts';
 
