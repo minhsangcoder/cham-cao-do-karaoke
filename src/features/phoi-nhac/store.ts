@@ -9,19 +9,19 @@ import { Player, type Mode } from './player.ts';
 import { editLane, newId, partSteps, songParts, type Note, type Part, type Song, type Track } from './song.ts';
 import { isReady, loadSong } from './sounds.ts';
 
-/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. pro: chế độ Dân chuyên. */
-interface State { pro: boolean; song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; undo: boolean; redo: boolean; list: Song[] }
+/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. pro: chế độ Dân chuyên. rec: đang bật ghi khi chơi tay. metro: gõ nhịp. */
+interface State { pro: boolean; song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; rec: boolean; metro: boolean; undo: boolean; redo: boolean; list: Song[] }
 const MAX = 30, UNDO = 80;
 
 class Store {
-  state: State = { pro: load(KEYS.beatMode, { pro: false }).pro, song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
+  state: State = { pro: load(KEYS.beatMode, { pro: false }).pro, song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, rec: false, metro: false, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
   readonly player = new Player(); private subs = new Set<() => void>(); private past: Song[] = []; private future: Song[] = []; private last = { key: '', t: 0 }; private timer = 0; private turn = 0;
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   get = () => this.state;
   set(c: Partial<State>) { this.state = { ...this.state, ...c, undo: this.past.length > 0, redo: this.future.length > 0 }; this.subs.forEach(f => f()); }
 
   // Mở, đóng, lưu
-  open(song: Song) { this.stop(); this.keep(); this.past = []; this.future = []; this.set({ song, at: Math.max(0, song.order.findIndex(id => song.parts.find(p => p.id === id)?.kind === 'chorus')), open: null, trial: null, mode: 'doan' }); this.player.set(song, this.state.at); void this.need(); }
+  open(song: Song) { this.stop(); this.keep(); this.past = []; this.future = []; this.set({ song, at: Math.max(0, song.order.findIndex(id => song.parts.find(p => p.id === id)?.kind === 'chorus')), open: null, trial: null, rec: false, mode: 'doan' }); this.player.set(song, this.state.at); void this.need(); }
   openSample(id: string) { const b = BEATS.find(x => x.id === id); if (b) this.open({ ...buildSong(b), id: newId() }); }
   /** Mở bài vừa dựng và cất luôn vào danh sách của người dùng. */
   create(song: Song) { this.open(song); this.keep(true); }
@@ -42,6 +42,11 @@ class Store {
   get part(): Part | null { const { song, at } = this.state; return song ? songParts(song)[at] ?? null : null; }
 
   setPro(pro: boolean) { this.set({ pro }); save(KEYS.beatMode, { pro }); }
+
+  // Chơi tay và ghi (PlayPad)
+  setMetro(metro: boolean) { this.player.metro = metro; this.set({ metro }); }
+  /** Bật ghi thì cho đoạn chạy lặp luôn, chơi lúc nào ghi lúc đó. */
+  setRec(rec: boolean) { this.set({ rec }); if (!rec) return; if (this.state.mode !== 'doan') this.setMode('doan'); if (!this.player.playing) void this.play(); }
 
   // Phát
   /** Nghe thử tiếng của một nhạc cụ vừa đổi. Đang phát thì thôi, vì đã nghe được ngay trong bài. */

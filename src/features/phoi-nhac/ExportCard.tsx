@@ -32,7 +32,7 @@ export default function ExportCard() {
     void d.loadBeat(new File([wavFile(chs, RATE)], song.name + '.wav', { type: 'audio/wav' })); void d.putRecording(v.voice.slice(a, b), RATE, at, 'Giọng của ' + song.name).then(() => d.moveTo(at)); go('/phong-thu');
   });
   return (
-    <section className="card stack">
+    <section className="card stack" id="pn-xuat">
       <CardHead title="Xong rồi" info="Hát lên beat này: đưa thẳng beat sang Phòng thu để thu giọng, đóng tune và mix. M4A nhẹ, đăng đâu cũng được. WAV giữ nguyên chất lượng. MIDI là bản nốt, mở được trong FL Studio, GarageBand. Từng nhạc cụ là một file ZIP, mỗi nhạc cụ một WAV để mix ở phần mềm khác." />
       <div className={css.create}>
         <div><label htmlFor="pn-ten">Tên bài</label><input id="pn-ten" type="text" value={song.name} onChange={e => st.edit(s => ({ ...s, name: e.target.value }), 'ten')} /></div>

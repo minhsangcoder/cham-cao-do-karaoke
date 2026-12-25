@@ -1,0 +1,11 @@
+/* Bảng sắp xếp bài: cột đầu là tên nhạc cụ, dính bên trái khi cuộn ngang */
+.box { overflow-x: auto; }
+.map { display: grid; grid-template-columns: 116px repeat(var(--n), minmax(64px, 1fr)); gap: 4px; align-items: center; }
+.map > span { position: sticky; left: 0; z-index: 1; background: var(--surface-2); align-self: stretch; display: grid; align-items: center; }
+.name { font-size: 13px; font-weight: 700; line-height: 1.25; padding-right: 8px; }
+.part { display: grid; gap: 2px; justify-items: start; align-content: center; min-height: 44px; padding: 6px 8px; border-radius: 6px; background: var(--card); font-size: 12px; white-space: nowrap; }
+.part small { font-weight: 400; font-size: 11px; opacity: 0.75; }
+.part[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.cell { min-height: 40px; padding: 0; border-radius: 6px; background: var(--card); }
+.cell[aria-pressed=true] { background: var(--accent); }
+.cell[data-empty=true] { background: transparent; outline: 2px dashed var(--border-light); outline-offset: -2px; }

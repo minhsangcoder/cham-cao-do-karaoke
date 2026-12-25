@@ -24,6 +24,8 @@ export interface Song {
   vinyl: number;         // tiếng đĩa than 0..100
   tracks: Track[]; parts: Part[]; order: string[];
   sing?: Sing;           // bản hát mà beat này dựng theo (giong-hat/)
+  hand?: boolean;        // bài tự làm từ trang trống: nhạc cụ mới và đoạn mới để trống nốt (hand.ts)
+  guide?: string;        // mã bước đang làm khi theo hướng dẫn từng bước (tap-lam/)
 }
 
 export const PART_NAME: Record<PartKind, string> = { intro: 'Mở đầu', verse: 'Lời', pre: 'Chuẩn bị', chorus: 'Điệp khúc', bridge: 'Cầu nối', outro: 'Kết' };

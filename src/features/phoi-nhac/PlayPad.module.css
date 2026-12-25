@@ -1,0 +1,13 @@
+/* Bàn phím đệm để chơi tay */
+.box { padding: 14px; border-radius: var(--r-card); background: var(--well); }
+.box button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.rec i { width: 12px; height: 12px; border-radius: 50%; background: var(--danger-text); }
+.rec[aria-pressed=true] i { background: currentColor; }
+.pads { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; }
+.pads button { display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 72px; padding: 6px; border-radius: var(--r-card); background: var(--card); touch-action: none; user-select: none; }
+.pads b { font-size: 14px; line-height: 1.2; text-align: center; }
+.pads small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.pads button[data-lit=true] { background: var(--accent); color: var(--accent-ink); }
+.pads button[data-lit=true] small { color: inherit; }
+@media (max-width: 720px) { .pads { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .pads b { font-size: 13px; } }
+@media (hover: none) { .pads small { display: none; } }

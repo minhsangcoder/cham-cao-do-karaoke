@@ -2,11 +2,10 @@
 import { useRef, useState } from 'react';
 import CardHead from '../../components/CardHead';
 import { IconChevron } from '../../components/Icons';
-import { INSTRUMENTS, instOf, KIND_NAME } from '../../content/phoi-nhac/nhac-cu';
-import { PLAYS } from '../../content/phoi-nhac/kieu';
+import { instOf, KIND_NAME } from '../../content/phoi-nhac/nhac-cu';
 import { notesOf } from './arrange';
-import { newTrack } from './build';
 import { drawMini } from './draw';
+import { addTrack } from './hand';
 import css from './PhoiNhac.module.css';
 import { editLane, editTrack, newId, PART_NAME, type Kind, type Part, type Song, type Track } from './song';
 import { useBeat, useLiveCanvas } from './store';
@@ -24,7 +23,7 @@ function Row({ song, part, t }: { song: Song; part: Part; t: Track }) {
     <li className={css.track} data-on={on} data-open={isOpen}>
       <div className={css.trackRow}>
         <label className="check"><input type="checkbox" checked={on} aria-label={`${name} chơi trong đoạn này`} onChange={e => st.edit(s => editLane(s, part.id, t.id, { on: e.target.checked }))} /></label>
-        <button type="button" className={css.trackName} aria-expanded={isOpen} onClick={() => st.set({ open: isOpen ? null : t.id })}><b>{name}</b><small>{KIND_NAME[t.kind]}{lane?.notes ? ' · sửa tay' : ''}</small></button>
+        <button type="button" className={css.trackName} aria-expanded={isOpen} onClick={() => st.set({ open: isOpen ? null : t.id })}><b>{name}</b><small>{KIND_NAME[t.kind]}{lane?.notes ? (lane.notes.length ? ' · sửa tay' : ' · chưa có nốt') : ''}</small></button>
         <button type="button" className={css.mini} tabIndex={-1} aria-hidden="true" onClick={() => st.set({ open: isOpen ? null : t.id })}><Mini song={song} part={part} t={t} /></button>
         <div className={css.ms}><button type="button" aria-pressed={!!t.mute} aria-label={`Tắt tiếng ${name}`} title="Tắt tiếng" onClick={() => st.edit(s => editTrack(s, t.id, { mute: !t.mute }))}>M</button><button type="button" aria-pressed={!!t.solo} aria-label={`Chỉ nghe ${name}`} title="Chỉ nghe nhạc cụ này" onClick={() => st.edit(s => editTrack(s, t.id, { solo: !t.solo }))}>S</button></div>
         <input type="range" min={0} max={100} value={t.vol} aria-label={`To nhỏ ${name}`} className={css.vol} onChange={e => st.edit(s => editTrack(s, t.id, { vol: +e.target.value }), 'vol' + t.id)} />
@@ -36,17 +35,20 @@ function Row({ song, part, t }: { song: Song; part: Part; t: Track }) {
 }
 
 export default function TrackList() {
-  const { st, song } = useBeat(), [adding, setAdding] = useState(false), part = st.part; if (!song || !part) return null;
+  const { st, song } = useBeat(), [adding, setAdding] = useState(false), [own, setOwn] = useState<boolean | null>(null), part = st.part; if (!song || !part) return null;
   function add(kind: Kind) {
-    const id = newId(), used = new Set(song!.tracks.map(t => t.inst)), inst = INSTRUMENTS.find(i => i.kinds.includes(kind) && !i.pro && !used.has(i.id)) ?? INSTRUMENTS.find(i => i.kinds.includes(kind))!, play = PLAYS[kind].find(p => p.spb === song!.spb)!.id;
-    st.edit(s => editLane({ ...s, tracks: [...s.tracks, newTrack(id, kind, inst.id, play)] }, part!.id, id, { on: true, seed: 0 })); st.set({ open: id }); setAdding(false);
+    const id = newId(); st.edit(s => addTrack(s, part!.id, kind, mine, id)); st.set({ open: id }); setAdding(false);
   }
+  const mine = own ?? !!song.hand, choose = adding || !song.tracks.length;
   return (
-    <section className="card stack">
+    <section className="card stack" id="pn-nhac-cu">
       <CardHead title="Nhạc cụ" info={`Công tắc bên trái: nhạc cụ có chơi trong đoạn ${PART_NAME[part.kind]} này không. M là tắt tiếng ở mọi đoạn, S là chỉ nghe riêng nhạc cụ đó. Thanh trượt là to nhỏ. Bấm tên để đổi nhạc cụ, đổi kiểu chơi và sửa từng nốt.`}>
-        <button type="button" className="btn-outline" aria-expanded={adding} onClick={() => setAdding(!adding)}>Thêm nhạc cụ</button>
+        {song.tracks.length > 0 && <button type="button" className="btn-outline" aria-expanded={adding} onClick={() => setAdding(!adding)}>Thêm nhạc cụ</button>}
       </CardHead>
-      {adding && <div className={css.chips}>{(Object.keys(KIND_NAME) as Kind[]).map(k => <button key={k} type="button" onClick={() => add(k)}>{KIND_NAME[k]}</button>)}</div>}
+      {choose && <div className={css.adding}>
+        <div className={css.chips} role="group" aria-label="Loại nhạc cụ muốn thêm">{(Object.keys(KIND_NAME) as Kind[]).map(k => <button key={k} type="button" onClick={() => add(k)}>+ {KIND_NAME[k]}</button>)}</div>
+        <div className="seg" role="group" aria-label="Nốt của nhạc cụ mới"><button type="button" aria-pressed={mine} onClick={() => setOwn(true)}>Tự đặt nốt</button><button type="button" aria-pressed={!mine} onClick={() => setOwn(false)}>Có sẵn mẫu</button></div>
+      </div>}
       <ul className={css.tracks}>{song.tracks.map(t => <Row key={t.id} song={song} part={part} t={t} />)}</ul>
     </section>
   );

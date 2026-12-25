@@ -48,12 +48,16 @@ assert.equal(S.dropPart(S.repeatPart(s, 3, true), 4).order.length, s.order.lengt
 assert.notDeepEqual(notesOf(S.editLane(up, pc.id, drum.id, { notes: undefined, seed: 3 }), S.editLane(up, pc.id, drum.id, { notes: undefined, seed: 3 }).parts.find(p => p.id === pc.id), drum), notesOf(S.editLane(up, pc.id, drum.id, { notes: undefined }), S.editLane(up, pc.id, drum.id, { notes: undefined }).parts.find(p => p.id === pc.id), drum));
 ok('đổi tông, đổi số ô nhịp, tách đoạn, biến thể');
 
-// Khóa Làm beat
+// Khóa Làm beat và khóa Tự làm beat
 const { LAM_BEAT } = await at('content/lam-beat/index.ts'), { LAM_BEAT_INFO } = await at('content/lam-beat/info.ts'), { clipSong, gridSong, gridNotes } = await at('features/lam-beat/song.ts');
+const { HAND_BEAT } = await at('content/tu-lam-beat/index.ts'), { HAND_BEAT_INFO } = await at('content/tu-lam-beat/info.ts'), { stepOf } = await at('features/phoi-nhac/tap-lam/steps.ts'), { recipeSong, sampleSong } = await at('features/phoi-nhac/tap-lam/recipe.ts');
+assert.equal(HAND_BEAT.lessons.length, HAND_BEAT_INFO.total); assert.equal(new Set(HAND_BEAT.lessons.map(l => l.id)).size, HAND_BEAT_INFO.total);
 assert.equal(LAM_BEAT.lessons.length, LAM_BEAT_INFO.total); assert.equal(new Set(LAM_BEAT.lessons.map(l => l.id)).size, LAM_BEAT_INFO.total); let clips = 0, grids = 0;
-for (const l of LAM_BEAT.lessons) {
+for (const l of [...LAM_BEAT.lessons, ...HAND_BEAT.lessons]) {
   assert(l.quiz.length >= 5, l.id); for (const q of l.quiz) if (q.type === 'choice') assert.equal(new Set(q.options).size, q.options.length, q.q);
   for (const b of l.blocks) {
+    if (b.type === 'practice') assert(stepOf(b.step), b.step); if (b.type === 'recipe') assert(recipeSong(b.id), b.id); if (b.type === 'image') assert(existsSync(new URL('../public/' + b.src, import.meta.url)), b.src);
+    if (b.type === 'board') { const g = sampleSong(b.song), p = g.parts[0], t = g.tracks.find(x => x.kind === b.kind); assert(t && INSTRUMENTS.find(i => i.id === t.inst)?.kinds.includes(b.kind), `${l.id} ${b.song}`); const ns = notesOf(g, p, t); assert(ns.length && ns.every(n => n[0] + n[1] <= p.bars * g.spb + 1e-9), `${l.id} ${b.song} ${b.kind}`); }
     if (b.type === 'open') assert(BEATS.some(x => x.id === b.beat), b.beat);
     if (b.type === 'table') for (const r of b.rows) assert.equal(r.length, b.head.length, `${l.id}: ${r[0]}`);
     if (b.type === 'text') assert.equal(b.md.split('**').length % 2, 1, `${l.id}: dấu ** lẻ`);
@@ -64,4 +68,22 @@ for (const l of LAM_BEAT.lessons) {
     }
   }
 }
-ok(`khóa Làm beat: ${LAM_BEAT.lessons.length} bài, ${clips} đoạn nghe, ${grids} lưới trống đều dựng được`);
+ok(`khóa Làm beat và Tự làm beat: ${LAM_BEAT.lessons.length + HAND_BEAT.lessons.length} bài, ${clips} đoạn nghe, ${grids} lưới trống đều dựng được`);
+
+// Tự làm từ trang trống và hướng dẫn từng bước
+const { blankSong, addTrack, addPart, loopNotes, stack, scaleFrom } = await at('features/phoi-nhac/hand.ts'), { STEPS, apply, isDone, songAt, progress } = await at('features/phoi-nhac/tap-lam/steps.ts');
+{
+  let b = blankSong(); assert.equal(b.tracks.length, 0); b = addTrack(b, b.parts[0].id, 'chord', true, 'dan'); assert.deepEqual(notesOf(b, b.parts[0], b.tracks[0]), []);
+  b = addPart(b, 0); assert.equal(b.order.length, 2); assert.deepEqual(b.parts[1].tr.dan, { on: true, seed: 0, notes: [] });
+  const tay = addTrack(b, b.parts[0].id, 'bass', false, 'b2'); assert(notesOf(tay, tay.parts[0], tay.tracks[1]).length); assert.equal(tay.parts[1].tr.b2.on, false);
+  assert.deepEqual(loopNotes([[0, 1, 36, 1], [14, 8, 36, 1], [20, 1, 36, 1]], 16, 32).map(n => [n[0], n[1]]), [[0, 1], [14, 2], [16, 1], [30, 2]]);
+  assert.deepEqual(stack({ r: 0, q: 'm' }, 9, 56), [57, 60, 64]); assert.deepEqual(stack({ r: 0, q: 'm7' }, 9, 60), [60, 64, 67, 69]); assert(scaleFrom({ key: 9, minor: true }, 69, 10).every(m => [9, 11, 0, 2, 4, 5, 7].includes(m % 12)));
+  for (const minor of [true, false]) assert(blankSong({ minor }).parts[0].chords.filter(Boolean).length === 4);
+}
+assert.equal(new Set(STEPS.map(x => x.id)).size, STEPS.length); for (const x of STEPS) assert(HAND_BEAT.lessons.some(l => l.id === x.lesson), `bước ${x.id} trỏ tới bài không có`);
+for (const [i, x] of STEPS.entries()) {
+  const s = songAt(x.id); for (const y of STEPS.slice(0, i)) assert(isDone(s, y), `mở ở bước ${x.id} mà bước ${y.id} chưa xong`);
+  if (!x.want && !x.check) continue; assert(!isDone(s, x), `bước ${x.id} chưa làm mà đã xong`); assert(isDone(apply(s, x), x), `làm hộ bước ${x.id} không xong`);
+  if (x.want) { const up = S.setKey(s, 2); assert(!isDone(up, x)); assert(isDone(apply(up, x), x)); assert(isDone(S.setKey(apply(s, x), 2), x), `${x.id} đổi tông`); assert.equal(progress(s, x)[1], x.want.length); }
+}
+ok(`trang trống, và ${STEPS.length} bước hướng dẫn đều làm được`);

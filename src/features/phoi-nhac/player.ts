@@ -10,7 +10,7 @@ export type Mode = 'doan' | 'bai';
 export interface Place { at: number; step: number; abs: number }
 
 export class Player {
-  playing = false; mode: Mode = 'doan'; private at = 0; private mix: Mixer | null = null; private song: Song | null = null; private only: string[] | null = null;
+  playing = false; mode: Mode = 'doan'; metro = false; /* gõ nhịp theo phách, chỉ nghe chứ không vào file xuất */ private at = 0; private mix: Mixer | null = null; private song: Song | null = null; private only: string[] | null = null;
   private t0 = 0; private s0 = 0; private next = 0; private rate = 0.125; private timer = 0; private subs = new Set<() => void>(); private frame = 0; private lim: DynamicsCompressorNode | null = null;
   private vox: AudioBuffer | null = null; private voxGain: GainNode | null = null; private voxVol = 1; private singing = new Set<AudioBufferSourceNode>();
 
@@ -65,7 +65,7 @@ export class Player {
     while (this.next < until) {
       const a = this.next, k = this.mode === 'doan' ? Math.floor(a / end) * end : 0; if (this.mode === 'bai' && a >= end) break;
       if (this.mode === 'doan' && a === k && a > this.s0) this.sing(a, this.t0 + (a - this.s0) * this.rate); // vòng lặp mới: giọng hát lại từ đầu đoạn
-      const b = Math.min(until, this.mode === 'doan' ? k + end : end); this.span(s, a - k, b - k, k); this.next = b;
+      const b = Math.min(until, this.mode === 'doan' ? k + end : end); this.span(s, a - k, b - k, k); if (this.metro) this.clicks(s, a, b); this.next = b;
     }
   }
   /** Hẹn giờ mọi nốt có bước nằm trong [a, b). base: bước bắt đầu của vòng lặp này. */
@@ -76,6 +76,14 @@ export class Player {
       for (const t of s.tracks) for (const x of notesOf(s, p, t)) { const at = x[0] + off; if (at >= b) break; if (at >= a) this.mix!.play(s, t, x, Math.max(audioCtx().currentTime, this.t0 + (base + off + swung(x[0], s) - this.s0) * this.rate), x[1] * this.rate); }
     });
   }
+  private clicks(s: Song, a: number, b: number) {
+    const beat = s.spb / 4, c = audioCtx(); for (let t = Math.ceil(a / beat) * beat; t < b; t += beat) {
+      const at = Math.max(c.currentTime, this.t0 + (t - this.s0) * this.rate), o = c.createOscillator(), g = c.createGain(); o.frequency.value = t % s.spb ? 1100 : 1650; g.gain.setValueAtTime(t % s.spb ? 0.18 : 0.3, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.05);
+      o.connect(g).connect(this.lim!); o.start(at); o.stop(at + 0.06); o.onended = () => g.disconnect();
+    }
+  }
+  /** Bước người nghe đang nghe thấy, đã trừ độ trễ của loa. Dùng để ghi nốt đúng lúc bấm. */
+  heard() { const c = audioCtx(), n = this.total(); return (((this.now() - (c.outputLatency || c.baseLatency || 0) / this.rate) % n) + n) % n; }
   /** Nghe thử một nốt ngay lúc bấm. */
   tap(s: Song, t: Track, n: Note) { const m = this.mixer(); this.song = s; m.set(s, this.playing ? this.only : [t.id]); m.play(s, t, n, audioCtx().currentTime + 0.005, Math.max(0.18, n[1] * stepSec(s))); }
 }

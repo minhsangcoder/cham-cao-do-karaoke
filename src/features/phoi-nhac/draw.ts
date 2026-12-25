@@ -30,7 +30,7 @@ export function boardOf(t: Track, notes: Note[], extra: number[], cell: number, 
 }
 export const boardHeight = (b: Board) => TOP + b.rows.length * b.rowH;
 
-export function drawBoard(cv: HTMLCanvasElement, s: Song, p: Part, b: Board, notes: Note[], sel: Note | null, scroll: number, head: number) {
+export function drawBoard(cv: HTMLCanvasElement, s: Song, p: Part, b: Board, notes: Note[], sel: Note | null, scroll: number, head: number, want: Note[] = []) {
   const { g, W, H } = fitCanvas(cv), X = (t: number) => GUT + t * b.cell - scroll, n = partSteps(s, p), beat = s.spb / 4, y = (i: number) => TOP + i * b.rowH, spans = chordSpans(s, p), scale = s.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
   g.textBaseline = 'middle'; g.font = '600 11px "Be Vietnam Pro", sans-serif';
   b.rows.forEach((r, i) => { g.fillStyle = b.drum ? (i % 2 ? '#232323' : '#1f1f1f') : scale.includes(mod(r - s.key)) ? '#262626' : '#1b1b1b'; g.fillRect(GUT, y(i), W, b.rowH - 1); });
@@ -41,6 +41,9 @@ export function drawBoard(cv: HTMLCanvasElement, s: Song, p: Part, b: Board, not
     const on = head >= x[0] && head < x[0] + Math.max(0.8, x[1]); g.fillStyle = on ? '#fff' : ACC; g.globalAlpha = on ? 1 : 0.35 + 0.65 * x[3]; g.beginPath(); g.roundRect(px + 1, y(i) + (b.drum ? 4 : 1), w, b.rowH - (b.drum ? 9 : 3), 4); g.fill(); g.globalAlpha = 1;
     if (sel && sel[0] === x[0] && sel[2] === x[2]) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
   }
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.setLineDash([4, 3]); // want: chỗ cần đặt nốt khi làm theo hướng dẫn, vẽ khung nét đứt
+  for (const x of want) { const i = b.rows.indexOf(x[2]), px = X(x[0]), w = Math.max(5, (b.drum ? 1 : x[1]) * b.cell - 4); if (i < 0 || px > W || px + w < GUT) continue; g.beginPath(); g.roundRect(px + 2, y(i) + (b.drum ? 4 : 1), w, b.rowH - (b.drum ? 9 : 3), 4); g.stroke(); }
+  g.setLineDash([]);
   if (head >= 0 && X(head) > GUT) { g.fillStyle = '#fff'; g.fillRect(X(head), 0, 2, H); }
   g.fillStyle = '#181818'; g.fillRect(0, 0, W, TOP - 1); g.fillStyle = TXT; // hàng trên: số ô nhịp và hợp âm
   for (let q = 0; q < p.bars; q++) if (X(q * s.spb) > GUT - 30) g.fillText(String(q + 1), X(q * s.spb) + 5, TOP / 2);

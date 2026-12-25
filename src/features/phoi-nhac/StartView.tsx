@@ -1,4 +1,4 @@
-// Trang chọn lúc đầu: beat mẫu nghe thử được, dựng beat mới, và các bài đang làm dở.
+// Trang chọn lúc đầu: tự làm từ trang trống, hát ra beat, beat mẫu nghe thử được, dựng beat mới, và các bài đang làm dở.
 import { useState } from 'react';
 import CardHead from '../../components/CardHead';
 import { IconPause, IconPlay, IconTrash } from '../../components/Icons';
@@ -7,9 +7,10 @@ import { TakeList } from '../../components/Recorder';
 import Slider from '../../components/Slider';
 import { BEATS } from '../../content/phoi-nhac/beat-mau';
 import { PROGS, styleOf, STYLES } from '../../content/phoi-nhac/the-loai';
+import BlankCard from './BlankCard';
 import { buildSong } from './build';
 import HatCard from './giong-hat/HatCard';
-import { clock, keyName, shortKey } from './names';
+import { clock, keyName, shortKey, styleName } from './names';
 import css from './PhoiNhac.module.css';
 import { songSec } from './song';
 import { useBeat, usePlaying } from './store';
@@ -58,7 +59,7 @@ function Mine() {
     <section className="card stack">
       <h2>Bài của bạn</h2>
       <ul className={css.mine}>{list.map(s => (
-        <li key={s.id}><button type="button" className="btn-outline" onClick={() => st.open(s)}><b>{s.name}</b><span className="muted">{styleOf(s.style).name} · {s.bpm} BPM · {shortKey(s)} · {clock(songSec(s))}</span></button>
+        <li key={s.id}><button type="button" className="btn-outline" onClick={() => st.open(s)}><b>{s.name}</b><span className="muted">{styleName(s)} · {s.bpm} BPM · {shortKey(s)} · {clock(songSec(s))}</span></button>
           <button type="button" className={css.icon} aria-label={`Xóa ${s.name}`} onClick={() => { if (confirm(`Xóa "${s.name}"? Không lấy lại được.`)) st.remove(s.id); }}><IconTrash /></button></li>
       ))}</ul>
     </section>
@@ -67,5 +68,5 @@ function Mine() {
 
 export default function StartView() {
   const { err } = useBeat();
-  return <>{err && <p className="error" role="alert">{err}</p>}<HatCard /><Mine /><Samples /><Create /><TakeList from="phoi-nhac" /></>;
+  return <>{err && <p className="error" role="alert">{err}</p>}<Mine /><BlankCard /><HatCard /><Samples /><Create /><TakeList from="phoi-nhac" /></>;
 }

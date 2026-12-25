@@ -49,6 +49,8 @@ export const GROUPS: SectionGroup[] = [
         ['/hoc-nhac/on-tap', lazy(() => import('./features/hoc-nhac/OnTapPage'))],
         ['/hoc-nhac/lam-beat', lazy(() => import('./features/lam-beat/LamBeatPage'))],
         ['/hoc-nhac/lam-beat/:bai', lazy(() => import('./features/lam-beat/LamBeatLessonPage'))],
+        ['/hoc-nhac/tu-lam-beat', lazy(() => import('./features/tu-lam-beat/HandBeatPage'))],
+        ['/hoc-nhac/tu-lam-beat/:bai', lazy(() => import('./features/tu-lam-beat/HandBeatLessonPage'))],
         ['/hoc-nhac/:nhom', HocNhacPage],
         ['/hoc-nhac/:nhom/:bai', lazy(() => import('./features/hoc-nhac/HocNhacLessonPage'))],
       ],

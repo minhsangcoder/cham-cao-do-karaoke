@@ -6,6 +6,9 @@
 .icon span { display: grid; transition: rotate var(--mid) var(--ease); }
 .left { rotate: 90deg; } .right { rotate: -90deg; } .up { rotate: 180deg; }
 
+/* Chừa chỗ cho thanh phát dính phía trên khi cuộn tới một thẻ */
+:global(:is(#pn-nhac-cu, #pn-sap-xep, #pn-xuat, #pn-doan, #pn-bang, #pn-luoi)) { scroll-margin-top: 166px; }
+
 /* Trang chọn */
 .beats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
 .beats li { display: flex; align-items: center; gap: 6px; padding: 10px; border-radius: var(--r-card); background: var(--card); transition: background-color var(--fast); }
@@ -63,6 +66,8 @@
 .free { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 /* Nhạc cụ */
+.adding { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px; border-radius: var(--r-card); background: var(--well); }
+.adding :global(.seg) { background: var(--card); }
 .track { border-radius: var(--r-card); background: var(--card); }
 .trackRow { display: grid; grid-template-columns: auto minmax(120px, 170px) minmax(0, 1fr) auto 110px auto; gap: 10px; align-items: center; padding: 6px 6px 6px 12px; }
 .trackName { display: grid; justify-items: start; justify-content: start; gap: 4px; padding: 6px; border-radius: var(--r-sm); background: transparent; text-align: left; }
@@ -93,8 +98,8 @@
 .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tools select { width: auto; }
 .tools :global(.seg) button { min-width: 0; }
-.board { max-height: 540px; overflow: auto; border-radius: var(--r-card); background: #1b1b1b; /* nét vẽ màu cố định nên nền luôn tối */ overscroll-behavior-x: contain; }
-.board canvas { position: sticky; left: 0; display: block; width: 100%; cursor: pointer; }
+.board { container-type: inline-size; max-height: 540px; overflow: auto; border-radius: var(--r-card); background: #1b1b1b; /* nét vẽ màu cố định nên nền luôn tối */ overscroll-behavior-x: contain; }
+.board canvas { position: sticky; left: 0; display: block; width: 100cqw; /* rộng bằng khung nhìn thấy, không phải cả đoạn, để cột tên đứng yên khi cuộn */ cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .board > div { display: grid; }
 .noteBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; }
 .noteBar p { min-width: 130px; }
@@ -106,6 +111,7 @@
 .made audio { width: 100%; }
 
 @media (max-width: 720px) {
+  :global(:is(#pn-nhac-cu, #pn-sap-xep, #pn-xuat, #pn-doan, #pn-bang, #pn-luoi)) { scroll-margin-top: 128px; }
   .player { top: 4px; padding: 10px 12px; gap: 8px; }
   .player :global(.seg) { justify-self: auto; } .player :global(.seg) button { min-width: 0; }
   .bar { gap: 8px; }
