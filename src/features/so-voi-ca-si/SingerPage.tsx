@@ -1,6 +1,7 @@
 // Trang So với ca sĩ: form chọn file, chạy runCompare.ts, hiện kết quả.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseStart } from '../../lib/time';
+import { useTakeParam } from '../../lib/useTakeParam';
 import { CA_SI } from '../../content/huong-dan';
 import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
@@ -39,6 +40,8 @@ export default function SingerPage() {
   const resRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => { if (out?.wav) URL.revokeObjectURL(out.wav); }, [out]);
+
+  useTakeParam(useCallback(f => setMine(f), [])); // mở từ Hát với YouTube: có sẵn bản bạn hát
 
   async function run(e: React.FormEvent) {
     e.preventDefault(); setErr('');

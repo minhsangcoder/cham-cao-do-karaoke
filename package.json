@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "test:beat": "node --import ./test/ts-hook.mjs test/beat.test.mjs",
     "test:hat": "node --import ./test/ts-hook.mjs test/hat.test.mjs",
+    "test:youtube": "node --import ./test/ts-hook.mjs test/youtube.test.mjs",
     "test:core": "node test/core.test.mjs",
     "preview": "vite preview",
     "app:sync": "npm run build && cap sync android"

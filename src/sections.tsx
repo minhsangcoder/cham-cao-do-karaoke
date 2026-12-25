@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconBeat, IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconMixer, IconNotes, IconRange, IconScan, IconTools, IconVoice, IconWave } from './components/Icons';
+import { IconBeat, IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconMixer, IconNotes, IconRange, IconScan, IconTools, IconVoice, IconWave, IconYoutube } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -31,6 +31,7 @@ export const GROUPS: SectionGroup[] = [
     { path: '/cham-bai', label: 'Chấm bài hát', short: 'Bạn hát lệch bao nhiêu', icon: <IconWave />, page: lazy(() => import('./features/cham-bai/ScorePage')) },
     { path: '/ca-si', label: 'So với ca sĩ', short: 'So từng nốt với bản gốc', icon: <IconDuet />, page: lazy(() => import('./features/so-voi-ca-si/SingerPage')) },
     { path: '/song-ca', label: 'Song ca', short: 'Hát cùng ca sĩ, chấm ngay', icon: <IconHeadset />, page: lazy(() => import('./features/song-ca/SongCaPage')) },
+    { path: '/youtube', label: 'Hát với YouTube', short: 'Dán link, hát và ghi âm', icon: <IconYoutube />, page: lazy(() => import('./features/youtube/YoutubePage')) },
     { path: '/phan-tich', label: 'Phân tích bài hát', short: 'Tông, nhịp, hợp âm, nốt', icon: <IconScan />, page: lazy(() => import('./features/phan-tich/AnalyzePage')) },
   ] },
   { id: 'luyen-tap', label: 'Luyện tập', icon: <IconMic />, items: [

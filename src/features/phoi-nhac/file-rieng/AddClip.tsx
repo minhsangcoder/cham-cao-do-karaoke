@@ -2,8 +2,7 @@
 import { useState } from 'react';
 import FileDrop from '../../../components/FileDrop';
 import StepProgress from '../../../components/StepProgress';
-import { useAllTakes } from '../../../lib/takes';
-import { takeFile } from '../../phong-thu/sound.ts';
+import { takeFile, useAllTakes } from '../../../lib/takes';
 import { clock } from '../names';
 import { editTrack, newId, type Track } from '../song';
 import { useBeat } from '../store';

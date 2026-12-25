@@ -31,3 +31,4 @@ export const IconRedo = () => <svg {...P}><path d="M16 5l4 4-4 4M20 9H10a6 6 0 0
 export const IconBeat = () => <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M7 8.5h3M12 8.5h5M7 12h6M16 12h1M7 15.5h1M11 15.5h6" /></svg>;
 export const IconCheck = () => <svg {...P}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 export const IconWarn = () => <svg {...P}><path d="M12 4L2.8 20h18.4zM12 10v4.5M12 17.4v.1" /></svg>;
+export const IconYoutube = () => <svg {...P}><rect x="3" y="5" width="18" height="14" rx="4" /><path d="M10.5 9.2l4.6 2.8-4.6 2.8z" /></svg>;

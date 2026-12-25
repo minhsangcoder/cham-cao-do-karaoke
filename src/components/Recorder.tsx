@@ -11,10 +11,10 @@ const two = (n: number) => String(n).padStart(2, '0');
 const len = (s: number) => `${Math.floor(s / 60)}:${two(Math.floor(s % 60))}`; // phút:giây
 
 /** Đồng hồ đếm giây đang ghi. */
-function Clock({ since }: { since: number }) {
+export function RecordClock({ since, held }: { since: number; held: number }) {
   const [now, setNow] = useState(since);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(id); }, []);
-  return <span className={css.clock}><i aria-hidden="true" />{len(Math.max(0, now - since) / 1000)}</span>;
+  return <span className={css.clock}><i aria-hidden="true" />{len(Math.max(0, (held || now) - since) / 1000)}</span>;
 }
 
 export function RecordToggle({ from }: { from: string }) {
@@ -23,7 +23,7 @@ export function RecordToggle({ from }: { from: string }) {
   if (!CAN_RECORD) return null;
   return (
     <>
-      <label className={`check ${css.toggle}`}><input type="checkbox" checked={on} onChange={e => arm(e.target.checked ? from : null)} />Ghi âm{on && r.since > 0 && <Clock key={r.since} since={r.since} />}</label>
+      <label className={`check ${css.toggle}`}><input type="checkbox" checked={on} onChange={e => arm(e.target.checked ? from : null)} />Ghi âm{on && r.since > 0 && <RecordClock since={r.since} held={r.held} />}</label>
       {on && r.err && <p className="error">{r.err}</p>}
     </>
   );

@@ -1,6 +1,5 @@
 // Việc nhỏ với âm thanh trên trang: đọc file, đổi tần số lấy mẫu, gộp mono, hình sóng thu gọn, chọn đoạn mẫu, ghi WAV.
 import { decodeAudio } from '../../lib/decode';
-import type { Take } from '../../lib/takes';
 import { HOP } from './dsp/pitch.ts';
 import type { VNote } from './dsp/segment.ts';
 
@@ -45,7 +44,3 @@ export function pickWindows(notes: VNote[], len: number, max = 6): number[] {
 export function slice(x: Float32Array, from: number, n: number): Float32Array {
   const o = new Float32Array(n), a = Math.max(0, from); if (a < x.length && from + n > a) o.set(x.subarray(a, Math.min(x.length, from + n)), a - from); return o;
 }
-
-const FROM: Record<string, string> = { 'phong-thu': 'Phòng thu', 'luyen-thanh': 'Luyện thanh', 'hat-theo-not': 'Hát theo nốt', giong: 'Giọng của bạn', 'song-ca': 'Song ca' };
-/** Bản ghi trong kho thành một file có tên dễ hiểu. */
-export const takeFile = (t: Take) => new File([t.blob], `${FROM[t.from] ?? 'Bản ghi'} ${new Date(t.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' })}`, { type: t.blob.type });
