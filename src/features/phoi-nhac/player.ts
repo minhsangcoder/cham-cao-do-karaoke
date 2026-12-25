@@ -24,8 +24,11 @@ export class Player {
   on(f: () => void) { this.subs.add(f); return () => { this.subs.delete(f); }; }
   private tell() { this.subs.forEach(f => f()); }
 
+  /** Khoác thêm lớp chỉ để nghe (giọng dẫn) lên bài trước khi phát, không đụng tới bài đang sửa. */
+  dress: (s: Song) => Song = s => s;
   /** Đổi bài đang phát (sau mỗi lần sửa). Đổi tốc độ thì chạy tiếp từ đúng chỗ đang nghe. */
-  set(s: Song, at: number, only: string[] | null = null) {
+  set(raw: Song, at: number, only: string[] | null = null) {
+    const s = this.dress(raw);
     const r = stepSec(s); if (this.playing && r !== this.rate) { const c = audioCtx().currentTime; this.s0 = this.now(); this.t0 = c; this.next = Math.max(this.next, this.s0); this.quiet(); }
     this.rate = r; if (this.playing && this.mode === 'doan' && at !== this.at) { this.song = s; this.at = at; this.jump(0); }
     this.song = s; this.at = at; this.only = only; if (this.mix) this.mix.set(s, only); if (this.playing) this.resync(); else this.tell();
@@ -101,5 +104,5 @@ export class Player {
   /** Bước người nghe đang nghe thấy, đã trừ độ trễ của loa. Dùng để ghi nốt đúng lúc bấm. */
   heard() { const c = audioCtx(), n = this.total(); return (((this.now() - (c.outputLatency || c.baseLatency || 0) / this.rate) % n) + n) % n; }
   /** Nghe thử một nốt ngay lúc bấm. */
-  tap(s: Song, t: Track, n: Note) { const m = this.mixer(); this.song = s; m.set(s, this.playing ? this.only : [t.id]); m.play(s, t, n, audioCtx().currentTime + 0.005, Math.max(0.18, n[1] * stepSec(s))); }
+  tap(raw: Song, t: Track, n: Note) { const s = this.dress(raw), m = this.mixer(); this.song = s; m.set(s, this.playing ? this.only : [t.id]); m.play(s, t, n, audioCtx().currentTime + 0.005, Math.max(0.18, n[1] * stepSec(s))); }
 }

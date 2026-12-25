@@ -31,9 +31,13 @@ const TONES: Record<string, (m: number) => Made> = {
   supersaw: m => { const v = [-0.21, -0.13, -0.06, 0, 0.07, 0.14, 0.2].map((d, i) => saw(hz(m + d), (i * 0.37) % 1)), hp = highpass(hz(m) * 0.8), lp = lowpass(0.7); return looped(norm(make(3, t => lp(hp(v.reduce((s, o) => s + o(), 0)), 9500) * Math.min(1, t * 200))), 1.3, 0.8); },
   pluck: m => { const a = saw(hz(m)), b = saw(hz(m + 0.09), 0.4), c = square(hz(m + 12), 0.4), lp = lowpass(1.6); return { x: norm(make(1.6, t => lp(a() + b() + c() * 0.35, 300 + hz(m) + 7500 * Math.exp(-t * 11)) * Math.exp(-t * 3.2) * Math.min(1, t * 900) * Math.min(1, (1.6 - t) * 20))) }; },
   lead: m => { const lp = lowpass(0.9); let p = 0, q = 0; const f = hz(m) / SR; return looped(norm(make(3, t => { const vib = 1 + 0.0055 * Math.sin(TAU * 5.4 * t) * Math.min(1, Math.max(0, t - 0.25) * 3); p = (p + f * vib) % 1; q = (q + f * vib * 1.004) % 1; return lp((p < 0.42 ? 1 : -1) + 0.7 * (2 * q - 1), 1200 + hz(m) * 3) * Math.min(1, t * 150); })), 1.45, 0.55); },
+  'giong-dan': m => { // tiếng "a": dây thanh rung qua ba khoang cộng hưởng của miệng
+    const f = hz(m) / SR, res = [[750, 9, 1], [1180, 11, 0.7], [2750, 14, 0.4]].map(([c, q, g]) => { let a = 0, b = 0; const k = 2 * Math.sin(Math.PI * c / SR); return (x: number) => { a += k * b; b += k * (x - a - b / q); return b / q * g; }; }), air = noise(9); let p = 0;
+    return looped(norm(make(3, t => { const vib = 1 + 0.011 * Math.sin(TAU * 5.3 * t) * Math.min(1, Math.max(0, t - 0.3) * 2.5); p = (p + f * vib) % 1; const x = (p < 0.6 ? 3 * (p / 0.6) ** 2 - 2 * (p / 0.6) ** 3 : 0) - 0.3 - (p > 0.6 && p < 0.63 ? 0.8 : 0) + air() * 0.03; return (res.reduce((s, r) => s + r(x), 0) + x * 0.06) * Math.min(1, t / 0.035); })), 1.5, 0.5);
+  },
   'chuong-fm': m => { const f = hz(m); return { x: norm(make(3, t => (Math.sin(TAU * f * t + 2.4 * Math.exp(-t * 5) * Math.sin(TAU * f * 3.5 * t)) * Math.exp(-t * 1.7) + 0.35 * Math.sin(TAU * f * 2 * t + Math.exp(-t * 9) * Math.sin(TAU * f * 7 * t)) * Math.exp(-t * 3)) * Math.min(1, t * 700) * Math.min(1, (3 - t) * 6))) }; },
 };
-const RANGE: Record<string, [number, number, number]> = { 'bass-808': [24, 52, 4], 'bass-sub': [24, 52, 4], 'bass-tong-hop': [24, 54, 5], pad: [40, 88, 6], supersaw: [40, 92, 6], pluck: [40, 96, 6], lead: [48, 96, 6], 'chuong-fm': [48, 100, 6] };
+const RANGE: Record<string, [number, number, number]> = { 'bass-808': [24, 52, 4], 'bass-sub': [24, 52, 4], 'bass-tong-hop': [24, 54, 5], pad: [40, 88, 6], supersaw: [40, 92, 6], pluck: [40, 96, 6], lead: [48, 96, 6], 'chuong-fm': [48, 100, 6], 'giong-dan': [44, 84, 3] };
 
 /** Các nốt mốc của một nhạc cụ điện tử; nốt ở giữa thì sounds.ts kéo cao độ từ mốc gần nhất. */
 export const synthZones = (id: string) => { const [a, b, step] = RANGE[id]; return Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step); };

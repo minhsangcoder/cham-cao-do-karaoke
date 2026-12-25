@@ -65,9 +65,24 @@ export const PHOI_NHAC: Guide = {
     'Bấm một đoạn ở thanh trên (Lời, Điệp khúc...) rồi bấm vào hợp âm muốn đổi. Bass, đàn và giai điệu tự chơi theo hợp âm mới.',
     'Ở thẻ Nhạc cụ, gạt công tắc để cho nhạc cụ vào hay ra khỏi đoạn, kéo thanh để to nhỏ.',
     'Bấm tên nhạc cụ để đổi tiếng, đổi Kiểu chơi, bấm Biến thể khác, hoặc sửa từng nốt trong bảng.',
+    'Ở thẻ Thử với giọng hát, bật Giọng dẫn để nghe beat có nuốt giọng không, và xem web có báo chỗ nào cần sửa.',
     'Bấm Hát lên beat này để sang Phòng thu với beat đã sẵn, hoặc tải M4A, WAV.',
   ],
   groups: [
+    { title: 'Beat mẫu', items: [
+      ['Lời, Điệp khúc, Chuyển đoạn', 'Bấm nghe một beat rồi chọn một trong ba nút để nhảy thẳng tới đoạn đó. Chuyển đoạn là chỗ từ Lời bước sang Điệp khúc.'],
+      ['Nhạc cụ thu mẫu, Synth', 'Cho biết tiếng trong beat từ đâu ra. Thu mẫu là tiếng nhạc cụ thật đã thu sẵn từng nốt. Synth là tiếng điện tử do máy tạo.'],
+      ['Lời thoáng', 'Ở đoạn Lời không có giai điệu chạy, nên còn nhiều chỗ cho giọng hát.'],
+      ['Hợp giọng', 'Tông của beat vừa quãng giọng của bạn. Web lấy quãng đã đo ở Giọng của bạn, chưa đo thì lấy từ các lần Chấm bài hát trên máy này. Đây là gợi ý, vì giai điệu bạn hát có thể cao hay thấp hơn bình thường.'],
+      ['Đổi hết sang tông hợp giọng', 'Bật lên thì beat nào mở ra cũng được dời sang tông vừa giọng bạn.'],
+    ] },
+    { title: 'Thử với giọng hát', items: [
+      ['Giọng dẫn', 'Tiếng hát máy tự nghĩ theo hợp âm, đè lên beat để nghe thử. Bật tắt lúc đang nghe để so. Giọng này không có trong file tải về.'],
+      ['Dễ vỡ tiếng', 'Có tiếng đập quá gắt, thường là trống quá to so với phần còn lại.'],
+      ['Dải trầm quá dày', 'Bass to quá, nghe loa lớn dễ ù và che hết các tiếng khác.'],
+      ['Lấn chỗ của giọng', 'Đoạn Lời có nhạc cụ chiếm đúng vùng nghe rõ chữ của giọng hát.'],
+      ['Lời và Điệp khúc lệch', 'Điệp khúc nhỏ hơn Lời, hoặc to hơn quá nhiều.'],
+    ] },
     { title: 'Tự làm từ trang trống', items: [
       ['Hướng dẫn từng bước', 'Làm một beat đầu tay qua 21 bước. Khung nét đứt trên bảng nốt là chỗ cần bấm. Bí thì bấm Làm hộ tôi. Bấm Vì sao để đọc bài giảng của bước đó.'],
       ['Mở trang trống', 'Một đoạn 4 ô nhịp, chưa có nhạc cụ nào. Bấm + Trống, + Hợp âm, + Bass hay + Giai điệu để thêm, rồi đặt nốt trong bảng.'],
