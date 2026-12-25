@@ -40,7 +40,7 @@ page.on('console', m => { if (m.type() === 'error') console.log('console:', m.te
 await page.waitForSelector('h1'); await wait(3000); shot('01-trang-chu');
 console.log('WebView', await page.evaluate(() => navigator.userAgent));
 
-for (const p of ['cham-bai', 'ca-si', 'song-ca', 'phan-tich', 'giong', 'thanh', 'hat', 'dan', 'hoc-nhac', 'hoc-nhac/so-tay', 'nhac-cu', 'kien-thuc', 'sfx', 'rieng-tu']) {
+for (const p of ['cham-bai', 'ca-si', 'song-ca', 'youtube', 'phan-tich', 'giong', 'thanh', 'hat', 'dan', 'hoc-nhac', 'hoc-nhac/so-tay', 'nhac-cu', 'kien-thuc', 'sfx', 'rieng-tu']) {
   await page.evaluate(h => { location.hash = '/' + h; }, p);
   await wait(1500);
   check('mục ' + p, await page.locator('main h1').count() > 0);
@@ -75,6 +75,19 @@ await page.locator('a[download^="ghi-am"]').first().evaluate(a => a.click());
 await wait(4000); shot('23-tai-ban-ghi');
 check('tải bản ghi âm', sharing(), topActivity());
 adb('shell', 'input', 'keyevent', 'BACK'); await wait(1500);
+
+// Hát với YouTube: video thật trong app. YouTube hay chặn máy chủ thử nghiệm nên chỉ ghi lại kết quả, không tính là lỗi.
+await page.evaluate(() => { location.hash = '/youtube'; }); await wait(1500);
+await page.fill('#ylink', 'https://www.youtube.com/watch?v=M7lc1UVf-VE'); // video mẫu của YouTube cho người làm web
+await page.locator('button', { hasText: 'Mở video' }).evaluate(b => b.click());
+await wait(8000); shot('24-youtube');
+const tube = await page.evaluate(async () => {
+  const sing = [...document.querySelectorAll('main button')].find(b => b.textContent.includes('Hát và ghi âm'));
+  if (!sing) return 'chưa mở được: ' + (document.querySelector('main .error')?.textContent ?? 'đang tải');
+  sing.click(); await new Promise(r => setTimeout(r, 12000));
+  return [...document.querySelectorAll('main .msg, main .msg + .row, main .error')].map(x => x.textContent).join(' | ');
+});
+console.log('YouTube trong app:', tube); shot('25-youtube-dang-hat');
 
 // Các thứ phần AI cần: tải được mô hình, bộ nhớ đệm, bộ chuyển đổi âm thanh
 const net = await page.evaluate(async () => ({

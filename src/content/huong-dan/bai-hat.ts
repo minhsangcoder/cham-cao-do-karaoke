@@ -1,4 +1,4 @@
-// Hướng dẫn các mục làm việc với file bài hát: Chấm bài hát, So với ca sĩ, Song ca, Phân tích bài hát.
+// Hướng dẫn các mục làm việc với bài hát: Chấm bài hát, So với ca sĩ, Song ca, Hát với YouTube, Phân tích bài hát.
 import type { Guide } from './types';
 import { GHI_AM } from './ghi-am';
 
@@ -92,6 +92,34 @@ export const SONG_CA: Guide = {
     ] },
   ],
   tips: [HEADPHONE, 'Tông của bạn được đoán dần sau vài giây hát.', GHI_AM + ' Bản ghi chỉ có tiếng micro, không kèm nhạc.', PRIVATE],
+};
+
+export const YOUTUBE: Guide = {
+  id: 'youtube',
+  intro: 'Hát theo video karaoke trên YouTube ngay trong web. Video hiện trên màn hình, web ghi âm và đo giọng bạn qua micro.',
+  steps: [
+    'Dán link video. Chưa có link thì gõ tên bài để tìm trên YouTube, rồi chép link về đây.',
+    'Đeo tai nghe, bấm Hát và ghi âm. Video tự chạy từ chỗ đang dừng.',
+    'Hát xong thì nghe lại, tải bản ghi về, hoặc bấm Chỉnh giọng để bỏ ồn và đóng tune.',
+    'Muốn chấm kỹ thì bấm Chấm kỹ với file karaoke, rồi thả file nhạc bạn có vào.',
+  ],
+  groups: [
+    { title: 'Trong lúc hát', items: [
+      ['Tạm dừng video', 'Ghi âm cũng dừng theo, phát tiếp thì ghi tiếp. Chuyển sang tab hoặc app khác thì video tự dừng.'],
+      ['Tua video', 'Bản ghi vẫn chạy nối tiếp nên sẽ lệch với bài gốc. Định chấm kỹ hoặc trộn nhạc thì nên hát một mạch.'],
+      ['Tôi không đeo tai nghe', 'Bật lọc tiếng vang để micro bớt thu tiếng nhạc. Giọng ghi được sẽ kém trong hơn.'],
+    ] },
+    { title: 'Đọc kết quả', items: [
+      ['Nốt dài giữ vững', 'Bao nhiêu phần trăm nốt dài bạn giữ được, không bị trôi.'],
+      ['Lệch so với phím đàn', 'Trung bình mỗi nốt cách phím đàn gần nhất bao nhiêu cent, cao nhất là 50. Càng nhỏ càng gọn. Hát trúng một phím khác với bài thì số này vẫn nhỏ.'],
+      ['Tông', 'Đoán từ các nốt bạn hát, có thể nhầm.'],
+    ] },
+  ],
+  tips: [
+    'Web chỉ phát video bằng trình phát của YouTube, không tải và không đọc tiếng của video. Vì vậy bản ghi chỉ có giọng bạn, và muốn so với nhạc thì cần file nhạc riêng.',
+    'Có video chủ kênh không cho phát ngoài YouTube. Gặp thì chọn bản karaoke khác.',
+    'Bản ghi chỉ nằm trên máy bạn, không gửi đi đâu. YouTube biết bạn xem video nào, như khi xem trên trang của họ.',
+  ],
 };
 
 export const PHAN_TICH: Guide = {

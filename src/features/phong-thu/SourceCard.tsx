@@ -3,10 +3,9 @@ import { useState } from 'react';
 import FileDrop from '../../components/FileDrop';
 import { IconClose, IconMic, IconNotes } from '../../components/Icons';
 import More from '../../components/More';
-import { useAllTakes } from '../../lib/takes';
+import { takeFile, useAllTakes } from '../../lib/takes';
 import css from './PhongThu.module.css';
 import RecordPanel from './RecordPanel';
-import { takeFile } from './sound.ts';
 import { useStudio } from './useStudio.ts';
 
 const len = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

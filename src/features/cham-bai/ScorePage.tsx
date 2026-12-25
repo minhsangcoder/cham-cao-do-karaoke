@@ -1,9 +1,10 @@
 // Trang Chấm bài hát: nhận file giọng hát (+ karaoke), gọi lõi pitchCore để chấm, rồi hiện kết quả.
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { PitchCore, type Analysis } from '../../lib/pitchCore.js';
 import { decodeFile } from '../../lib/audio';
 import { KEYS, useStoredList } from '../../lib/storage';
 import { fmt, parseStart } from '../../lib/time';
+import { useTakeParam } from '../../lib/useTakeParam';
 import { CHAM_BAI } from '../../content/huong-dan';
 import CountUp from '../../components/CountUp';
 import EmptyResult from '../../components/EmptyResult';
@@ -43,6 +44,9 @@ export default function ScorePage() {
   const [resFile, setResFile] = useState<File | null>(null); // file giọng của kết quả đang hiện, để nghe lại
   const [hist, setHist] = useStoredList<HistItem>(KEYS.history);
   const resRef = useRef<HTMLDivElement>(null);
+
+  // Mở từ Hát với YouTube: giọng có sẵn, chỉ còn chọn file karaoke
+  useTakeParam(useCallback((f, q) => { setMode(2); setSing(f); setStart(q.get('vao') ?? ''); }, []));
 
   const step = (text: string, p: number) => setProg({ text, p });
   const stepIdx = prog ? Math.max(0, STEPS.findIndex(s => prog.text.startsWith(s))) : 0;
