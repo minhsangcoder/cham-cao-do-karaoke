@@ -29,3 +29,5 @@ export const IconShare = () => <svg {...P}><path d="M12 15V4M8 7.5L12 4l4 3.5M6 
 export const IconUndo = () => <svg {...P}><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3" /></svg>;
 export const IconRedo = () => <svg {...P}><path d="M16 5l4 4-4 4M20 9H10a6 6 0 0 0 0 12h3" /></svg>;
 export const IconBeat = () => <svg {...P}><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M7 8.5h3M12 8.5h5M7 12h6M16 12h1M7 15.5h1M11 15.5h6" /></svg>;
+export const IconCheck = () => <svg {...P}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+export const IconWarn = () => <svg {...P}><path d="M12 4L2.8 20h18.4zM12 10v4.5M12 17.4v.1" /></svg>;

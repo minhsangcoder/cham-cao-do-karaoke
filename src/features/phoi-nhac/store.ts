@@ -8,25 +8,29 @@ import { buildSong } from './build.ts';
 import { prepare, sweep } from './file-rieng/bank.ts';
 import { Player, type Mode } from './player.ts';
 import { editLane, newId, partSteps, songParts, type Note, type Part, type Song, type Track } from './song.ts';
-import { isReady, loadSong } from './sounds.ts';
+import { isReady, load as loadTone, loadSong } from './sounds.ts';
 
-/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. pro: chế độ Dân chuyên. rec: đang bật ghi khi chơi tay. metro: gõ nhịp. fitting: đang kéo file riêng cho khớp nhịp. */
-interface State { pro: boolean; song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; rec: boolean; metro: boolean; fitting: boolean; undo: boolean; redo: boolean; list: Song[] }
+/** at: đoạn đang chọn (vị trí trong thứ tự bài). open: nhạc cụ đang mở bảng sửa. trial: beat mẫu đang nghe thử. pro: chế độ Dân chuyên. rec: đang bật ghi khi chơi tay. metro: gõ nhịp. fitting: đang kéo file riêng cho khớp nhịp. spot: khúc đang nghe thử. guide: đang bật giọng dẫn. */
+interface State { pro: boolean; song: Song | null; at: number; open: string | null; mode: Mode; loading: number | null; err: string; trial: string | null; rec: boolean; metro: boolean; fitting: boolean; spot: Spot; guide: boolean; undo: boolean; redo: boolean; list: Song[] }
 const MAX = 30, UNDO = 80;
 
+/** Khúc nghe thử của beat mẫu. chuyen: hai ô cuối Chuẩn bị rồi vào Điệp khúc. */
+export type Spot = 'loi' | 'diep-khuc' | 'chuyen';
+
 class Store {
-  state: State = { pro: load(KEYS.beatMode, { pro: false }).pro, song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, rec: false, metro: false, fitting: false, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
+  state: State = { pro: load(KEYS.beatMode, { pro: false }).pro, song: null, at: 0, open: null, mode: 'doan', loading: null, err: '', trial: null, rec: false, metro: false, fitting: false, spot: 'diep-khuc', guide: false, undo: false, redo: false, list: loadList<Song>(KEYS.beat).filter(s => s?.v === 1) };
   readonly player = new Player(); private subs = new Set<() => void>(); private past: Song[] = []; private future: Song[] = []; private last = { key: '', t: 0 }; private timer = 0; private turn = 0; private fitTimer = 0;
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
   get = () => this.state;
   set(c: Partial<State>) { this.state = { ...this.state, ...c, undo: this.past.length > 0, redo: this.future.length > 0 }; this.subs.forEach(f => f()); }
 
   // Mở, đóng, lưu
-  open(song: Song) { this.stop(); this.keep(); this.past = []; this.future = []; this.set({ song, at: Math.max(0, song.order.findIndex(id => song.parts.find(p => p.id === id)?.kind === 'chorus')), open: null, trial: null, rec: false, mode: 'doan' }); this.player.set(song, this.state.at); void this.need(); this.fit(0); }
-  openSample(id: string) { const b = BEATS.find(x => x.id === id); if (b) this.open({ ...buildSong(b), id: newId() }); }
+  open(song: Song) { this.stop(); this.noGuide(); this.keep(); this.past = []; this.future = []; this.set({ song, at: Math.max(0, song.order.findIndex(id => song.parts.find(p => p.id === id)?.kind === 'chorus')), open: null, trial: null, rec: false, mode: 'doan' }); this.player.set(song, this.state.at); void this.need(); this.fit(0); }
+  /** key: tông muốn mở, không có thì tông gốc của beat. */
+  openSample(id: string, key?: number) { const b = BEATS.find(x => x.id === id); if (b) this.open({ ...buildSong({ ...b, key: key ?? b.key }), id: newId() }); }
   /** Mở bài vừa dựng và cất luôn vào danh sách của người dùng. */
   create(song: Song) { this.open(song); this.keep(true); }
-  close() { this.stop(); this.keep(); this.set({ song: null }); void sweep(); }
+  close() { this.stop(); this.noGuide(); this.keep(); this.set({ song: null }); void sweep(); }
   remove(id: string) { const list = this.state.list.filter(s => s.id !== id); this.set({ list }); save(KEYS.beat, list); }
   private keep = (always = false) => { clearTimeout(this.timer); const { song, list } = this.state; if (!song || (!always && !this.past.length && !list.some(s => s.id === song.id))) return; const next = [song, ...list.filter(s => s.id !== song.id)].slice(0, MAX); this.set({ list: next }); save(KEYS.beat, next); };
 
@@ -48,6 +52,13 @@ class Store {
   setMetro(metro: boolean) { this.player.metro = metro; this.set({ metro }); }
   /** Bật ghi thì cho đoạn chạy lặp luôn, chơi lúc nào ghi lúc đó. */
   setRec(rec: boolean) { this.set({ rec }); if (!rec) return; if (this.state.mode !== 'doan') this.setMode('doan'); if (!this.player.playing) void this.play(); }
+
+  /** Bật tắt lớp giọng dẫn khi nghe, bài đang sửa giữ nguyên. */
+  async setGuide(f: ((s: Song) => Song) | null) {
+    const id = this.state.song?.id; this.set({ guide: !!f }); if (f) try { await loadTone('giong-dan'); } catch { this.set({ guide: false }); return; }
+    if (!this.state.song || this.state.song.id !== id || this.state.guide !== !!f) return; this.player.dress = f ?? (s => s); this.player.set(this.state.song, this.state.at);
+  }
+  private noGuide() { this.player.dress = s => s; if (this.state.guide) this.set({ guide: false }); }
 
   // Phát
   /** Nghe thử tiếng của một nhạc cụ vừa đổi. Đang phát thì thôi, vì đã nghe được ngay trong bài. */
@@ -74,10 +85,13 @@ class Store {
   private startOf(i: number) { const s = this.state.song!; return songParts(s).slice(0, i).reduce((n, p) => n + partSteps(s, p), 0); }
   /** Chọn một đoạn. Đang nghe cả bài thì nhảy tới đoạn đó. */
   pick(at: number) { const { song, mode } = this.state; if (!song) return; this.set({ at }); if (mode === 'bai') { this.player.set(song, at); this.player.jump(this.startOf(at)); } else if (this.player.playing) this.player.set(song, at); else { this.player.set(song, at); this.player.jump(0); } }
-  /** Nghe thử điệp khúc của beat mẫu ở trang chọn. */
-  async trial(id: string) {
-    if (this.state.trial === id) { this.stop(); return; } this.stop(); const b = BEATS.find(x => x.id === id); if (!b) return; const song = buildSong(b); this.set({ trial: id });
-    if (!await this.need(song) || this.state.trial !== id) return; const at = song.order.indexOf('diep-khuc'); this.player.set(song, at); this.player.play('doan');
+  /** Nghe thử beat mẫu ở trang chọn. Không nói khúc nào thì bấm lại là dừng. */
+  async trial(id: string, key?: number, spot?: Spot) {
+    if (!spot && this.state.trial === id && (this.player.playing || this.state.loading != null)) { this.stop(); return; } const where = spot ?? (this.state.trial === id ? this.state.spot : 'diep-khuc');
+    this.stop(); const b = BEATS.find(x => x.id === id); if (!b) return; const song = buildSong({ ...b, key: key ?? b.key }); this.set({ trial: id, spot: where });
+    if (!await this.need(song) || this.state.trial !== id || this.state.spot !== where || this.player.playing) return;
+    const at = song.order.indexOf(where === 'loi' ? 'loi-1' : 'diep-khuc'); this.player.set(song, at); if (where !== 'chuyen') { this.player.play('doan'); return; }
+    this.player.play('bai', songParts(song).slice(0, at).reduce((n, p) => n + partSteps(song, p), 0) - 2 * song.spb);
   }
 }
 

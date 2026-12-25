@@ -107,3 +107,25 @@ const C = await at('features/phoi-nhac/file-rieng/clip.ts'), { fitClip } = await
   const hop = 512 / 22050, on = new Float32Array(4000); for (let i = 0; 0.31 + i * 60 / 93.4 < 90; i++) on[Math.round((0.31 + i * 60 / 93.4) / hop)] = 1; const f = fineTempo(on, hop); assert(Math.abs(f.bpm - 93.4) < 0.1 && Math.abs(f.first - 0.31) < 0.04, JSON.stringify(f));
 }
 ok('file của người dùng: đoán cách dùng, xếp khúc, kéo khớp tốc độ, dò tốc độ');
+
+// Thử với giọng hát: giọng dẫn hợp tông, nằm trong ô nhịp, bài gốc không đổi; đo tiếng và chọn tông hợp giọng
+{
+  const G = await at('features/phoi-nhac/kiem-tra/guide.ts'), T = await at('features/phoi-nhac/kiem-tra/health.ts');
+  for (const b of BEATS) {
+    const s = buildSong(b), before = JSON.stringify(s), w = G.withGuide(s, 57); assert.equal(JSON.stringify(s), before); assert.equal(w.tracks.length, s.tracks.length + 1);
+    for (const p of w.parts) { const n = p.tr[G.GUIDE], end = p.bars * s.spb; assert.equal(n.on, p.kind !== 'intro' && p.kind !== 'outro'); assert(n.notes.length >= p.bars * 2); for (const [t, d, m] of n.notes) assert(t >= 0 && d > 0 && t + d <= end && m >= 50 && m <= 67, `${b.id} ${p.kind} ${t} ${m}`); }
+    assert.equal(G.withGuide(s, 57).parts[1], w.parts[1]);
+  }
+  const sr = 48000, tone = (hz, a, spike = 0) => { const x = Float32Array.from({ length: sr * 2 }, (_, i) => a * Math.sin(2 * Math.PI * hz * i / sr)); if (spike) for (let i = 0; i < x.length; i += sr / 2) x[i] = spike; return [x, x]; };
+  const see = async (v, c) => T.checks(v && await T.measure(v, sr), c && await T.measure(c, sr)).filter(x => !x.ok).map(x => x.id).join();
+  const mid = tone(400, 0.2);
+  assert.equal(await see(mid, mid), ''); assert.equal(await see(tone(60, 0.5), tone(60, 0.5)), 'tram'); assert.equal(await see(tone(2000, 0.2), tone(2000, 0.2)), 'giong');
+  assert.equal(await see(tone(400, 0.05, 1), mid), 'vo,lech'); assert.equal(await see(mid, tone(400, 0.1)), 'lech'); assert.deepEqual(T.checks(null, null), []);
+  const box = new Map(); globalThis.localStorage = { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)), removeItem: k => box.delete(k) };
+  const F = await at('features/phoi-nhac/kiem-tra/voiceFit.ts'), { KEYS } = await at('lib/storage.ts');
+  assert.equal(F.myVoice(), null);
+  box.set(KEYS.history, JSON.stringify([{ low: 'A2', high: 'E4' }, {}])); assert.deepEqual(F.myVoice(), { low: 45, high: 64, from: 'cham' });
+  box.set(KEYS.range, JSON.stringify({ low: 45, high: 67 })); const v = F.myVoice(); assert.equal(v.from, 'do');
+  for (let k = 0; k < 12; k++) { const d = F.shiftFor(v, k); assert(d >= -6 && d < 6 && (k + d + 12) % 12 === F.bestKey(v)); assert(F.fitsVoice(v, F.bestKey(v))); }
+}
+ok('giọng dẫn, đo tiếng và tông hợp giọng');

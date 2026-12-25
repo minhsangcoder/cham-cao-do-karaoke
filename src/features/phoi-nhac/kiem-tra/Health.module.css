@@ -1,0 +1,7 @@
+/* Thẻ Thử với giọng hát */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; transition: opacity var(--fast); }
+.list[data-busy=true] { opacity: 0.55; }
+.list li { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--pill); background: var(--card); font-size: 14px; }
+.list svg { width: 16px; height: 16px; color: var(--accent); }
+.list li[data-ok=false] { box-shadow: inset 0 0 0 1px var(--warning); }
+.list li[data-ok=false] svg { color: var(--warning); }

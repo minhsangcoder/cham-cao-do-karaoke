@@ -3,7 +3,7 @@ import type { Entry, OldUser } from './oldAccountServer';
 import { MERGE, SYNC_KEYS, saveRemote, stamp } from './storage';
 
 const LINKED = 'dong-bo-tai-khoan'; // mã tài khoản đã từng gộp dữ liệu với máy này (bản web cũ ghi)
-const STATE = 'tai-khoan-cu';       // 'da-tai': đã tải về, còn hiện lời báo; 'xong': không cần làm gì nữa
+const STATE = 'tai-khoan-cu';       // 'da-tai': đã tải về; 'xong': không cần làm gì nữa
 const server = () => import('./oldAccountServer');
 
 /** Gộp dữ liệu máy này với dữ liệu trên tài khoản, khi máy này chưa từng gộp với tài khoản đó. */
@@ -50,18 +50,15 @@ function bringHome(uid: string, data: Map<string, Entry>) {
   localStorage.setItem(STATE, 'da-tai');
 }
 
-/** Chạy khi mở web: máy nào từng đăng nhập thì tải kết quả về một lần. Trả về true nếu cần hiện lời báo. */
-export async function checkOldAccount(): Promise<boolean> {
-  const state = localStorage.getItem(STATE);
-  if (!localStorage.getItem(LINKED) || state === 'xong') return false;
-  if (state === 'da-tai') return true;
+/** Chạy khi mở web: máy nào từng đăng nhập thì lặng lẽ tải kết quả về một lần. Xóa tài khoản thì vào từ trang Quyền riêng tư. */
+export async function checkOldAccount(): Promise<void> {
+  if (!localStorage.getItem(LINKED) || localStorage.getItem(STATE)) return;
   const s = await server();
   const u = await s.current();
-  if (!u) { dismissNotice(); return false; } // đã đăng xuất từ trước, kết quả vẫn nằm trên máy
+  if (!u) { finish(); return; } // đã đăng xuất từ trước, kết quả vẫn nằm trên máy
   bringHome(u.id, await s.read(u.id));
-  return true;
 }
-export function dismissNotice() { localStorage.setItem(STATE, 'xong'); }
+function finish() { localStorage.setItem(STATE, 'xong'); }
 
 /** Đăng nhập lại tài khoản cũ và tải kết quả về máy này. null: Google này chưa từng có tài khoản trên web. */
 export async function openOldAccount(): Promise<OldUser | null> {
@@ -74,5 +71,5 @@ export async function leaveOldAccount() { await (await server()).leave(); }
 export async function deleteOldAccount(u: OldUser) {
   await (await server()).remove(u.id);
   localStorage.removeItem(LINKED);
-  dismissNotice();
+  finish();
 }
