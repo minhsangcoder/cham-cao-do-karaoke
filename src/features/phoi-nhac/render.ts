@@ -41,7 +41,7 @@ export function finish([l, r]: [Float32Array, Float32Array]): [Float32Array, Flo
 }
 
 export function toMidi(s: Song): Blob {
-  const r = stepSec(s), DRUM = [36, 38, 37, 39, 42, 46, 51, 49, 48, 45, 41, 54, 82, 63, 64, 60, 61, 56, 75]; let ch = 0;
+  const r = stepSec(s), DRUM = [36, 38, 37, 39, 42, 46, 51, 49, 48, 45, 41, 54, 82, 63, 64, 60, 61, 56, 75, 70, 69, 73, 81, 65, 66, 67, 68, 76, 77, 85, 58, 55, 52, 53, 44]; let ch = 0;
   const tracks: MidiTrack[] = s.tracks.map(t => {
     const drum = t.kind === 'drum'; if (!drum && ch === 9) ch++; const notes: MidiTrack['notes'] = []; let base = 0;
     for (const p of songParts(s)) { for (const n of notesOf(s, p, t)) { const t0 = (base + swung(n[0], s)) * r; notes.push({ t0, t1: t0 + n[1] * r, midi: drum ? DRUM[n[2]] : n[2], vel: Math.max(1, Math.round(n[3] * 120)) }); } base += partSteps(s, p); }
