@@ -25,7 +25,7 @@ export default function PrivacyPage() {
 
         <h2>2. Micro, video và file nhạc</h2>
         <p>Khi bạn hát vào micro, chấm bài hay so với ca sĩ, âm thanh được phân tích ngay trong trình duyệt trên máy bạn. Web không gửi âm thanh, video hay file nhạc đi đâu.</p>
-        <p>Web chỉ ghi âm khi bạn tự bật công tắc Ghi âm. Bản ghi nằm trên thiết bị đang dùng, bạn nghe lại, tải về hoặc xóa từng bản ngay ở mục đó. Xóa dữ liệu trang web là mất hết bản ghi. Bạn có thể tắt quyền micro trong cài đặt trình duyệt bất cứ lúc nào.</p>
+        <p>Web chỉ ghi âm khi bạn tự bật công tắc Ghi âm, hoặc bấm nút thu trong Phòng thu. Bản ghi nằm trên thiết bị đang dùng, bạn nghe lại, tải về hoặc xóa từng bản ngay ở mục đó. Xóa dữ liệu trang web là mất hết bản ghi. Bạn có thể tắt quyền micro trong cài đặt trình duyệt bất cứ lúc nào.</p>
 
         <h2>3. Nếu bạn từng đăng nhập bằng Google</h2>
         <p>Từ 21/12/2026 đến khi bỏ đăng nhập, web có tùy chọn đồng bộ bằng tài khoản Google. Ai đã dùng thì tên, email, ảnh đại diện và kết quả luyện tập (không có âm thanh) còn nằm trên Firebase, máy chủ của Google ở nước ngoài. Web không gửi thêm gì lên đó nữa, và không dùng dữ liệu này vào việc nào khác ngoài trả lại cho bạn.</p>
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           <li><b>GitHub Pages:</b> nơi chứa web.</li>
           <li><b>Google Fonts:</b> tải font chữ.</li>
           <li><b>Hugging Face:</b> tải mô hình AI tách giọng (chỉ khi bạn dùng tính năng này, tải một lần).</li>
-          <li><b>jsDelivr:</b> tải bộ chuyển đổi định dạng âm thanh (chỉ khi tệp bạn chọn là định dạng trình duyệt không tự đọc được, ví dụ ghi âm Lossless của iPhone). Tệp của bạn vẫn được chuyển ngay trên máy, không gửi đi.</li>
+          <li><b>jsDelivr:</b> tải bộ chuyển đổi định dạng âm thanh (chỉ khi tệp bạn chọn là định dạng trình duyệt không tự đọc được, ví dụ ghi âm Lossless của iPhone, hoặc khi Phòng thu cần ghép tiếng vào video, nén M4A). Tệp của bạn vẫn được chuyển ngay trên máy, không gửi đi.</li>
           <li><b>Firebase (Google):</b> chỉ khi bạn từng đăng nhập, để tải kết quả cũ về hoặc xóa tài khoản.</li>
         </ul>
         <p>Như mọi trang web, các dịch vụ này có thể ghi nhận địa chỉ IP và loại trình duyệt khi tải tài nguyên, theo chính sách riêng của họ. Web không đặt cookie quảng cáo hay công cụ theo dõi nào.</p>

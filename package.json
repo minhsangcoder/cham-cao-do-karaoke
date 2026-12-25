@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:studio": "node --import ./test/ts-hook.mjs test/studio.test.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test:core": "node test/core.test.mjs",

@@ -1,12 +1,15 @@
-// Tách giọng ca sĩ (hoặc cả 4 lớp nhạc) bằng AI htdemucs trong Web Worker sepWorker.ts. Dùng ở So với ca sĩ và Phân tích bài hát.
+// Tách giọng ca sĩ (hoặc cả 4 lớp nhạc) bằng AI htdemucs trong Web Worker sepWorker.ts. Dùng ở So với ca sĩ, Phân tích bài hát và Phòng thu.
 import { decodeStereo, downsample } from './audio';
 
 export type Step = (text: string, p: number) => void;
 
 export interface Stems { vocals: Float32Array; drums: Float32Array; bass: Float32Array; other: Float32Array }
 
+/** restL, restR: bản gốc trừ giọng, stereo (chỉ có khi xin karaoke). */
+type Parts = Partial<Stems> & { restL?: Float32Array; restR?: Float32Array };
+
 /** Tách trong Web Worker. Trả về các lớp mono 44100 Hz (chỉ giọng nếu all = false). */
-function separate(left: Float32Array, right: Float32Array, onMsg: Step, all = false): Promise<Partial<Stems>> {
+export function separate(left: Float32Array, right: Float32Array, onMsg: Step, all = false, karaoke = false): Promise<Parts> {
   return new Promise((resolve, reject) => {
     const w = new Worker(new URL('./sepWorker.ts', import.meta.url), { type: 'module' });
     const qs = new URLSearchParams(location.search), q = qs.get('model');
@@ -19,7 +22,7 @@ function separate(left: Float32Array, right: Float32Array, onMsg: Step, all = fa
       else if (d.type === 'error') { w.terminate(); reject(new Error('Tách giọng lỗi: ' + d.msg)); }
     };
     w.onerror = e => { w.terminate(); reject(new Error('Tách giọng lỗi: ' + e.message)); };
-    w.postMessage({ left, right, modelUrl: q || undefined, cpu: qs.has('cpu'), all }, [left.buffer, right.buffer]);
+    w.postMessage({ left, right, modelUrl: q || undefined, cpu: qs.has('cpu'), all, karaoke }, [left.buffer, right.buffer]);
   });
 }
 

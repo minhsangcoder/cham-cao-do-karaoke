@@ -125,7 +125,7 @@ p { margin: 0; }
 button, .btn { font: 700 14px/1 var(--font); letter-spacing: 0.14px; border: 0; border-radius: var(--pill); padding: 12px 20px; min-height: 44px; cursor: pointer; background: var(--btn); color: var(--text); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 button:hover, .btn:hover { background: var(--btn-hover); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-primary:hover { background: #ff8366; }
+.btn-primary:hover, .btn-play:hover { background: #ff8366; }
 .btn-outline { background: transparent; box-shadow: inset 0 0 0 1px var(--border-light); }
 .btn-play { width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); flex: none; }
 :where(button, .btn) :where(svg) { width: 18px; height: 18px; flex: none; }

@@ -1,9 +1,10 @@
 // Ghi âm giọng hát, dùng ở mọi mục có bật micro: công tắc Ghi âm (đặt cạnh nút bật micro) và danh sách bản ghi của mục.
 import { useEffect, useState, type SyntheticEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { arm, CAN_RECORD, useRecorder } from '../lib/recorder';
 import { removeTake, useTakes, type Take } from '../lib/takes';
 import CardHead from './CardHead';
-import { IconDownload, IconTrash } from './Icons';
+import { IconDownload, IconMixer, IconTrash } from './Icons';
 import css from './Recorder.module.css';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -28,7 +29,7 @@ export function RecordToggle({ from }: { from: string }) {
   );
 }
 
-const EXT: Record<string, string> = { 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/ogg': 'ogg' };
+const EXT: Record<string, string> = { 'audio/mp4': 'm4a', 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav' };
 function fileName({ from, t, blob }: Take) {
   const d = new Date(t);
   return `ghi-am-${from}-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.${EXT[blob.type] ?? 'webm'}`;
@@ -51,6 +52,7 @@ function Row({ take }: { take: Take }) {
       <audio controls preload="metadata" src={take.url} onLoadedMetadata={fixLength} aria-label={`Bản ghi lúc ${when}`} />
       <div className={css.acts}>
         <a className="btn btn-outline" href={take.url} download={fileName(take)}><IconDownload />Tải về</a>
+        <Link className="btn btn-outline" to={`/phong-thu?ban=${take.id}`}><IconMixer />Chỉnh giọng</Link>
         <button type="button" className={`btn-outline ${sure ? 'danger' : ''}`} aria-label={sure ? 'Bấm lần nữa để xóa hẳn' : 'Xóa bản ghi'}
           onClick={async () => { if (!sure) setSure(true); else setErr(!await removeTake(take.id)); }}><IconTrash />{sure && 'Xóa hẳn?'}</button>
       </div>

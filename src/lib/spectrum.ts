@@ -1,4 +1,4 @@
-// Phổ âm thanh cho Phân tích bài hát: chroma (độ mạnh 12 nốt theo thời gian) và đường bao nhịp (onset).
+// Phổ âm thanh của bài nhạc (dùng ở Phân tích bài hát, Phòng thu): chroma (độ mạnh 12 nốt theo thời gian) và đường bao nhịp (onset).
 
 /** FFT tại chỗ, n là lũy thừa của 2. */
 export function fft(re: Float32Array, im: Float32Array) {
