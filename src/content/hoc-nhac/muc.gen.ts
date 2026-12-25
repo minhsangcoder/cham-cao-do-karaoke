@@ -171,9 +171,9 @@ export const HOC_NHAC_ITEMS = [
  {
   "id": "abletonanh",
   "num": 24,
-  "title": "Ableton từng bước bằng ảnh",
+  "title": "Ableton từng bước bằng hình",
   "group": "Ableton Live",
-  "summary": "Từ mở Ableton lần đầu đến master, làm theo 9 bước. Số trên ảnh khớp với chú thích bên dưới, bấm vào ảnh để phóng to."
+  "summary": "Từ mở Ableton lần đầu đến master, làm theo 9 bước. Số trên hình khớp với chú thích bên dưới, bấm vào hình để phóng to."
  },
  {
   "id": "hattheo",

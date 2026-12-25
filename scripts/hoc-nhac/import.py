@@ -5,8 +5,8 @@ Cách dùng (chạy từ thư mục gốc repo):
     python3 scripts/hoc-nhac/import.py duong/dan/index.html [thu-muc-hat-theo]
 
 Script làm 4 việc:
-  1. Tách ảnh và giọng hát mẫu đang nhúng base64 ra file riêng ở public/hoc-nhac/anh, giong
-     (trang nhẹ hơn ~4 MB, ảnh chỉ tải khi mở đúng bài).
+  1. Thay ảnh nhúng bằng hình tự vẽ (thay_hinh.py, hình do ve-hinh.mjs tạo), tách giọng hát mẫu
+     base64 ra file riêng ở public/hoc-nhac/giong (trang nhẹ hơn ~4 MB).
   2. Sửa câu chữ chỉ đúng khi mở file trên máy (thanh bên trái...), rồi đổi sang bản cho mọi người đọc:
      bỏ Thư viện video và các câu nhắc tới thư mục, tài liệu riêng (ban_cong_khai.py).
   3. Thêm chế độ nhúng: mở với ?muc=<id> thì chỉ hiện một mục, để trang React nhúng bằng iframe.
@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 from ban_cong_khai import ban_cong_khai
+from thay_hinh import doi_chu, doi_hinh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'hoc-nhac'
@@ -60,7 +61,6 @@ def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     src = Path(sys.argv[1]).read_text(encoding='utf-8')
-    (OUT / 'anh').mkdir(parents=True, exist_ok=True)
     (OUT / 'giong').mkdir(parents=True, exist_ok=True)
 
     # 1. Tách media nhúng trong các khối JSON: "key":{"src":"data:...;base64,..."
@@ -78,8 +78,7 @@ def main() -> None:
         body = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         src = src[:m.start(2)] + body + src[m.end(2):]
 
-    extract('data-frames', 'anh', 'jpg')
-    extract('data-docs', 'anh', 'jpg')
+    src = doi_hinh(src)  # ảnh nhúng trong web gốc là ảnh của người khác: dùng hình tự vẽ thay
     extract('data-voice', 'giong', 'mp3')
     if 'base64,' in src:
         sys.exit('Vẫn còn dữ liệu base64 chưa tách')
@@ -97,7 +96,7 @@ def main() -> None:
     src = replace_once(src, 'Giọng mẫu và Đô cố định/di động: chọn ở thanh bên trái.', 'Giọng mẫu và Đô cố định/di động: chọn ở đầu bài.')
     src = replace_once(src, 'Các file nằm trong thư mục <code>hat-theo</code> cạnh file trang này. Có thể chép sang điện thoại để luyện mọi lúc.',
                        'Mở toàn màn hình để hát theo, hoặc bấm ⋮ trên video để tải về điện thoại luyện mọi lúc.')
-    src = ban_cong_khai(src)
+    src = doi_chu(ban_cong_khai(src))
 
     # 3. Chế độ nhúng
     src = replace_once(src, '</body>', EMBED.read_text(encoding='utf-8') + '\n</body>')

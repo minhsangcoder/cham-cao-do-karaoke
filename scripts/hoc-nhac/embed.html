@@ -17,6 +17,12 @@ html.embed,html.embed body{overflow:hidden}
 /* iframe cao bằng cả bài nên ảnh phóng to phải nằm đúng phần đang nhìn thấy (top/height đặt lúc mở) */
 html.embed #lb{position:absolute;bottom:auto}
 html.embed #lb .shotwrap img{max-height:none}
+/* điện thoại: số đánh dấu nhỏ lại; hình phóng to rộng hơn màn hình, vuốt để xem hết */
+@media (max-width:600px){
+  html.embed main .callout{width:19px;height:19px;font-size:11px;line-height:19px}
+  html.embed #lb{justify-content:safe center;align-items:safe center;overflow:auto;padding:16px 8px}
+  html.embed #lb .shotwrap{flex:none}
+}
 html.embed .key{background:rgba(255,107,74,.08)}
 html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
 </style>
@@ -58,7 +64,8 @@ html.embed .vsel{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:
     lb.style.top=top+'px'; lb.style.height=vh+'px';
     // trang gốc tính cỡ ảnh theo chiều cao iframe (rất cao): tính lại theo màn hình thật sau khi ảnh mở
     setTimeout(()=>{ const w=lb.querySelector('.shotwrap'); if(!w) return; const ar=(+w.dataset.w)/(+w.dataset.h);
-      w.style.width=Math.min(window.innerWidth*0.96,1600,(vh-32)*ar)+'px'; },0);
+      const hep=window.innerWidth<=600; // điện thoại: cho hình rộng ít nhất 760px rồi vuốt ngang
+      w.style.width=(hep?Math.max(window.innerWidth*0.96,760):Math.min(window.innerWidth*0.96,1600,(vh-32)*ar))+'px'; lb.scrollTo(0,0); },0);
   },true);
   window.addEventListener('message',e=>{ if(e.origin!==location.origin||!e.data||e.data.type!=='hoc-nhac:show') return; show(e.data.id); });
   show(q.get('muc'));
