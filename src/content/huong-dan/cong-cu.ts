@@ -59,7 +59,7 @@ export const PHOI_NHAC: Guide = {
   id: 'phoi-nhac',
   intro: 'Tạo beat từ trống, bass, đàn, dàn dây và nhiều nhạc cụ khác. Web dựng sẵn cả bài, bạn sửa tới đâu nghe tới đó, xong thì hát lên hoặc tải về.',
   steps: [
-    'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat.',
+    'Bấm nút tròn ở Beat mẫu để nghe thử, bấm tên beat để mở ra sửa. Hoặc chọn thể loại, tông, tốc độ rồi bấm Dựng beat. Có sẵn câu hát trong đầu thì dùng Hát rồi tự phối beat.',
     'Bấm nút nghe. Lặp đoạn thì nghe đi nghe lại đoạn đang chọn, hợp để sửa. Cả bài thì chạy từ chỗ đang đứng tới hết.',
     'Bấm một đoạn ở thanh trên (Lời, Điệp khúc...) rồi bấm vào hợp âm muốn đổi. Bass, đàn và giai điệu tự chơi theo hợp âm mới.',
     'Ở thẻ Nhạc cụ, gạt công tắc để cho nhạc cụ vào hay ra khỏi đoạn, kéo thanh để to nhỏ.',
@@ -67,6 +67,15 @@ export const PHOI_NHAC: Guide = {
     'Bấm Hát lên beat này để sang Phòng thu với beat đã sẵn, hoặc tải M4A, WAV.',
   ],
   groups: [
+    { title: 'Hát rồi tự phối beat', items: [
+      ['Cách làm', 'Chọn thể loại, bấm nút micro rồi hát không cần nhạc. Hát xong bấm dừng, web nghe ra nốt, tông, tốc độ và mở luôn beat. Dùng bản đã ghi ở mục khác hoặc file có sẵn cũng được.'],
+      ['Hát sao cho dễ nghe ra', 'Chỗ yên tĩnh, đều nhịp, rõ chữ, từ 20 giây trở lên. Rap hoặc hát ngẫu hứng thì web dễ đoán sai nhịp hơn.'],
+      ['Gõ nhịp trong tai nghe', 'Nằm trong Tùy chọn thêm. Hát theo tiếng gõ thì tốc độ chắc chắn đúng. Tiếng gõ cao là phách đầu ô nhịp. Nên đeo tai nghe để tiếng gõ không lọt vào bản thu.'],
+      ['Tốc độ nghe được', 'Beat chạy nhanh hoặc chậm gấp đôi ý bạn thì chọn số khác.'],
+      ['Phách đầu', 'Trống và hợp âm vào lệch câu hát thì bấm Sớm hơn hoặc Trễ hơn, mỗi lần dời một phách.'],
+      ['Tông', 'Ở thẻ Bản hát của bạn: nói cho web biết bạn hát tông nào nếu hợp âm nghe chỏi. Muốn cả beat lẫn giọng lên hay xuống thì dùng nút Tông ở thanh phát.'],
+      ['Mix giọng với beat', 'Đưa giọng đã khớp nhịp cùng beat sang Phòng thu để đóng tune, mix và tải về.'],
+    ] },
     { title: 'Thanh phát', items: [
       ['BPM', 'Số phách trong một phút. Ballad khoảng 60 đến 80, V-pop khoảng 90 đến 120, trap khoảng 130 đến 150.'],
       ['Tông', 'Cả bài lên hay xuống nửa cung mỗi lần bấm. Hát bị với thì hạ xuống, hát bị trầm thì nâng lên.'],

@@ -40,6 +40,9 @@ export async function addTake(t: Stored): Promise<boolean> {
   try { await run('readwrite', s => s.put(t)); return true; } catch { return false; }
 }
 
+/** Tìm một bản ghi theo mã, kể cả khi trang chưa mở danh sách. */
+export async function findTake(id: string): Promise<Take | undefined> { loadAll(); await loading; return takes.find(t => t.id === id); }
+
 /** Xóa một bản ghi. Trả về false nếu chưa xóa được khỏi máy (bản ghi vẫn còn trong danh sách). */
 export async function removeTake(id: string): Promise<boolean> {
   try { await run('readwrite', s => s.delete(id)); } catch { if (await stillStored(id)) return false; }

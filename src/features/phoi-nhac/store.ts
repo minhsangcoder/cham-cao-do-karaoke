@@ -27,7 +27,7 @@ class Store {
   create(song: Song) { this.open(song); this.keep(true); }
   close() { this.stop(); this.keep(); this.set({ song: null }); }
   remove(id: string) { const list = this.state.list.filter(s => s.id !== id); this.set({ list }); save(KEYS.beat, list); }
-  private keep = (always = false) => { clearTimeout(this.timer); const { song, list } = this.state; if (!song || (!always && !this.past.length)) return; const next = [song, ...list.filter(s => s.id !== song.id)].slice(0, MAX); this.set({ list: next }); save(KEYS.beat, next); };
+  private keep = (always = false) => { clearTimeout(this.timer); const { song, list } = this.state; if (!song || (!always && !this.past.length && !list.some(s => s.id === song.id))) return; const next = [song, ...list.filter(s => s.id !== song.id)].slice(0, MAX); this.set({ list: next }); save(KEYS.beat, next); };
 
   /** Sửa bài. key: các lần sửa liền nhau cùng key (kéo một thanh trượt) gộp thành một bước hoàn tác. */
   edit(f: (s: Song) => Song, key = '') {

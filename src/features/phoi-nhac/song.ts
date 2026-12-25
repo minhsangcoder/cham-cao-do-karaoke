@@ -1,6 +1,7 @@
 // Kiểu dữ liệu của một bản phối và các phép sửa thuần (không đụng tới âm thanh hay giao diện).
 // Bài gồm các đoạn (parts), xếp thứ tự ở order. Một đoạn dùng lại nhiều lần thì sửa một chỗ là đổi hết.
 // Nốt không lưu trong bài: web tự dựng từ hợp âm + kiểu chơi + số biến thể (arrange.ts). Chỉ nốt người dùng sửa tay mới được lưu.
+import type { Sing } from './giong-hat/derive.ts';
 
 /** Hợp âm tính theo tông: r là số nửa cung từ chủ âm, q là loại ('' trưởng, 'm' thứ, 'm7'...), b là nốt trầm nếu khác gốc (C/E). */
 export interface Chord { r: number; q: string; b?: number }
@@ -22,6 +23,7 @@ export interface Song {
   spb: 16 | 12;          // số bước trong một ô nhịp: 16 là nhịp 4/4, 12 là mỗi phách chia ba (slow rock, 6/8)
   vinyl: number;         // tiếng đĩa than 0..100
   tracks: Track[]; parts: Part[]; order: string[];
+  sing?: Sing;           // bản hát mà beat này dựng theo (giong-hat/)
 }
 
 export const PART_NAME: Record<PartKind, string> = { intro: 'Mở đầu', verse: 'Lời', pre: 'Chuẩn bị', chorus: 'Điệp khúc', bridge: 'Cầu nối', outro: 'Kết' };

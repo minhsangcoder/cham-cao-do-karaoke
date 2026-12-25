@@ -3,10 +3,12 @@ import { useState } from 'react';
 import CardHead from '../../components/CardHead';
 import { IconPause, IconPlay, IconTrash } from '../../components/Icons';
 import More from '../../components/More';
+import { TakeList } from '../../components/Recorder';
 import Slider from '../../components/Slider';
 import { BEATS } from '../../content/phoi-nhac/beat-mau';
 import { PROGS, styleOf, STYLES } from '../../content/phoi-nhac/the-loai';
 import { buildSong } from './build';
+import HatCard from './giong-hat/HatCard';
 import { clock, keyName, shortKey } from './names';
 import css from './PhoiNhac.module.css';
 import { songSec } from './song';
@@ -65,5 +67,5 @@ function Mine() {
 
 export default function StartView() {
   const { err } = useBeat();
-  return <>{err && <p className="error" role="alert">{err}</p>}<Mine /><Samples /><Create /></>;
+  return <>{err && <p className="error" role="alert">{err}</p>}<HatCard /><Mine /><Samples /><Create /><TakeList from="phoi-nhac" /></>;
 }
