@@ -1,22 +1,20 @@
-// Bảng sửa một nhạc cụ: đổi tiếng, đổi kiểu chơi, đổi biến thể, sửa từng nốt, và các nút mix.
+// Bảng sửa một nhạc cụ: đổi tiếng, đổi kiểu chơi, đổi biến thể, sửa từng nốt, và các nút mix (ToneSliders).
 import { useState } from 'react';
-import More from '../../components/More';
 import { IconChevron } from '../../components/Icons';
-import Slider from '../../components/Slider';
 import { INSTRUMENTS, instOf } from '../../content/phoi-nhac/nhac-cu';
 import { PLAYS } from '../../content/phoi-nhac/kieu';
 import InstrumentPicker from './InstrumentPicker';
 import NoteBoard from './NoteBoard';
 import PlayPad from './PlayPad';
 import css from './PhoiNhac.module.css';
-import { dropTrack, editLane, editTrack, type Part, type Song, type Track } from './song';
+import { editLane, editTrack, type Part, type Song, type Track } from './song';
 import { useBeat } from './store';
+import ToneSliders from './ToneSliders';
 
 export default function TrackPanel({ song, part, t }: { song: Song; part: Part; t: Track }) {
   const { st, pro } = useBeat(), [stock, setStock] = useState(false), [pad, setPad] = useState(false), lane = part.tr[t.id] ?? { on: false, seed: 0 }, list = INSTRUMENTS.filter(i => i.kinds.includes(t.kind) && (!i.pro || i.id === t.inst)), groups = [...new Set(list.map(i => i.group))], play = lane.play ?? t.play;
   const ask = () => !lane.notes?.length || confirm('Các nốt bạn sửa tay trong đoạn này sẽ mất. Tiếp tục?');
   const remake = (c: Partial<typeof lane>) => { if (ask()) st.edit(s => editLane(s, part.id, t.id, { on: true, notes: undefined, ...c })); };
-  const bar = (label: string, k: 'pan' | 'rev' | 'echo' | 'tone' | 'duck', min = 0, show?: (v: number) => string) => <Slider label={label} value={t[k]} min={min} set={v => st.edit(s => editTrack(s, t.id, { [k]: v }), k + t.id)} show={show} />;
   return (
     <div className={`${css.panel} stack`}>
       <div className="fields2">
@@ -32,12 +30,7 @@ export default function TrackPanel({ song, part, t }: { song: Song; part: Part; 
       </div>
       {pad && <PlayPad song={song} t={t} />}
       <NoteBoard song={song} part={part} t={t} />
-      <More label="Chỉnh tiếng">
-        <div className={css.sliders}>
-          {bar('Trái, phải', 'pan', -100, v => (v === 0 ? 'Giữa' : v < 0 ? `Trái ${-v}` : `Phải ${v}`))}{bar('Vang', 'rev')}{bar('Nhại', 'echo')}{bar('Tối, sáng', 'tone')}{t.kind !== 'drum' && bar('Nhún theo trống cái', 'duck')}
-        </div>
-        <div><button type="button" className={`btn-outline danger`} disabled={!song.hand && song.tracks.length < 2} onClick={() => { st.set({ open: null }); st.edit(s => dropTrack(s, t.id)); }}>Bỏ nhạc cụ này khỏi bài</button></div>
-      </More>
+      <ToneSliders song={song} t={t} />
     </div>
   );
 }

@@ -7,7 +7,8 @@ import choiTay from './08-choi-tay';
 import docBangNot from './02-doc-bang-not';
 import dungBai from './09-dung-bai';
 import giaiDieu from './07-giai-dieu';
-import goRoi from './12-go-roi';
+import fileCuaBan from './12-file-cua-ban';
+import goRoi from './13-go-roi';
 import hopAm from './05-hop-am';
 import { HAND_BEAT_INFO } from './info';
 import lamQuen from './01-lam-quen';
@@ -17,5 +18,5 @@ import trongDauTien from './03-trong-dau-tien';
 export const HAND_BEAT: Course = {
   id: HAND_BEAT_INFO.id, title: HAND_BEAT_INFO.title, summary: HAND_BEAT_INFO.summary,
   intro: 'Khóa làm một beat từ trang trống tới khi tải về, dành cho người chưa biết gì.',
-  lessons: [lamQuen, docBangNot, trongDauTien, trongCoHon, hopAm, bass, giaiDieu, choiTay, dungBai, chinhTieng, baCongThuc, goRoi],
+  lessons: [lamQuen, docBangNot, trongDauTien, trongCoHon, hopAm, bass, giaiDieu, choiTay, dungBai, chinhTieng, baCongThuc, fileCuaBan, goRoi],
 };

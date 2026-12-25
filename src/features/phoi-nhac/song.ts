@@ -1,6 +1,7 @@
 // Kiểu dữ liệu của một bản phối và các phép sửa thuần (không đụng tới âm thanh hay giao diện).
 // Bài gồm các đoạn (parts), xếp thứ tự ở order. Một đoạn dùng lại nhiều lần thì sửa một chỗ là đổi hết.
 // Nốt không lưu trong bài: web tự dựng từ hợp âm + kiểu chơi + số biến thể (arrange.ts). Chỉ nốt người dùng sửa tay mới được lưu.
+import type { Clip } from './file-rieng/clip.ts';
 import type { Sing } from './giong-hat/derive.ts';
 
 /** Hợp âm tính theo tông: r là số nửa cung từ chủ âm, q là loại ('' trưởng, 'm' thứ, 'm7'...), b là nốt trầm nếu khác gốc (C/E). */
@@ -15,6 +16,7 @@ export interface Track {
   id: string; kind: Kind; inst: string; play: string;                    // inst: mã nhạc cụ, play: mã kiểu chơi
   vol: number; pan: number; rev: number; echo: number; tone: number; duck: number; // 0..100, riêng pan -100..100
   mute?: boolean; solo?: boolean;
+  clip?: Clip;           // có thì tiếng lấy từ file âm thanh của người dùng (file-rieng/), inst chỉ để giữ chỗ
 }
 export interface Lane { on: boolean; seed: number; play?: string; notes?: Note[] } // một nhạc cụ trong một đoạn. notes: có khi đã sửa tay
 export interface Part { id: string; kind: PartKind; bars: number; lv: Level; chords: (Chord | null)[]; tr: Record<string, Lane> } // chords: 2 ô mỗi ô nhịp, null là giữ hợp âm trước
@@ -71,10 +73,10 @@ export function setBars(s: Song, id: string, bars: number): Song {
   });
 }
 
-/** Đổi tông: hợp âm tự đi theo vì tính theo chủ âm, chỉ cần dời nốt đã sửa tay (theo đường gần nhất). */
+/** Đổi tông: hợp âm tự đi theo vì tính theo chủ âm, chỉ cần dời nốt đã sửa tay (theo đường gần nhất). Trống và tiếng gõ từ file thì giữ nguyên. */
 export function setKey(s: Song, key: number): Song {
   const d = ((key - s.key + 18) % 12) - 6; if (!d) return s;
-  const drum = new Set(s.tracks.filter(t => t.kind === 'drum').map(t => t.id));
+  const drum = new Set(s.tracks.filter(t => t.kind === 'drum' || t.clip?.full).map(t => t.id));
   return { ...s, key, parts: s.parts.map(p => ({ ...p, tr: Object.fromEntries(Object.entries(p.tr).map(([k, l]) => [k, l.notes && !drum.has(k) ? { ...l, notes: l.notes.map(n => { const c = [...n] as Note; c[2] += d; return c; }) } : l])) })) };
 }
 

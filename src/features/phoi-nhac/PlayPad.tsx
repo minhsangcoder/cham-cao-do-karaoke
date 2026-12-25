@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { chordName, inKey, voicing } from './chords';
 import { noteLabel } from './draw';
+import { BASE } from './file-rieng/clip';
 import { scaleFrom } from './hand';
 import css from './PlayPad.module.css';
 import { LANE_NAME, LANES, type Song, type Track } from './song';
@@ -15,6 +16,7 @@ export default function PlayPad({ song, t }: { song: Song; t: Track }) {
   const { st, rec, metro } = useBeat(), [oct, setOct] = useState(0);
   const pads: Pad[] = t.kind === 'drum' ? DRUMS.map(l => ({ label: LANE_NAME[LANES[l]], notes: [l] }))
     : t.kind === 'chord' ? inKey(song.minor).map(c => ({ label: chordName(c, song.key, song.minor), notes: voicing(c, song.key, 62 + oct * 12) }))
+      : t.clip ? [{ label: 'Gốc', notes: [BASE] }, ...scaleFrom(song, BASE + oct * 12, 9).map(m => ({ label: noteLabel(m, song), notes: [m] }))]
       : scaleFrom(song, (t.kind === 'bass' ? 34 : 69) + oct * 12, 10).map(m => ({ label: noteLabel(m, song), notes: [m] }));
   const { down, up, lit } = usePads(song, t, pads.map(p => p.notes));
   return (

@@ -2,6 +2,8 @@
 // Cách tính (độ mạnh, nhả nốt, trượt, lặp để ngân) phải giống Mixer.play thì file xuất ra mới giống lúc nghe.
 import { instOf } from '../../content/phoi-nhac/nhac-cu.ts';
 import { notesOf } from './arrange.ts';
+import { loopOf, sampleHit } from './file-rieng/bank.ts';
+import { pieces } from './file-rieng/clip.ts';
 import { LANES, partSteps, songParts, stepSec, swung, type Song, type Track } from './song.ts';
 import { findDrum, findHit, type Hit } from './sounds.ts';
 
@@ -15,8 +17,8 @@ export function cues(s: Song, t: Track): Cue[] {
   const r = stepSec(s), out: Cue[] = [], drum = t.kind === 'drum'; let base = 0;
   for (const p of songParts(s)) {
     for (const n of notesOf(s, p, t)) {
-      const hit = drum ? findDrum(t.inst, n[2]) : findHit(t.inst, n[2]); if (!hit) continue; const lane = drum ? LANES[n[2]] : '';
-      out.push({ at: (base + swung(n[0], s)) * r, dur: n[1] * r, hit, loud: loudness(n[3]), rate: drum ? 1 : 2 ** ((n[2] - (hit.k as number)) / 12), slide: n[4] ?? 0, pan: SIDE[lane] ?? 0, lane, stop: Infinity });
+      const hit = t.clip ? sampleHit(t.clip) : drum ? findDrum(t.inst, n[2]) : findHit(t.inst, n[2]); if (!hit) continue; const lane = drum ? LANES[n[2]] : '', rate = drum ? 1 : 2 ** ((n[2] - (hit.k as number)) / 12);
+      out.push({ at: (base + swung(n[0], s)) * r, dur: t.clip?.full ? hit.len / rate : n[1] * r, hit, loud: loudness(n[3]), rate, slide: n[4] ?? 0, pan: SIDE[lane] ?? 0, lane, stop: Infinity });
     }
     base += partSteps(s, p);
   }
@@ -41,4 +43,14 @@ export function mixStem(list: Cue[], t: Track, from: number, n: number, sr: numb
     }
   }
   return drum ? [L, R] : [L];
+}
+
+/** Dải hai kênh của một file lặp trong đoạn [from, from + n / sr) giây. Cách nối phải giống Mixer.loop. */
+export function loopStem(s: Song, t: Track, from: number, n: number, sr: number): Float32Array[] {
+  const out = [new Float32Array(n), new Float32Array(n)], buf = loopOf(s, t); if (!buf) return out; const r = stepSec(s), seam = Math.round(0.004 * sr);
+  for (const p of pieces(s, t, 'bai', 0)) {
+    const a = Math.round((p.t * r - from) * sr), skip = Math.round(p.skip * r * sr), len = Math.min(Math.round(p.d * r * sr), buf.length - skip), end = len + (p.more ? seam : 0); if (a + end <= 0 || a >= n) continue;
+    out.forEach((o, c) => { const x = buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)); for (let i = Math.max(0, -a); i < end && a + i < n; i++) o[a + i] += (x[skip + i] ?? 0) * (skip && i < seam ? i / seam : 1) * (i >= len ? 1 - (i - len) / seam : 1); });
+  }
+  return out;
 }

@@ -4,15 +4,19 @@ import { timeOf } from './beat.ts';
 import type { Sing } from './derive.ts';
 
 /** Đọc x nhanh hơn r lần (nội suy bậc ba): cao độ lên r lần, ngắn lại r lần. */
-function speed(x: Float32Array, r: number): Float32Array {
+export function speed(x: Float32Array, r: number): Float32Array {
   if (Math.abs(r - 1) < 1e-4) return x; const n = Math.floor((x.length - 3) / r), o = new Float32Array(Math.max(0, n));
   for (let i = 0; i < n; i++) { const p = i * r + 1, k = Math.floor(p), f = p - k, a = x[k - 1], b = x[k], c = x[k + 1], d = x[k + 2]; o[i] = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))); }
   return o;
 }
 
+const hopOf = (sr: number) => Math.round(sr * 0.016);
 /** Chép x sang thời gian mới. where(giây ra) = giây trong x. Chỉ nối lại khi lệch quá 9 ms, còn lại chép nguyên nên tiếng không bị rè. */
-export function stretch(x: Float32Array, sr: number, total: number, where: (t: number) => number): Float32Array {
-  const H = Math.round(sr * 0.016), W = H * 2, R = Math.round(sr * 0.008), out = new Float32Array(total + W), win = Float32Array.from({ length: W }, (_, i) => 0.5 - 0.5 * Math.cos(Math.PI * 2 * (i + 0.5) / W)); let at = -1e9;
+export const stretch = (x: Float32Array, sr: number, total: number, where: (t: number) => number) => lay(x, sr, total, cutPlan(x, sr, total, where));
+
+/** Mỗi khung 16 ms của bản mới lấy từ mẫu thứ mấy của x. Tiếng hai kênh thì dùng chung một bản này để không lệch trái phải. */
+export function cutPlan(x: Float32Array, sr: number, total: number, where: (t: number) => number): number[] {
+  const H = hopOf(sr), W = H * 2, R = Math.round(sr * 0.008), plan: number[] = []; let at = -1e9;
   for (let o = 0; o < total; o += H) {
     const want = Math.round(where(o / sr) * sr); let pos = at + H;
     if (Math.abs(want - pos) > R * 1.1) {
@@ -21,8 +25,13 @@ export function stretch(x: Float32Array, sr: number, total: number, where: (t: n
         let best = -Infinity; for (let d = -R; d <= R; d += 4) { const p = want + d; if (p < 0 || p + W >= x.length) continue; let s = 0, e = 1e-6; for (let i = 0; i < W; i += 4) { s += x[p + i] * x[next + i]; e += x[p + i] * x[p + i]; } const c = s / Math.sqrt(e); if (c > best) { best = c; pos = p; } }
       }
     }
-    at = pos; if (pos < 0 || pos + W >= x.length) continue; for (let i = 0; i < W; i++) out[o + i] += x[pos + i] * win[i];
+    at = pos; plan.push(pos);
   }
+  return plan;
+}
+export function lay(x: Float32Array, sr: number, total: number, plan: number[]): Float32Array {
+  const H = hopOf(sr), W = H * 2, out = new Float32Array(total + W), win = Float32Array.from({ length: W }, (_, i) => 0.5 - 0.5 * Math.cos(Math.PI * 2 * (i + 0.5) / W));
+  plan.forEach((pos, k) => { if (pos >= 0 && pos + W < x.length) for (let i = 0, o = k * H; i < W; i++) out[o + i] += x[pos + i] * win[i]; });
   return out.subarray(0, total);
 }
 

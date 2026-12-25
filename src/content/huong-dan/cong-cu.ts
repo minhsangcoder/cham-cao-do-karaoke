@@ -77,6 +77,15 @@ export const PHOI_NHAC: Guide = {
       ['Sắp xếp bài', 'Mỗi cột một đoạn, mỗi hàng một nhạc cụ, bấm ô để bật tắt. Chép thành đoạn mới là bản riêng, sửa không ảnh hưởng đoạn cũ.'],
       ['Đổi hợp âm', 'Nốt bạn tự đặt thì đứng yên khi đổi hợp âm. Dời lại vào hàng cam nhạt cho khỏi chỏi.'],
     ] },
+    { title: 'File của bạn', items: [
+      ['Thêm vào beat', 'Ở thẻ Nhạc cụ bấm Thêm nhạc cụ, rồi + File của bạn. Nhận file âm thanh, video và các bản đã ghi trên web, dài tối đa 5 phút. File chỉ nằm trên máy bạn.'],
+      ['Lặp theo nhịp', 'Cho vòng lặp và bản thu dài. File ngắn thì lặp lại ở mỗi đoạn, file dài hơn đoạn thì chạy nối tiếp qua các đoạn liền nhau.'],
+      ['Kéo cho khớp tốc độ bài', 'Giữ cao độ, chỉ đổi nhanh chậm. Nghe nhanh gấp đôi thì tăng số ô nhịp, chậm quá thì giảm. Biết tốc độ gốc thì gõ thẳng vào.'],
+      ['Dò tốc độ', 'Web nghe file rồi tìm BPM và phách đầu. Đúng với nhạc có nhịp rõ, dễ sai với bản thu tự do.'],
+      ['Đặt từng tiếng', 'Cho tiếng ngắn như vỗ tay, búng tay. Đặt nốt ở hàng Gốc là phát đúng tiếng thật. Ngân hết tiếng: phát trọn file dù nốt ngắn.'],
+      ['Cao độ', 'Nâng hạ riêng file này. Trong khoảng 3 nửa cung thì tiếng còn tự nhiên. Đổi Tông của bài không làm đổi vòng lặp.'],
+      ['Bắt đầu từ, Kết thúc ở', 'Phần cam là phần giữ lại. Cắt sát tiếng đầu tiên thì vòng lặp mới vào đúng nhịp.'],
+    ] },
     { title: 'Hát rồi tự phối beat', items: [
       ['Cách làm', 'Chọn thể loại, bấm nút micro rồi hát không cần nhạc. Hát xong bấm dừng, web nghe ra nốt, tông, tốc độ và mở luôn beat. Dùng bản đã ghi ở mục khác hoặc file có sẵn cũng được.'],
       ['Hát sao cho dễ nghe ra', 'Chỗ yên tĩnh, đều nhịp, rõ chữ, từ 20 giây trở lên. Rap hoặc hát ngẫu hứng thì web dễ đoán sai nhịp hơn.'],

@@ -25,6 +25,8 @@ const BASIC: Instrument[] = [
   i('pad', 'Pad ấm', 'Điện tử', HL, 0.7, 0.7, 89, false), i('supersaw', 'Supersaw', 'Điện tử', HL, 1.03, 0.15, 81, false), i('pluck', 'Pluck', 'Điện tử', HL, 1.05, 0.25, 90, false), i('lead', 'Lead điện tử', 'Điện tử', HL, 0.4, 0.1, 80, false), i('chuong-fm', 'Chuông điện tử', 'Điện tử', HL, 0.67, 0.8, 98, false),
 ];
 export const INSTRUMENTS: Instrument[] = [...BASIC, ...Object.entries(PRO).flatMap(([group, rows]) => rows.map(([id, name, gain, rel, program, kinds]): Instrument => ({ id, name, group, kinds, gain, rel, program, file: true, pro: true })))];
-const BY_ID = new Map(INSTRUMENTS.map(i => [i.id, i]));
+/** Giữ chỗ cho lớp lấy tiếng từ file của người dùng (features/phoi-nhac/file-rieng/), không hiện trong danh sách chọn. */
+export const FILE_INST = i('file-rieng', 'File của bạn', 'File', [], 1, 0.02, 0, false);
+const BY_ID = new Map([...INSTRUMENTS, FILE_INST].map(i => [i.id, i]));
 export const instOf = (id: string) => BY_ID.get(id) ?? INSTRUMENTS[0];
 export const KIND_NAME: Record<Kind, string> = { drum: 'Trống', bass: 'Bass', chord: 'Hợp âm', lead: 'Giai điệu' };

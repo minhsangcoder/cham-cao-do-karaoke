@@ -1,8 +1,8 @@
 // Thẻ "Sắp xếp bài": bảng nhìn cả bài, mỗi hàng một nhạc cụ, mỗi cột một đoạn. Bấm ô để cho nhạc cụ vào hay ra khỏi đoạn.
 import { Fragment, type CSSProperties } from 'react';
 import CardHead from '../../components/CardHead';
-import { instOf } from '../../content/phoi-nhac/nhac-cu';
 import { notesOf } from './arrange';
+import { isLoop, trackName } from './file-rieng/clip';
 import { addPart } from './hand';
 import css from './SongMap.module.css';
 import { editLane, PART_NAME, repeatPart, songParts } from './song';
@@ -20,10 +20,10 @@ export default function SongMap() {
       <div className={css.box}><div className={css.map} style={{ '--n': parts.length } as CSSProperties}>
         <span />
         {parts.map((p, i) => <button key={i} type="button" className={css.part} aria-pressed={i === at} onClick={() => st.pick(i)}><b>{PART_NAME[p.kind]}</b><small>{p.bars} ô</small></button>)}
-        {song.tracks.map(t => { const name = instOf(t.inst).name; return (
+        {song.tracks.map(t => { const name = trackName(t); return (
           <Fragment key={t.id}>
             <span className={css.name}>{name}</span>
-            {parts.map((p, i) => { const on = !!p.tr[t.id]?.on; return <button key={i} type="button" className={css.cell} aria-pressed={on} data-empty={on && !notesOf(song, p, t).length} aria-label={`${name} trong đoạn ${i + 1}, ${PART_NAME[p.kind]}`} onClick={() => st.edit(s => editLane(s, p.id, t.id, { on: !on }))} />; })}
+            {parts.map((p, i) => { const on = !!p.tr[t.id]?.on; return <button key={i} type="button" className={css.cell} aria-pressed={on} data-empty={on && !isLoop(t) && !notesOf(song, p, t).length} aria-label={`${name} trong đoạn ${i + 1}, ${PART_NAME[p.kind]}`} onClick={() => st.edit(s => editLane(s, p.id, t.id, { on: !on }))} />; })}
           </Fragment>
         ); })}
       </div></div>

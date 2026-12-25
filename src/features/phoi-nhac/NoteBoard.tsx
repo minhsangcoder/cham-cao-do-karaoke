@@ -76,7 +76,7 @@ export default function NoteBoard({ song, part, t }: { song: Song; part: Part; t
         <p><b>{noteLabel(cur[2], song)}</b> <span className="small muted">ô {Math.floor(cur[0] / song.spb) + 1}, phách {Math.floor(cur[0] % song.spb / beat) + 1}</span></p>
         <button type="button" onClick={() => tweak(n => (n[2]++, n))}>Cao hơn</button><button type="button" onClick={() => tweak(n => (n[2]--, n))}>Thấp hơn</button><button type="button" onClick={() => tweak(n => (n[1] = n[1] < 2 ? n[1] + 1 : n[1] + 2, n))}>Dài thêm</button><button type="button" onClick={() => tweak(n => (n[1] = n[1] <= 2 ? n[1] - 1 : n[1] - 2, n))}>Ngắn bớt</button><button type="button" onClick={() => tweak(n => (n[3] += 0.12, n))}>Mạnh hơn</button><button type="button" onClick={() => tweak(n => (n[3] -= 0.12, n))}>Nhẹ hơn</button>
         {whole && <button type="button" onClick={() => { st.notes(t, all => all.filter(n => n[0] !== cur[0])); setSel(null); }}>Xóa cả hợp âm</button>}<button type="button" className={css.icon} aria-label="Xóa nốt" onClick={() => change(cur, null)}><IconTrash /></button>
-      </> : <p className="small muted">Ô màu cam nhạt là nốt thuộc hợp âm, đặt vào đó là thuận tai.</p>}</div>}
+      </> : <p className="small muted">{t.clip ? 'Hàng Gốc phát file đúng độ cao thật. Lên trên là cao hơn, xuống dưới là trầm hơn.' : 'Ô màu cam nhạt là nốt thuộc hợp âm, đặt vào đó là thuận tai.'}</p>}</div>}
     </div>
   );
 }

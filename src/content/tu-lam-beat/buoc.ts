@@ -8,8 +8,8 @@ import { editLane, editPart, LANES, movePart, repeatPart, songParts, type Kind, 
 export interface Step { id: string; lesson: string; title: string; how: string; kind?: Kind; want?: Note[]; check?: (s: Song) => boolean; make?: (s: Song) => Song; close?: boolean; at?: 'pn-bang' | 'pn-sap-xep' | 'pn-doan' | 'pn-xuat' }
 
 const hits = (lane: LaneId, at: number[], v = 0.84): Note[] => at.map(t => [t, 1, LANES.indexOf(lane), v]);
-const has = (kind: Kind) => (s: Song) => s.tracks.some(t => t.kind === kind), add = (kind: Kind) => (s: Song) => (has(kind)(s) ? s : addTrack(s, s.parts[0].id, kind, true));
-const idOf = (s: Song, kind: Kind) => s.tracks.find(t => t.kind === kind)?.id ?? '', plays = (s: Song, p: Part | undefined, kind: Kind) => !!p?.tr[idOf(s, kind)]?.on;
+const has = (kind: Kind) => (s: Song) => s.tracks.some(t => t.kind === kind && !t.clip), add = (kind: Kind) => (s: Song) => (has(kind)(s) ? s : addTrack(s, s.parts[0].id, kind, true));
+const idOf = (s: Song, kind: Kind) => s.tracks.find(t => t.kind === kind && !t.clip)?.id ?? '', plays = (s: Song, p: Part | undefined, kind: Kind) => !!p?.tr[idOf(s, kind)]?.on;
 const off = (s: Song, p: Part, kinds: Kind[]) => kinds.reduce((x, k) => (idOf(x, k) ? editLane(x, p.id, idOf(x, k), { on: false }) : x), s);
 
 const EVEN = [0, 2, 4, 6, 8, 10, 12, 14], KICK = [0, 8, 10], SNARE = [4, 12], BARS = [0, 16, 32, 48];

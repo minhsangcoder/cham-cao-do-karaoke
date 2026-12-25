@@ -124,7 +124,7 @@ const MID: Record<string, number> = { 'dan-tranh': 67, 'hop-nhac': 76, chuong: 7
 const cache = new WeakMap<Part, Map<string, Note[]>>();
 /** Nốt của một nhạc cụ trong một đoạn, theo thứ tự thời gian. Đã sửa tay thì lấy bản sửa. */
 export function notesOf(s: Song, p: Part, t: Track): Note[] {
-  const lane = p.tr[t.id]; if (!lane?.on) return []; if (lane.notes) return lane.notes;
+  const lane = p.tr[t.id]; if (!lane?.on || (t.clip && t.clip.mode === 'lap')) return []; if (lane.notes) return lane.notes; if (t.clip) return [];
   const play = lane.play ?? t.play, k = [t.id, t.kind, t.inst, play, s.key, s.minor, s.spb].join('|'); let m = cache.get(p); if (!m) cache.set(p, m = new Map());
   const old = m.get(k); if (old) return old;
   const rnd = random(`${t.id}|${p.id}|${lane.seed}`);

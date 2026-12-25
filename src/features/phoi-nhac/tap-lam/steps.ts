@@ -15,12 +15,12 @@ const moved = (s: Song, step: Step): Note[] => {
 };
 const fits = (kind: Track['kind'], a: Note, w: Note) => (kind === 'drum' ? a[2] === w[2] && Math.floor(a[0]) === w[0] : mod(a[2] - w[2]) === 0 && Math.abs(a[0] - w[0]) < 0.5);
 const left = (s: Song, step: Step): Note[] => {
-  const t = s.tracks.find(x => x.kind === step.kind), have = t ? notesOf(s, s.parts[0], t) : []; return moved(s, step).filter(w => !have.some(n => fits(step.kind!, n, w)));
+  const t = s.tracks.find(x => x.kind === step.kind && !x.clip), have = t ? notesOf(s, s.parts[0], t) : []; return moved(s, step).filter(w => !have.some(n => fits(step.kind!, n, w)));
 };
 
 /** Mọi nốt mà bước đang làm cần có trên bảng đang mở. Chỉ tính cho đoạn đầu tiên của bài tập. */
 export function goal(s: Song, p: Part, t: Track): Note[] {
-  const step = stepOf(s.guide); if (!step?.want || step.kind !== t.kind || p.id !== s.parts[0].id || s.tracks.find(x => x.kind === t.kind)?.id !== t.id) return [];
+  const step = stepOf(s.guide); if (!step?.want || step.kind !== t.kind || p.id !== s.parts[0].id || s.tracks.find(x => x.kind === t.kind && !x.clip)?.id !== t.id) return [];
   return moved(s, step);
 }
 
@@ -36,7 +36,7 @@ export const isDone = (s: Song, step: Step) => { const [a, b] = progress(s, step
 /** Làm hộ một bước. */
 export function apply(s: Song, step: Step): Song {
   if (step.make) return step.make(s); if (!step.want) return s;
-  const own = s.tracks.some(t => t.kind === step.kind) ? s : addTrack(s, s.parts[0].id, step.kind!, true), t = own.tracks.find(x => x.kind === step.kind)!, p = own.parts[0];
+  const own = s.tracks.some(t => t.kind === step.kind && !t.clip) ? s : addTrack(s, s.parts[0].id, step.kind!, true), t = own.tracks.find(x => x.kind === step.kind && !x.clip)!, p = own.parts[0];
   return editLane(own, p.id, t.id, { on: true, notes: [...notesOf(own, p, t), ...left(own, step)].sort((a, b) => a[0] - b[0]) });
 }
 
@@ -53,5 +53,5 @@ export function startGuide(st: ReturnType<typeof beatStore>, id: string, fresh =
 }
 /** Mở sẵn đúng đoạn và đúng bảng nhạc cụ mà bước này cần. */
 export function show(st: ReturnType<typeof beatStore>, step: Step) {
-  const s = st.state.song; if (!s) return; if (step.want) { const at = s.order.indexOf(s.parts[0].id); if (at >= 0 && at !== st.state.at) st.pick(at); st.set({ open: s.tracks.find(t => t.kind === step.kind)?.id ?? null }); } else if (step.close) st.set({ open: null });
+  const s = st.state.song; if (!s) return; if (step.want) { const at = s.order.indexOf(s.parts[0].id); if (at >= 0 && at !== st.state.at) st.pick(at); st.set({ open: s.tracks.find(t => t.kind === step.kind && !t.clip)?.id ?? null }); } else if (step.close) st.set({ open: null });
 }

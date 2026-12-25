@@ -26,7 +26,7 @@ export function addTrack(s: Song, part: string, kind: Kind, own: boolean, id = n
 /** Thêm một đoạn trống ngay sau vị trí `at`, giữ hợp âm của đoạn đó. */
 export function addPart(s: Song, at: number): Song {
   const p = s.parts.find(x => x.id === s.order[at]); if (!p) return s; const id = newId();
-  return { ...s, parts: [...s.parts, { ...p, id, tr: Object.fromEntries(s.tracks.map(t => [t.id, s.hand ? empty(true) : { on: false, seed: 0 }])) }], order: s.order.toSpliced(at + 1, 0, id) };
+  return { ...s, parts: [...s.parts, { ...p, id, tr: Object.fromEntries(s.tracks.map(t => [t.id, s.hand && t.clip?.mode !== 'lap' ? empty(true) : { on: false, seed: 0 }])) }], order: s.order.toSpliced(at + 1, 0, id) };
 }
 
 /** Lấy nốt trong `len` bước đầu, lặp cho tới hết đoạn. */

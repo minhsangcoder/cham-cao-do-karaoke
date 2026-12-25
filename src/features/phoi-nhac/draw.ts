@@ -2,6 +2,7 @@
 import { fitCanvas } from '../../lib/canvas';
 import { chordSpans } from './arrange.ts';
 import { chordName, mod, namesIn, tones } from './chords.ts';
+import { BASE } from './file-rieng/clip.ts';
 import { LANE_NAME, LANES, partSteps, type Note, type Part, type Song, type Track } from './song.ts';
 
 const ACC = '#ff6b4a', TXT = '#b3b3b3';
@@ -17,16 +18,16 @@ export function drawMini(cv: HTMLCanvasElement, s: Song, p: Part, t: Track, note
 }
 
 export const GUT = 78, TOP = 22; // cột tên bên trái và hàng số ô nhịp phía trên
-/** Bố cục bảng nốt: rows là các hàng từ trên xuống (số tiếng trống hoặc cao độ), rowH và cell là cỡ một ô. */
-export interface Board { rows: number[]; rowH: number; cell: number; drum: boolean }
+/** Bố cục bảng nốt: rows là các hàng từ trên xuống (số tiếng trống hoặc cao độ), rowH và cell là cỡ một ô. base: hàng phát nguyên độ cao của file riêng. */
+export interface Board { rows: number[]; rowH: number; cell: number; drum: boolean; base?: number }
 /** Khoảng cao độ hiện trên bảng: ôm các nốt đang có, chừa thêm vài hàng để viết. */
 export function rangeOf(t: Track, notes: Note[]): [number, number] {
-  const mid = t.kind === 'bass' ? 38 : 66, ms = notes.map(n => n[2]); return [Math.max(21, Math.min(mid - 5, ...ms) - 4), Math.min(108, Math.max(mid + 7, ...ms) + 4)];
+  if (t.clip) return [BASE - 7, BASE + 7]; const mid = t.kind === 'bass' ? 38 : 66, ms = notes.map(n => n[2]); return [Math.max(21, Math.min(mid - 5, ...ms) - 4), Math.min(108, Math.max(mid + 7, ...ms) + 4)];
 }
 export function boardOf(t: Track, notes: Note[], extra: number[], cell: number, [a, z]: [number, number]): Board {
   if (t.kind === 'drum') { const base = [0, 1, 3, 4, 5], use = new Set([...base, ...extra, ...notes.map(n => n[2])]); return { rows: [...use].sort((a, b) => a - b), rowH: 30, cell, drum: true }; }
   const ms = notes.map(n => n[2]), lo = Math.min(a, ...ms), hi = Math.max(z, ...ms);
-  return { rows: Array.from({ length: hi - lo + 1 }, (_, i) => hi - i), rowH: 16, cell, drum: false };
+  return { rows: Array.from({ length: hi - lo + 1 }, (_, i) => hi - i), rowH: 16, cell, drum: false, ...(t.clip ? { base: BASE } : {}) };
 }
 export const boardHeight = (b: Board) => TOP + b.rows.length * b.rowH;
 
@@ -49,5 +50,5 @@ export function drawBoard(cv: HTMLCanvasElement, s: Song, p: Part, b: Board, not
   for (let q = 0; q < p.bars; q++) if (X(q * s.spb) > GUT - 30) g.fillText(String(q + 1), X(q * s.spb) + 5, TOP / 2);
   g.fillStyle = ACC; for (const [a, , c] of spans) if (X(a) > GUT - 40) g.fillText(chordName(c, s.key, s.minor), X(a) + 24, TOP / 2);
   g.fillStyle = '#181818'; g.fillRect(0, 0, GUT, H); g.font = `600 ${b.drum ? 11 : 10}px "Be Vietnam Pro", sans-serif`;
-  b.rows.forEach((r, i) => { g.fillStyle = !b.drum && mod(r - s.key) === 0 ? ACC : TXT; if (b.drum || scale.includes(mod(r - s.key))) g.fillText(b.drum ? LANE_NAME[LANES[r]] : noteLabel(r, s), 6, y(i) + b.rowH / 2, GUT - 10); });
+  b.rows.forEach((r, i) => { g.fillStyle = (b.base != null ? r === b.base : !b.drum && mod(r - s.key) === 0) ? ACC : TXT; if (r === b.base) g.fillText('Gốc', 6, y(i) + b.rowH / 2); else if (b.drum || scale.includes(mod(r - s.key))) g.fillText(b.drum ? LANE_NAME[LANES[r]] : noteLabel(r, s), 6, y(i) + b.rowH / 2, GUT - 10); });
 }

@@ -68,6 +68,8 @@
 /* Nhạc cụ */
 .adding { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px; border-radius: var(--r-card); background: var(--well); }
 .adding :global(.seg) { background: var(--card); }
+.adding [hidden] { display: none; }
+.addFile { flex: 1 1 100%; }
 .track { border-radius: var(--r-card); background: var(--card); }
 .trackRow { display: grid; grid-template-columns: auto minmax(120px, 170px) minmax(0, 1fr) auto 110px auto; gap: 10px; align-items: center; padding: 6px 6px 6px 12px; }
 .trackName { display: grid; justify-items: start; justify-content: start; gap: 4px; padding: 6px; border-radius: var(--r-sm); background: transparent; text-align: left; }

@@ -1,4 +1,4 @@
-// Tự làm beat bài 12: bảng gỡ rối, từ điển nhỏ và lịch luyện 14 ngày.
+// Tự làm beat bài 13: bảng gỡ rối, từ điển nhỏ và lịch luyện 14 ngày.
 import type { Lesson } from '../lam-beat/types';
 import { chon } from '../nhac-cu/tao';
 
@@ -15,6 +15,7 @@ Bấm nút **S** cạnh từng nhạc cụ để nghe riêng. Nghe riêng thấy
       ['Phần trầm lùng bùng', 'Bass và trống cái không cùng ô lưới, hoặc bass có vang', 'Cho bass rơi trúng trống cái, kéo Vang của bass về 0'],
       ['Cứng như máy', 'Mọi tiếng gõ mạnh bằng nhau', 'Đổi một nửa số chập sang Nhẹ, thêm chút Đung đưa'],
       ['Rối, mệt tai', 'Quá nhiều lớp cùng chơi', 'Tắt bớt từng nhạc cụ, cái nào tắt mà không tiếc thì bỏ'],
+      ['File của bạn chạy lệch với trống', 'Đầu file còn im lặng, hoặc khai sai số ô nhịp', 'Xem lại bài Đưa file của bạn vào beat'],
       ['Mỏng, trống trải', 'Thiếu bass hoặc thiếu lớp nền', 'Thêm bass, hoặc thêm Pad ấm giữ hợp âm thật nhỏ'],
       ['Chán sau 30 giây', 'Mọi đoạn giống nhau', 'Bớt nhạc cụ ở Lời, thêm dồn trống, tách riêng điệp khúc cuối'],
       ['Điệp khúc không bùng lên', 'Lời đã quá đầy', 'Bớt ở Lời chứ đừng thêm ở Điệp khúc'],
@@ -29,7 +30,7 @@ Những từ này gặp ở mọi video dạy làm beat.` },
       ['Beat, bản phối', 'Phần nhạc không có giọng hát'], ['Loop', 'Vòng lặp, một đoạn ngắn phát đi phát lại'], ['Kick, snare, hi-hat', 'Trống cái, trống lẫy, chập'], ['808', 'Bass trầm ngân dài, lấy tên từ máy trống Roland TR-808'],
       ['Bar', 'Ô nhịp, bốn phách'], ['Step', 'Ô lưới, 1/16'], ['Velocity', 'Độ mạnh của một nốt'], ['Quantize', 'Kéo nốt vào đúng ô lưới'], ['Swing', 'Đung đưa, làm trễ các ô chẵn'],
       ['Chord, progression', 'Hợp âm, vòng hợp âm'], ['Root', 'Nốt gốc'], ['Hook', 'Câu nhạc dễ nhớ nhất bài'], ['Fill', 'Câu dồn trống'], ['Drop', 'Lúc nhạc bùng lên sau một quãng nén lại'],
-      ['Arrangement', 'Sắp xếp các đoạn'], ['Mix, master', 'Cân các lớp, rồi đưa cả bài về độ to chuẩn'], ['Stem', 'File riêng của từng nhạc cụ'],
+      ['Arrangement', 'Sắp xếp các đoạn'], ['Mix, master', 'Cân các lớp, rồi đưa cả bài về độ to chuẩn'], ['Sample, loop, one-shot', 'File âm thanh đưa vào beat: vòng lặp, hoặc một tiếng'], ['Stem', 'File riêng của từng nhạc cụ'],
     ] },
     { type: 'text', md: `**Lịch luyện 14 ngày, mỗi ngày 20 phút**
 
