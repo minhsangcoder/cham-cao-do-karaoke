@@ -17,8 +17,10 @@ const sharing = () => /chooser|resolver/i.test(topActivity());
 
 /** Tìm một nút của hệ thống Android theo mã nút (đọc vị trí từ uiautomator) và bấm. Trả về false nếu không thấy. */
 function tapId(id) {
-  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
-  const m = String(adb('shell', 'cat', '/sdcard/ui.xml')).match(new RegExp(id + '"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"'));
+  let ui = '';
+  try { ui = String(adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null; cat /sdcard/ui.xml')); }
+  catch { console.log('chưa đọc được màn hình máy ảo'); } // màn hình đang chuyển cảnh thì uiautomator không đọc được
+  const m = ui.match(new RegExp(id + '"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"'));
   if (m) adb('shell', 'input', 'tap', String((+m[1] + +m[3]) / 2 | 0), String((+m[2] + +m[4]) / 2 | 0));
   return !!m;
 }
@@ -31,7 +33,7 @@ mkdirSync(OUT, { recursive: true });
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); // máy ảo chậm hay hiện "Pixel Launcher isn't responding" che mất app
 adb('install', '-r', process.argv[2]);
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1');
-await wait(1000); shot('00-mo-app'); await closeAnr();
+await wait(1000); shot('00-mo-app');
 
 const [device] = await _android.devices();
 device.setDefaultTimeout(60_000);
@@ -41,7 +43,7 @@ page.setDefaultTimeout(30_000);
 console.log('đã nối trang', page.url());
 page.on('pageerror', e => check('lỗi trang ' + page.url(), false, e.message));
 page.on('console', m => { if (m.type() === 'error') console.log('console:', m.text()); });
-await page.waitForSelector('h1'); await wait(3000); shot('01-trang-chu');
+await page.waitForSelector('h1'); await wait(3000); await closeAnr(); shot('01-trang-chu');
 console.log('WebView', await page.evaluate(() => navigator.userAgent));
 
 for (const p of ['cham-bai', 'ca-si', 'song-ca', 'youtube', 'phan-tich', 'giong', 'thanh', 'hat', 'dan', 'hoc-nhac', 'hoc-nhac/so-tay', 'nhac-cu', 'kien-thuc', 'sfx', 'rieng-tu']) {
