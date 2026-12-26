@@ -6,6 +6,7 @@ import { CA_SI } from '../../content/huong-dan';
 import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
 import More from '../../components/More';
+import SepSize from '../../components/SepSize';
 import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
 import TolSelect from '../../components/TolSelect';
@@ -81,7 +82,7 @@ export default function SingerPage() {
             <label className="check"><input type="checkbox" checked={mineMixed} onChange={e => setMineMixed(e.target.checked)} />Bản của tôi có lẫn nhạc</label>
           </More>
           <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'Đang so…' : 'So với ca sĩ'}</button>
-          {src === 'ai' && !busy && <p className="tiny muted center">Lần đầu tải AI khoảng 180 MB, nên dùng Wi-Fi.</p>}
+          {src === 'ai' && !busy && <p className="center"><SepSize /></p>}
           {prog && busy && <StepProgress text={prog.text} p={prog.p} />}
           {err && <p className="error">{err}</p>}
         </form>

@@ -2,7 +2,7 @@
 import { decodeFile, downsample } from '../../lib/audio';
 import { voicePitch } from '../../lib/f0';
 import { PitchCore } from '../../lib/pitchCore.js';
-import { aiStems, type Stems, type Step } from '../../lib/separate';
+import { aiStems, type Stems, type Step } from '../../lib/tach/separate';
 import { mainProgression, type Chord } from './chords';
 import { voiceShift, type Key } from '../../lib/key';
 import { hearSong } from '../../lib/nghe';

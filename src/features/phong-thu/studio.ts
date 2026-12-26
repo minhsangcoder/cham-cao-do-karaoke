@@ -1,7 +1,7 @@
 // Bộ não của Phòng thu: giữ giọng, nhạc nền và mọi lựa chọn, gọi phần tính nặng (bridge.ts) rồi đưa kết quả sang trình phát (player.ts).
 // Nằm ngoài React nên chuyển sang mục khác rồi quay lại vẫn còn bài đang làm.
 import { MODEL } from '../../lib/f0';
-import { separate } from '../../lib/separate';
+import { separate } from '../../lib/tach/separate';
 import { Dsp } from './bridge.ts';
 import type { Pins } from './dsp/pipeline.ts';
 import { Player } from './player.ts';

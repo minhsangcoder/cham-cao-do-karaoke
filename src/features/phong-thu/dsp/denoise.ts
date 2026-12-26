@@ -1,6 +1,6 @@
 // Giảm ồn nền (quạt, máy lạnh, xì micro): học tiếng ồn ở những chỗ không hát, rồi hạ đúng phần đó ở mọi tần số.
 // Cách tính độ hạ theo Ephraim–Malah (log-MMSE) nên ít bị tiếng "lục bục" như cách trừ phổ thường.
-import { RealFFT, hann } from './fft.ts';
+import { RealFFT, hann } from '../../../lib/dsp/fft.ts';
 import { HOP } from './pitch.ts';
 
 const N = 2048, STEP = N / 4;

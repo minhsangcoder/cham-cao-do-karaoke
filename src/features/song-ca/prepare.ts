@@ -3,7 +3,7 @@ import { voicePitch } from '../../lib/f0';
 import { decodeFile } from '../../lib/audio';
 import { HOP, SR } from '../../lib/compare';
 import { detectKeys, type Key } from '../../lib/key';
-import { aiVocals, type Step } from '../../lib/separate';
+import { aiVocals, type Step } from '../../lib/tach/separate';
 
 export type Src = 'ai' | 'acapella';
 

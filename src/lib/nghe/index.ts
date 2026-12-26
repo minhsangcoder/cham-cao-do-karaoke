@@ -1,5 +1,5 @@
 // Nghe một bài nhạc: từng phách, phách đầu ô nhịp, tông và hợp âm. Dùng AI chạy ngay trên máy; không tải được AI thì lùi về cách tính đơn giản.
-import type { Step } from '../separate';
+import type { Step } from '../tach/separate';
 import { detectKeys, type Key } from '../key';
 import { spectra } from '../spectrum';
 import { detectTempo, type Tempo } from '../tempo';

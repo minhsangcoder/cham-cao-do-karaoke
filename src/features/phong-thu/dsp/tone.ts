@@ -1,5 +1,5 @@
 // Tự cân âm sắc: xem giọng thu thiếu hay thừa dải nào so với một giọng đã mix quen tai, rồi bù một nửa bằng EQ.
-import { RealFFT, hann } from './fft.ts';
+import { RealFFT, hann } from '../../../lib/dsp/fft.ts';
 import { HOP } from './pitch.ts';
 
 /** Số dB nên thêm cho 4 dải EQ của bàn mix. */

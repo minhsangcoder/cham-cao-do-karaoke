@@ -4,7 +4,7 @@ import { decodeFile, downsample } from '../../../lib/audio';
 import { wavFile } from '../../../lib/audioFile';
 import { MODEL } from '../../../lib/f0';
 import { hearSong } from '../../../lib/nghe';
-import { separate, type Step } from '../../../lib/separate';
+import { separate, type Step } from '../../../lib/tach/separate';
 import { addTake, findTake, takeFile } from '../../../lib/takes';
 import { resample, toBuffer } from '../../phong-thu/sound.ts';
 import { songParts, type Song } from '../song.ts';

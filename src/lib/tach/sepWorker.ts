@@ -2,35 +2,12 @@
 // Tách bài nhạc thành 4 lớp (giọng, trống, bass, còn lại) bằng htdemucs (Meta, MIT) qua onnxruntime-web, chạy trong Web Worker để không đơ giao diện.
 import * as ort from 'onnxruntime-web/webgpu';
 import { DemucsProcessor } from 'demucs-web';
+import { getModel, post } from './modelCache.ts';
 
 export const MODEL_URL = 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx';
-const CACHE = 'tach-giong-v1';
 
 type In = { left: Float32Array; right: Float32Array; modelUrl?: string; cpu?: boolean; all?: boolean; karaoke?: boolean };
 const STEMS = ['vocals', 'drums', 'bass', 'other'] as const;
-const post = (m: object, t?: Transferable[]) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m, t || []);
-
-/** Tải mô hình một lần rồi giữ trong Cache Storage của trình duyệt. */
-async function getModel(url: string): Promise<ArrayBuffer> {
-  const cache = 'caches' in self ? await caches.open(CACHE) : null;
-  const hit = cache && await cache.match(url);
-  if (hit) { post({ type: 'log', msg: 'Đã có mô hình trong máy' }); return hit.arrayBuffer(); }
-  const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error('Không tải được mô hình (' + res.status + ')');
-  const total = +(res.headers.get('content-length') || 0);
-  const reader = res.body.getReader(); const parts: Uint8Array[] = []; let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value); got += value.length;
-    post({ type: 'download', got, total });
-  }
-  const buf = new Uint8Array(got); let o = 0;
-  for (const p of parts) { buf.set(p, o); o += p.length; }
-  if (cache) { try { await cache.put(url, new Response(buf.slice().buffer, { headers: { 'content-type': 'application/octet-stream' } })); } catch { /* hết chỗ thì thôi, lần sau tải lại */ } }
-  return buf.buffer;
-}
-
 let proc: DemucsProcessor | null = null;
 let backend = '';
 

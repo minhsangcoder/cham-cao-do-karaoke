@@ -131,6 +131,8 @@ button:hover, .btn:hover { background: var(--btn-hover); }
 :where(button, .btn) :where(svg) { width: 18px; height: 18px; flex: none; }
 .btn-play svg { width: 24px; height: 24px; }
 button:disabled { opacity: 0.5; cursor: default; }
+.link { min-height: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; border-radius: 4px; }
+.link:hover { background: none; color: var(--text); }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
 /* Hai ô nhập ngắn cùng hàng */

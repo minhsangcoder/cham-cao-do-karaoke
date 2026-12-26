@@ -2,7 +2,7 @@
 import { voicePitch } from '../../lib/f0';
 import { decodeFile, toWav } from '../../lib/audio';
 import { compare, subtractKaraoke, SR, HOP, type CompareResult } from '../../lib/compare';
-import { aiVocals, type Step } from '../../lib/separate';
+import { aiVocals, type Step } from '../../lib/tach/separate';
 
 export type Src = 'ai' | 'acapella' | 'minus';
 export { SR, HOP };
