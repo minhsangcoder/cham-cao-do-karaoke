@@ -14,7 +14,7 @@
 .chord { flex-direction: column; gap: 6px; padding: 12px 8px; border-radius: var(--r-card); background: var(--card); height: auto; }
 .chord:hover { background: var(--card-hover); box-shadow: var(--shadow-md); }
 .chord b { font-size: 18px; }
-.chord svg { width: 100%; max-width: 170px; }
+.chord svg { width: 100%; height: auto; max-width: 170px; }
 .line { stroke: var(--muted); stroke-width: 1.2; }
 .nut { fill: var(--text); }
 .dot { fill: var(--accent); }

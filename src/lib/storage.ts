@@ -19,6 +19,8 @@ export const KEYS = {
   beat: 'phoi-nhac-bai',           // các bài đang phối ở mục Phối nhạc, mới sửa đứng trước
   beatMode: 'phoi-nhac-che-do',     // chế độ mục Phối nhạc: { pro }
   theoryMode: 'nhac-ly-che-do',     // bản đọc của lộ trình nhạc lý: { brief }
+  strum: 'dem-guitar-lich-su',     // các lượt tập quạt guitar, mới nhất trước
+  strumPrefs: 'dem-guitar-cai-dat', // lựa chọn ở mục Đệm guitar: điệu, tốc độ, vòng hợp âm, độ to
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**
