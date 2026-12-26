@@ -104,6 +104,7 @@ export const PHOI_NHAC: Guide = {
     { title: 'Hát rồi tự phối beat', items: [
       ['Cách làm', 'Chọn thể loại, bấm nút micro rồi hát không cần nhạc. Hát xong bấm dừng, web nghe ra nốt, tông, tốc độ và mở luôn beat. Dùng bản đã ghi ở mục khác hoặc file có sẵn cũng được.'],
       ['Hát sao cho dễ nghe ra', 'Chỗ yên tĩnh, đều nhịp, rõ chữ, từ 20 giây trở lên. Rap hoặc hát ngẫu hứng thì web dễ đoán sai nhịp hơn.'],
+      ['File có nhạc nền', 'AI nghe nhạc nền để biết đúng phách, phách đầu ô nhịp và tông rồi mới tách giọng, nên đoán chắc hơn hát mộc.'],
       ['Gõ nhịp trong tai nghe', 'Nằm trong Tùy chọn thêm. Hát theo tiếng gõ thì tốc độ chắc chắn đúng. Tiếng gõ cao là phách đầu ô nhịp. Nên đeo tai nghe để tiếng gõ không lọt vào bản thu.'],
       ['Tốc độ nghe được', 'Beat chạy nhanh hoặc chậm gấp đôi ý bạn thì chọn số khác.'],
       ['Phách đầu', 'Trống và hợp âm vào lệch câu hát thì bấm Sớm hơn hoặc Trễ hơn, mỗi lần dời một phách.'],

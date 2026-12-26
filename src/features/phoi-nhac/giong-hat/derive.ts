@@ -4,12 +4,12 @@ import { styleOf, type BeatStyle } from '../../../content/phoi-nhac/the-loai.ts'
 import { makePart, newTrack } from '../build.ts';
 import { mod } from '../chords.ts';
 import { newId, type Chord, type Level, type Part, type PartKind, type Song } from '../song.ts';
-import { beatOf, follow, tempoChoices, timeOf, type Pins } from './beat.ts';
+import { beatOf, follow, pinsOf, tempoChoices, timeOf, type Pins } from './beat.ts';
 import { harmonize, toChord, type BeatNote } from './harmony.ts';
 import type { Heard } from './hear.ts';
 
-/** Thứ người dùng đã tự sửa; để trống thì web đoán. click: hát theo gõ nhịp nên biết chắc nhịp. */
-export interface Fix { bpm?: number; shift?: number; major?: number; minor?: boolean; click?: { bpm: number; at: number } }
+/** Thứ người dùng đã tự sửa; để trống thì web đoán. click: hát theo gõ nhịp nên biết chắc nhịp. song: nhịp nghe được từ nhạc nền của file. */
+export interface Fix { bpm?: number; shift?: number; major?: number; minor?: boolean; click?: { bpm: number; at: number }; song?: { bpm: number; beats: number[]; downbeats?: number[] } }
 /** Bản hát gắn vào bài. zero: phách của bản hát trùng với bước đầu tiên của bài. home: mỗi đoạn lúc mới dựng bắt đầu ở phách nào, dài mấy phách.
  * key: tông lúc dựng, để đổi tông thì giọng đi theo. */
 export interface Sing {
@@ -38,20 +38,24 @@ function plan(notes: BeatNote[], bars: number): { kind: PartKind; bars: number; 
   return size.map((n, i) => (chorus[i] ? { kind: 'chorus', bars: n, lv: many && i === last ? 3 : 2 } : { kind: 'verse', bars: n, lv: i === 0 && first > 1 ? 1 : 2 }));
 }
 
+/** Tốc độ bài gốc, gấp đôi và một nửa của nó, hợp với thể loại nhất đứng đầu. */
+const near = (b: number, [lo, hi]: [number, number]) => [b, b * 2, b / 2].filter(v => v >= 45 && v <= 190).sort((p, q) => Math.abs(Math.log(p * p / lo / hi)) - Math.abs(Math.log(q * q / lo / hi)));
 const nameOf = (style: string) => `Beat ${styleOf(style).name} theo giọng`;
 export const TOO_FEW = 'Nghe được quá ít nốt hát. Thu lại ở chỗ yên tĩnh, hát rõ hơn và dài hơn 10 giây nhé.';
 
 /** Dựng bài. old: bài đang có, để giữ mã, tên và độ to của giọng khi dựng lại. */
 export function deriveSong(heard: Heard, style: string, take: string, fix: Fix = {}, old?: Song): Song {
   if (heard.notes.length < 8) throw new Error(TOO_FEW);
-  const st = styleOf(style), ba = st.spb === 12, guess = tempoChoices(heard.hits, st.range, ba), want = fix.bpm ?? guess[0];
+  const st = styleOf(style), ba = st.spb === 12, guess = fix.song ? near(fix.song.bpm, st.range) : tempoChoices(heard.hits, st.range, ba), want = fix.bpm ?? guess[0];
   let pins: Pins, bpm: number;
-  if (fix.click) { const b = fix.bpm ?? fix.click.bpm; bpm = b; const f = (t: number) => (t - fix.click!.at) * b / 60; pins = [[0, f(0)], [heard.dur + 1, f(heard.dur + 1)]]; } else ({ bpm, pins } = follow(heard.hits, want, ba));
+  if (fix.click) { const b = fix.bpm ?? fix.click.bpm; bpm = b; const f = (t: number) => (t - fix.click!.at) * b / 60; pins = [[0, f(0)], [heard.dur + 1, f(heard.dur + 1)]]; }
+  else if (fix.song) { const k = [0.5, 1, 2].reduce((a, m) => (Math.abs(want / fix.song!.bpm - m) < Math.abs(want / fix.song!.bpm - a) ? m : a)); bpm = fix.song.bpm * k; pins = pinsOf(fix.song.beats, fix.song.downbeats).map(([t, u]) => [t, u * k]); } // cả bài đếm nhanh gấp đôi hay chậm một nửa tùy thể loại
+  else ({ bpm, pins } = follow(heard.hits, want, ba));
   const tempos = [...(fix.click ? [fix.click.bpm, fix.click.bpm * 2, fix.click.bpm / 2].filter(b => b >= 45 && b <= 190) : guess)]; if (!tempos.some(b => Math.abs(b - want) < 1) && !fix.click) tempos.push(want);
   const real = (b: number) => { const k = [0.5, 1, 2].find(m => Math.abs(b / want - m) < 0.03 * m); return Math.round((k ? bpm * k : b) * 10) / 10; }; // số đo kỹ hơn sau khi dò phách
   const all = trim(heard.notes.map(([a, b, m, v]): BeatNote => [beatOf(pins, a), beatOf(pins, b), m, v])), base = Math.floor(all[0][0] / 4) * 4 - 4, notes = all.map(([a, b, m, v]): BeatNote => [a - base, b - base, m, v]);
   // tìm phách đầu ô nhịp; tiếng lấy đà trước ô đầu tiên (chưa tới hai phách) thì nằm trong phần mở đầu
-  const h = harmonize(notes, { major: fix.major, minor: fix.minor, shift: fix.shift }); let skip = Math.floor((notes[0][0] - h.shift) / 4); if (notes[0][0] - h.shift - skip * 4 > 2.4) skip++; skip = Math.max(0, skip);
+  const h = harmonize(notes, { major: fix.major, minor: fix.minor, shift: fix.shift ?? (fix.song?.downbeats ? 0 : undefined) }); let skip = Math.floor((notes[0][0] - h.shift) / 4); if (notes[0][0] - h.shift - skip * 4 > 2.4) skip++; skip = Math.max(0, skip);
   const from = h.shift + skip * 4, sung = notes.map(([a, b, m, v]): BeatNote => [a - from, b - from, m, v]), need = Math.max(1, Math.floor((sung.at(-1)![0] + 0.25) / 4) + 1), bars = Math.max(4, Math.ceil(need / 4) * 4), deg = h.bars.slice(skip), line = Array.from({ length: bars }, (_, i) => deg[i] ?? deg[i - 4] ?? deg[i % deg.length]);
   const minor = h.minor, key = mod(h.major + (minor ? 9 : 0)), cells = (list: number[]) => list.flatMap(c => [paint(c, minor, st), null]), lead = bpm < 90 ? 2 : 4, home: Sing['home'] = [];
   const part = (id: string, kind: PartKind, n: number, lv: Level, list: number[]): Part => ({ ...makePart(st, id, kind, n, lv, '', minor), chords: cells(list) });

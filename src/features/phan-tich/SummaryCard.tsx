@@ -17,7 +17,7 @@ export default function SummaryCard({ r }: { r: AnalyzeOutput }) {
       <CardHead title="Tóm tắt" info={`Tông cũng có thể đọc là ${r.altKey.name}, vì hai tông này dùng chung các nốt. Nhịp và tông là ước lượng từ âm thanh, nên nghe lại để kiểm tra.`} />
       <div className="stats">
         <div className="stat key"><b>{r.key.short}</b><span>{r.key.name}</span></div>
-        <div className="stat"><b>{r.tempo.bpm} BPM</b><span>{r.kind === 'giong' ? 'gợi ý, ' : ''}nhịp {tempoWord(r.tempo.bpm)}{alt ? ` (hoặc đếm ${alt})` : ''}</span></div>
+        <div className="stat"><b>{r.tempo.bpm} BPM</b><span>{r.kind === 'giong' ? 'gợi ý, ' : ''}{r.tempo.meter ? `${r.tempo.meter}/4, ` : ''}nhịp {tempoWord(r.tempo.bpm)}{alt ? ` (hoặc đếm ${alt})` : ''}</span></div>
         {m && <div className="stat"><b>{noteName(m.low)}–{noteName(m.high)}</b><span>tầm giọng ({solName(m.low)} đến {solName(m.high)})</span></div>}
         {m && r.vsBeat != null && <div className="stat"><b>{Math.abs(r.vsBeat) <= 25 ? 'Đúng tông' : `${r.vsBeat > 0 ? '+' : ''}${r.vsBeat} cent`}</b><span>giọng so với nhạc nền</span></div>}
       </div>

@@ -1,4 +1,4 @@
-// Trang Phân tích bài hát: chọn bản ca sĩ hát hoặc karaoke, chạy runAnalyze.ts rồi hiện tông, nhịp, giai điệu, hợp âm.
+// Trang Phân tích bài hát: chọn bản ca sĩ hát hoặc karaoke, chạy runAnalyze.ts rồi hiện tông, nhịp, giai điệu, hợp âm. Bài đã phân tích thì cất trên máy để mở lại.
 import { useEffect, useRef, useState } from 'react';
 import { parseStart } from '../../lib/time';
 import { PHAN_TICH } from '../../content/huong-dan';
@@ -7,7 +7,10 @@ import FileDrop from '../../components/FileDrop';
 import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
 import { runAnalyze, type AnalyzeOutput, type Kind } from './runAnalyze';
+import { dropSong, openSong, saveSong, type SongRow } from '../../lib/songs';
+import { KEYS, loadList, useStoredList } from '../../lib/storage';
 import { seekPlay, usePlayhead } from '../../lib/usePlayhead';
+import type { Stems } from '../../lib/separate';
 import SummaryCard from './SummaryCard';
 import MelodyView from './MelodyView';
 import ChordView from './ChordView';
@@ -16,6 +19,7 @@ import ExportCard from './ExportCard';
 import LiveCard from './LiveCard';
 import VoiceTypeCard from './VoiceTypeCard';
 import KeyFitNote from './KeyFitNote';
+import SongList from './SongList';
 import ReviewCard from '../../components/ReviewCard';
 import { voicePrompt, voiceReview } from './voiceReview';
 import css from './PhanTich.module.css';
@@ -38,11 +42,25 @@ export default function AnalyzePage() {
   const [prog, setProg] = useState<{ text: string; p: number } | null>(null);
   const [err, setErr] = useState('');
   const [out, setOut] = useState<AnalyzeOutput | null>(null);
-  const [url, setUrl] = useState('');
+  const [name, setName] = useState(''); // tên bài đang hiện
+  const [url, setUrl] = useState('');   // tiếng để nghe, trống nếu máy không đủ chỗ cất
+  const [songs, setSongs] = useStoredList<SongRow>(KEYS.songs);
   const audio = useRef<HTMLAudioElement>(null), resRef = useRef<HTMLDivElement>(null);
   const time = usePlayhead(audio, url);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+
+  function show(r: AnalyzeOutput, title: string, sound?: Blob) {
+    setUrl(sound ? URL.createObjectURL(sound) : ''); setName(title); setOut(r);
+    setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }
+  async function reopen(x: SongRow) {
+    setErr(''); setBusy(true); setProg({ text: 'Mở lại bài', p: 0 });
+    const s = await openSong<Omit<AnalyzeOutput, 'stems'>>(x.id);
+    setBusy(false);
+    if (s) show({ ...s.data, stems: s.layers as Stems | undefined ?? null }, x.name, s.audio); else setErr('Bài này không còn trên máy. Bấm Xóa rồi phân tích lại từ file.');
+  }
+  function remove(x: SongRow) { void dropSong(x.id); setSongs(loadList<SongRow>(KEYS.songs).filter(s => s.id !== x.id)); }
 
   async function run(e: React.FormEvent) {
     e.preventDefault(); setErr('');
@@ -53,8 +71,9 @@ export default function AnalyzePage() {
     setBusy(true); setOut(null);
     try {
       const r = await runAnalyze({ file, kind, from: a, to: b, split }, (text, p) => setProg({ text, p }));
-      setUrl(URL.createObjectURL(file)); setOut(r);
-      setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+      const title = file.name.replace(/\.[^.]+$/, ''), { stems, ...data } = r;
+      show(r, title, file);
+      void saveSong({ name: title, kind, key: r.key.short, bpm: r.tempo.bpm, dur: r.duration }, data, file, stems && { ...stems }).then(all => { if (all) setSongs(all); });
     } catch (e) { setErr((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -85,7 +104,7 @@ export default function AnalyzePage() {
         </div>
       </div>
 
-      {out && (
+      {out && url && (
         <div className={`card ${css.player}`}>
           <label htmlFor="pa">Bấm phát, các bảng bên dưới chạy theo</label>
           <audio id="pa" ref={audio} controls src={url} className={css.audio} />
@@ -94,11 +113,12 @@ export default function AnalyzePage() {
       {out && out.kind !== 'giong' && <InstrumentCard found={out.instruments} t={local} dur={out.duration} off={out.offset} seek={seek} />}
       {out?.melody && <MelodyView m={out.melody} t={local} off={out.offset} seek={seek} who={out.kind === 'giong' ? 'ban' : out.guide ? 'dan' : 'ca-si'} />}
       {out && <LiveCard r={out} t={local} />}
-      {out && <ChordView chords={out.chords} progression={out.progression} t={local} off={out.offset} seek={seek} melody={out.kind === 'giong' ? out.melody : null} />}
+      {out && <ChordView chords={out.chords} progression={out.progression} tempo={out.tempo} t={local} off={out.offset} seek={seek} melody={out.kind === 'giong' ? out.melody : null} />}
       {out?.melody && !out.guide && <VoiceTypeCard m={out.melody} singer={out.kind === 'ca-si'} />}
       {out?.melody && out.kind !== 'giong' && <KeyFitNote m={out.melody} k={out.key} />}
       {out?.kind === 'giong' && <VoiceReview r={out} />}
-      {out && file && <ExportCard r={out} base={file.name.replace(/\.[^.]+$/, '')} />}
+      {out && <ExportCard r={out} base={name} />}
+      <SongList songs={songs} busy={busy} onOpen={x => void reopen(x)} onRemove={remove} />
     </div>
   );
 }

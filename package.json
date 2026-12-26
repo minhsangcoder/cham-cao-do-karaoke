@@ -12,6 +12,7 @@
     "test:hat": "node --import ./test/ts-hook.mjs test/hat.test.mjs",
     "test:nhac-ly": "node --import ./test/ts-hook.mjs test/nhac-ly.test.mjs",
     "test:youtube": "node --import ./test/ts-hook.mjs test/youtube.test.mjs",
+    "test:nghe": "node --import ./test/ts-hook.mjs test/nghe.test.mjs",
     "test:nhac-cu": "node --import ./test/ts-hook.mjs test/nhac-cu.test.mjs",
     "test:core": "node test/core.test.mjs",
     "preview": "vite preview",

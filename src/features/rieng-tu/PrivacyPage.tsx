@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         </ul>
 
         <h2>1. Dữ liệu lưu trên máy bạn</h2>
-        <p>Web dùng bộ nhớ của trình duyệt (localStorage) để lưu: lịch sử chấm bài hát, kết quả luyện thanh, thống kê hát theo nốt và đoán nốt, tầm giọng bạn chọn, quãng giọng đo bằng micro (chỉ nốt thấp nhất và cao nhất), tiến độ học nhạc và nhạc cụ, tiếng hiệu ứng bạn đã lưu, những hướng dẫn bạn đã đọc và cài đặt giao diện. Bản ghi âm, nếu bạn bật ghi âm, nằm trong bộ nhớ IndexedDB của trình duyệt. Kết quả chi tiết của 50 bài hát chấm gần nhất, kèm tiếng bạn hát để nghe lại, cũng nằm ở đó và mất khi bạn bấm Xóa bài đó.</p>
+        <p>Web dùng bộ nhớ của trình duyệt (localStorage) để lưu: lịch sử chấm bài hát, kết quả luyện thanh, thống kê hát theo nốt và đoán nốt, tầm giọng bạn chọn, quãng giọng đo bằng micro (chỉ nốt thấp nhất và cao nhất), tiến độ học nhạc và nhạc cụ, tiếng hiệu ứng bạn đã lưu, những hướng dẫn bạn đã đọc và cài đặt giao diện. Bản ghi âm, nếu bạn bật ghi âm, nằm trong bộ nhớ IndexedDB của trình duyệt. Kết quả chi tiết của 50 bài hát chấm gần nhất, kèm tiếng bạn hát để nghe lại, cũng nằm ở đó và mất khi bạn bấm Xóa bài đó. Mục Phân tích bài hát giữ 20 bài gần nhất theo cách tương tự: kết quả, tiếng của bài và các lớp nhạc đã tách.</p>
         <p>Dữ liệu này không tự chuyển sang máy khác. Xóa dữ liệu duyệt web hoặc bấm "Xóa" ở từng mục là mất hẳn, không khôi phục được.</p>
 
         <h2>2. Micro, video và file nhạc</h2>

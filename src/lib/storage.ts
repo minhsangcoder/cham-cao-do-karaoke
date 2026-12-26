@@ -19,6 +19,7 @@ export const KEYS = {
   beat: 'phoi-nhac-bai',           // các bài đang phối ở mục Phối nhạc, mới sửa đứng trước
   beatMode: 'phoi-nhac-che-do',     // chế độ mục Phối nhạc: { pro }
   theoryMode: 'nhac-ly-che-do',     // bản đọc của lộ trình nhạc lý: { brief }
+  songs: 'bai-da-phan-tich',       // danh sách bài đã phân tích, kết quả đầy đủ nằm ở lib/songs.ts
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**

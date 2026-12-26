@@ -142,8 +142,10 @@ export const PHAN_TICH: Guide = {
     ] },
     { title: 'Đọc kết quả', items: [
       ['Tông', 'Luôn có hai tông dùng chung các nốt (ví dụ Đô trưởng và La thứ), nên đôi khi trang chọn tông kia.'],
-      ['BPM', 'Số nhịp mỗi phút. Có thể đếm gấp đôi hoặc bằng một nửa, tùy cách cảm nhịp.'],
-      ['Hợp âm', 'Trang chỉ phân biệt hợp âm trưởng và thứ. Chỗ chuyển nhanh có thể sai.'],
+      ['BPM', 'Số nhịp mỗi phút. AI đếm từng phách nên bài nhanh chậm thất thường vẫn được. Có thể đếm gấp đôi hoặc bằng một nửa, tùy cách cảm nhịp.'],
+      ['Hợp âm', 'AI nghe được cả hợp âm bảy (C7, Cmaj7, Dm7), treo (Gsus4) và giảm (Bdim). Chưa quen thì bấm hợp âm ba nốt cùng tên: Cmaj7 thành C, Dm7 thành Dm. Bài có hợp âm nhiều nốt lạ hoặc đổi nhanh vẫn có thể sai.'],
+      ['Dãy chấm đếm phách', 'Chấm to là phách đầu ô nhịp, chấm sáng là phách đang vang. AI bám theo nhịp thật của bài nên bài trôi nhịp vẫn đếm đúng.'],
+      ['Bài đã phân tích', 'Danh sách cuối trang giữ 20 bài gần nhất trên máy này. Bấm Mở lại là xem được ngay, không cần chọn file lại.'],
       ['Từng câu', 'Nút phát đàn lại câu đó bằng piano, bấm vào giờ để nghe đoạn đó trong bản gốc.'],
       ['Nhạc cụ trong bài', 'AI liệt kê các nhạc cụ nghe được và đoạn chúng xuất hiện, bấm vào đoạn để nghe. Thanh nhạt là AI chưa chắc. AI đoán theo từng đoạn 10 giây nên mốc có thể lệch khoảng 5 giây, và dễ sót khi nhiều nhạc cụ chơi cùng lúc. Bật tách lớp thì trống, bass và giọng chính xác hơn. Lần đầu tải thêm khoảng 24 MB.'],
       ['File MIDI', 'Mở bằng FL Studio, GarageBand, MuseScore... để xem nốt và sửa tiếp.'],
