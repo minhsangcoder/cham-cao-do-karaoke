@@ -1,5 +1,6 @@
 // Cả quy trình xử lý giọng, không dính tới giao diện: nghe bản thu một lần (analyze), làm sạch, đóng tune, cân độ to, xuất bản mix.
 import { filter, coef } from '../../../lib/dsp/biquad.ts';
+import type { Guide } from '../../../lib/f0/rate.ts';
 import type { Chain } from './chain.ts';
 import { declick } from './declick.ts';
 import { denoise, noiseProfile } from './denoise.ts';
@@ -20,8 +21,8 @@ export interface Heard {
   snr: number;                         // giọng to hơn tiếng ồn nền bao nhiêu dB
 }
 
-export function analyze(x: Float32Array, sr: number, onProg?: Prog): Heard {
-  const track = trackPitch(x, sr, p => onProg?.(p * 0.9)), notes = segment(track), zones = findZones(x, sr, track);
+export function analyze(x: Float32Array, sr: number, onProg?: Prog, guide?: Guide | null): Heard {
+  const track = trackPitch(x, sr, p => onProg?.(p * 0.9), guide), notes = segment(track), zones = findZones(x, sr, track);
   let top = 0, c = 0; for (const v of x) { const a = Math.abs(v); if (a > top) top = a; }
   if (top > 0.9) for (let i = 1; i < x.length; i++) if (Math.abs(x[i]) > top * 0.995 && Math.abs(x[i - 1]) > top * 0.995) c++;
   return { track, notes, zones, tone: toneOf(x, sr, f => zones.kind[f] === SING), lufs: lufs([x], sr), clip: 1000 * c / x.length, snr: zones.loud - zones.floor };

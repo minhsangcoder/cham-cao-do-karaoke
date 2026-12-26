@@ -2,6 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ScoreSpec } from '../../content/nhac-ly/types';
 import { playNote } from '../../lib/audio';
+import { warmPiano } from '../../lib/piano';
 import { IconPause, IconPlay } from '../Icons';
 import { GLYPHS } from './glyphs.gen';
 import { CLEFS, layoutScore, type Shape } from './layout';
@@ -23,6 +24,7 @@ function Draw({ s }: { s: Shape }) {
 /** label: chữ trên nút nghe. mute: chỉ hiện hình, không nút nghe và không bấm được (câu hỏi không muốn lộ đáp án). */
 export default function Score({ score, label = 'Nghe', mute }: { score: ScoreSpec; label?: string; mute?: boolean }) {
   const key = useId(), box = useRef<HTMLDivElement>(null), [width, setWidth] = useState(0), active = usePlaying(key);
+  useEffect(() => { if (!mute) warmPiano(); }, [mute]);
   useLayoutEffect(() => {
     const el = box.current!, read = () => setWidth(el.clientWidth), ob = new ResizeObserver(read);
     read(); ob.observe(el);

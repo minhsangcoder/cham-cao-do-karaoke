@@ -3,6 +3,7 @@ import { useState } from 'react';
 import FileDrop from '../../components/FileDrop';
 import { IconClose, IconMic, IconNotes } from '../../components/Icons';
 import More from '../../components/More';
+import SepSize from '../../components/SepSize';
 import { takeFile, useAllTakes } from '../../lib/takes';
 import css from './PhongThu.module.css';
 import RecordPanel from './RecordPanel';
@@ -43,7 +44,7 @@ function BeatSlot() {
     <div className="stack tight">
       <div className={css.slot}><i><IconNotes /></i><p><b>{beat.name}</b><span>{len(beat.dur)}{out?.bpm ? ` · ${Math.round(out.bpm)} BPM` : ''}{beat.ai ? ' · đã bỏ giọng ca sĩ' : ''}</span></p>
         <button type="button" className={css.x} disabled={!!work} aria-label="Bỏ nhạc nền" onClick={() => void st.dropBeat()}><IconClose /></button></div>
-      {!beat.ai && <More label="Nhạc còn giọng ca sĩ?"><div className="row"><button type="button" className="btn-outline" disabled={!!work} onClick={() => void st.removeSinger()}>Bỏ giọng ca sĩ bằng AI</button><span className="small muted">Tải 180 MB lần đầu, xử lý vài phút</span></div></More>}
+      {!beat.ai && <More label="Nhạc còn giọng ca sĩ?"><div className="row"><button type="button" className="btn-outline" disabled={!!work} onClick={() => void st.removeSinger()}>Bỏ giọng ca sĩ bằng AI</button><SepSize /></div></More>}
     </div>
   );
 }

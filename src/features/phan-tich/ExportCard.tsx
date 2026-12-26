@@ -2,7 +2,7 @@
 import { useEffect, useMemo } from 'react';
 import CardHead from '../../components/CardHead';
 import { noteName, toWav } from '../../lib/audio';
-import type { Stems } from '../../lib/separate';
+import type { Stems } from '../../lib/tach/separate';
 import { buildMidi } from '../../lib/midi';
 import { analysisTracks } from './midi';
 import type { AnalyzeOutput } from './runAnalyze';

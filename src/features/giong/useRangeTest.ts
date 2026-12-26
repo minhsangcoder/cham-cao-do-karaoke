@@ -1,7 +1,7 @@
 // Chạy bài đo quãng giọng bằng micro: nghe cao độ liên tục, chỉ nhận nốt giữ vững khoảng nửa giây, ghi lại nốt thấp nhất và cao nhất.
 import { useEffect, useRef, useState } from 'react';
-import { audioCtx, yin } from '../../lib/audio';
-import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { openEar, type LiveEar } from '../../lib/f0';
+import { closeMic, MIC_ERROR } from '../../lib/mic';
 
 export type Phase = 'idle' | 'low' | 'high' | 'done';
 const HOLD = 0.45; // giây phải giữ nốt thì mới tính
@@ -12,13 +12,12 @@ export function useRangeTest() {
   const [low, setLow] = useState<number | null>(null);
   const [high, setHigh] = useState<number | null>(null);
   const [err, setErr] = useState('');
-  const st = useRef<{ stream?: MediaStream; an?: AnalyserNode; raf: number; hist: { t: number; m: number }[]; phase: Phase }>({ raf: 0, hist: [], phase: 'idle' });
+  const st = useRef<{ stream?: MediaStream; ear?: LiveEar; raf: number; hist: { t: number; m: number }[]; phase: Phase }>({ raf: 0, hist: [], phase: 'idle' });
 
   function loop() {
-    const s = st.current; if (!s.an) return;
+    const s = st.current; if (!s.ear) return;
     s.raf = requestAnimationFrame(loop);
-    const buf = new Float32Array(s.an.fftSize); s.an.getFloatTimeDomainData(buf);
-    const m = yin(buf, audioCtx().sampleRate), now = performance.now() / 1000;
+    const m = s.ear.read(), now = performance.now() / 1000;
     setLive(m);
     if (m == null) { s.hist = []; return; }
     s.hist.push({ t: now, m }); s.hist = s.hist.filter(h => now - h.t <= HOLD);
@@ -33,8 +32,8 @@ export function useRangeTest() {
   async function start(p: 'low' | 'high') {
     setErr('');
     const s = st.current;
-    if (!s.an) {
-      try { const { stream, an } = await openMic(); s.stream = stream; s.an = an; } catch { setErr(MIC_ERROR); return; }
+    if (!s.ear) {
+      try { const { stream, ear } = await openEar(); s.stream = stream; s.ear = ear; } catch { setErr(MIC_ERROR); return; }
       s.raf = requestAnimationFrame(loop);
     }
     s.phase = p; s.hist = []; setPhase(p);
@@ -43,7 +42,7 @@ export function useRangeTest() {
 
   function stop() {
     const s = st.current;
-    cancelAnimationFrame(s.raf); closeMic(s.stream); s.stream = undefined; s.an = undefined; s.phase = 'idle'; setLive(null);
+    cancelAnimationFrame(s.raf); closeMic(s.stream); s.stream = undefined; s.ear = undefined; s.phase = 'idle'; setLive(null);
   }
 
   /** Xong bước đang đo: từ nốt thấp chuyển sang nốt cao, xong nốt cao thì tắt micro. */

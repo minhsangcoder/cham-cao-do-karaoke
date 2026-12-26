@@ -1,6 +1,6 @@
 // Nhận diện nhạc cụ trong bài: đọc file ở 32 kHz, cho AI nghe từng cửa sổ (worker.ts), rồi gom thành các đoạn (segments.ts).
 import { decodeFile } from '../../../lib/audio';
-import type { Stems, Step } from '../../../lib/separate';
+import type { Stems, Step } from '../../../lib/tach/separate';
 import { findInstruments, HOP, levels, fromStems, type Found } from './segments';
 import type { Answer, Ask } from './worker';
 

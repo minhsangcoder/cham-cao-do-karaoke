@@ -4,13 +4,14 @@ import { parseStart } from '../../lib/time';
 import { PHAN_TICH } from '../../content/huong-dan';
 import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
+import SepSize from '../../components/SepSize';
 import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
 import { runAnalyze, type AnalyzeOutput, type Kind } from './runAnalyze';
 import { dropSong, openSong, saveSong, type SongRow } from '../../lib/songs';
 import { KEYS, loadList, useStoredList } from '../../lib/storage';
 import { seekPlay, usePlayhead } from '../../lib/usePlayhead';
-import type { Stems } from '../../lib/separate';
+import type { Stems } from '../../lib/tach/separate';
 import SummaryCard from './SummaryCard';
 import MelodyView from './MelodyView';
 import ChordView from './ChordView';
@@ -94,7 +95,7 @@ export default function AnalyzePage() {
           </div>
           {kind === 'karaoke' && <label className="check"><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />Tách lớp nhạc cụ bằng AI (chậm hơn)</label>}
           <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'Đang phân tích…' : 'Phân tích'}</button>
-          {(kind === 'ca-si' || split) && !busy && <p className="tiny muted center">Chọn một đoạn ngắn thì nhanh hơn. Lần đầu tải AI khoảng 180 MB.</p>}
+          {(kind === 'ca-si' || split) && !busy && <p className="center"><SepSize all /></p>}
           {prog && busy && <StepProgress text={prog.text} p={prog.p} />}
           {err && <p className="error">{err}</p>}
         </form>

@@ -1,4 +1,5 @@
 // Nghe bản hát một lượt: chép ra các nốt, độ to, và chỗ bật từng tiếng. Phần đoán nhịp, tông, hợp âm phía sau chỉ dùng kết quả này.
+import type { Guide } from '../../../lib/f0/rate.ts';
 import { trackPitch, HOP } from '../../phong-thu/dsp/pitch.ts';
 import { segment, tuningOf } from '../../phong-thu/dsp/segment.ts';
 
@@ -9,8 +10,8 @@ export interface Heard { dur: number; cents: number; notes: Sung[]; hits: [numbe
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-export function hear(x: Float32Array, sr: number, onStep?: (p: number) => void): Heard {
-  const tr = trackPitch(x, sr, onStep), { level } = tr, off = tuningOf(tr.midi), raw = segment(tr).filter(n => !isNaN(n.center));
+export function hear(x: Float32Array, sr: number, onStep?: (p: number) => void, guide?: Guide | null): Heard {
+  const tr = trackPitch(x, sr, onStep, guide), { level } = tr, off = tuningOf(tr.midi), raw = segment(tr).filter(n => !isNaN(n.center));
   const loud = raw.map(n => { let m = -120; for (let f = n.a; f < n.b; f++) m = Math.max(m, level[f]); return m; }), top = [...loud].sort((a, b) => a - b)[Math.floor(loud.length * 0.95)] ?? 0;
   const notes: Sung[] = [];
   raw.forEach((n, i) => {

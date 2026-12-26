@@ -1,5 +1,7 @@
+// Âm thanh dùng chung: tiếng đàn (piano thật, chưa tải xong thì tiếng tổng hợp) và đo cao độ thời gian thực từ micro.
 import { decodeAudio } from './decode';
-// Âm thanh dùng chung: tiếng đàn tổng hợp và đo cao độ thời gian thực từ micro.
+import { playPiano } from './piano';
+
 export const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const SOL = ['Đô', 'Đô#', 'Rê', 'Rê#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
 export const pc = (m: number) => ((m % 12) + 12) % 12;
@@ -24,6 +26,7 @@ export function newBus(): GainNode {
 /** Phát một nốt đàn (số MIDI, 60 = Đô giữa C4). when: giây trễ so với bây giờ. */
 export function playNote(m: number, when = 0, dur = 1.6, dest?: AudioNode, vol = 0.4) {
   const c = audioCtx(), t = c.currentTime + when;
+  if (playPiano(c, m, t, dur, vol, dest ?? c.destination)) return;
   if (!wave) {
     const amp = [0, 1, 0.55, 0.32, 0.22, 0.13, 0.08, 0.05, 0.03];
     wave = c.createPeriodicWave(new Float32Array(amp.length), new Float32Array(amp));

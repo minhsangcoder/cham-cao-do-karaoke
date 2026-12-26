@@ -9,7 +9,8 @@ import Slider from '../../../components/Slider';
 import StepProgress from '../../../components/StepProgress';
 import { STYLES } from '../../../content/phoi-nhac/the-loai';
 import { MIC_ERROR } from '../../../lib/mic';
-import type { Step } from '../../../lib/separate';
+import SepSize from '../../../components/SepSize';
+import type { Step } from '../../../lib/tach/separate';
 import { useAllTakes } from '../../../lib/takes';
 import { startRecording, type Session } from '../../phong-thu/record.ts';
 import { clock } from '../names';
@@ -65,7 +66,7 @@ export default function HatCard() {
         {tab === 'thu' && <><Record style={style} click={metro ? bpm : null} run={run} /><More><div className={css.metro}><label className="check"><input type="checkbox" checked={metro} onChange={e => setMetro(e.target.checked)} />Gõ nhịp trong tai nghe</label>{metro && <Slider label="Tốc độ" value={bpm} set={setBpm} min={50} max={170} show={v => `${v} BPM`} />}</div></More></>}
         {tab === 'ban-ghi' && (takes.length ? <><ul className={css.takes}>{takes.map(t => <li key={t.id}><button type="button" className="btn-outline" aria-pressed={picked === t.id} onClick={() => setPicked(t.id)}><b>{clock(t.dur)}</b><span>{new Date(t.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' })}</span></button></li>)}</ul>
           <div><button type="button" className="btn-primary" disabled={!takes.some(t => t.id === picked)} onClick={() => fromTake(picked!)}>Phối beat</button></div></> : <p className="small muted">Chưa có bản ghi nào trên máy này.</p>)}
-        {tab === 'file' && <><FileDrop id="pn-giong" label="File hoặc video đang hát" file={null} setFile={f => { if (f) void run(s => beatFromFile(f, style, ai, s)); }} /><label className="check"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />File có nhạc nền{ai && <span className="small muted">AI tách giọng, tải 180 MB lần đầu</span>}</label></>}
+        {tab === 'file' && <><FileDrop id="pn-giong" label="File hoặc video đang hát" file={null} setFile={f => { if (f) void run(s => beatFromFile(f, style, ai, s)); }} /><label className="check"><input type="checkbox" checked={ai} onChange={e => setAi(e.target.checked)} />File có nhạc nền</label>{ai && <SepSize />}</>}
       </>}
       {err && <p className="error" role="alert">{err}</p>}
     </section>

@@ -1,8 +1,9 @@
 // Trang Hát theo nốt: ra một nốt, nghe micro và chỉ kim lệch cent, giữ đúng đủ lâu thì tính đúng.
 import { useEffect, useRef, useState } from 'react';
-import { audioCtx, noteName, pc, playNote, solName, yin } from '../../lib/audio';
+import { noteName, pc, playNote, solName } from '../../lib/audio';
 import { KEYS, useStored } from '../../lib/storage';
-import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { openEar, type LiveEar } from '../../lib/f0';
+import { closeMic, MIC_ERROR } from '../../lib/mic';
 import { HAT_NOT } from '../../content/huong-dan';
 import { burst } from '../../lib/fx';
 import { IconPlay } from '../../components/Icons';
@@ -31,7 +32,7 @@ export default function SingPage() {
   const big = useRef<HTMLDivElement>(null);
   const [stats, setStats] = useStored(KEYS.sing, { tries: 0, ok: 0, sumAbs: 0 });
 
-  const st = useRef({ stream: null as MediaStream | null, an: null as AnalyserNode | null, raf: 0, hist: [] as number[], hold: 0, last: 0, done: false, target: null as number | null, anyOct: true, auto: true });
+  const st = useRef({ stream: null as MediaStream | null, ear: null as LiveEar | null, raf: 0, hist: [] as number[], hold: 0, last: 0, done: false, target: null as number | null, anyOct: true, auto: true });
   useEffect(() => { st.current.anyOct = anyOct; st.current.auto = auto; }, [anyOct, auto]);
 
   function newNote() {
@@ -49,9 +50,8 @@ export default function SingPage() {
   function loop() {
     const s = st.current; s.raf = requestAnimationFrame(loop);
     const now = performance.now(), dt = (now - s.last) / 1000;
-    if (dt < 0.05 || !s.an) return; s.last = now;
-    const buf = new Float32Array(s.an.fftSize); s.an.getFloatTimeDomainData(buf);
-    const m = yin(buf, audioCtx().sampleRate);
+    if (dt < 0.05 || !s.ear) return; s.last = now;
+    const m = s.ear.read();
     if (m == null || s.target == null) { s.hist = []; s.hold = Math.max(0, s.hold - dt); setHold(s.hold); setCents(null); return; }
     s.hist.push(m); if (s.hist.length > 5) s.hist.shift();
     const med = s.hist.slice().sort((a, b) => a - b)[s.hist.length >> 1];
@@ -87,8 +87,8 @@ export default function SingPage() {
     if (st.current.stream) { stopMic(); setMsg('Micro đang tắt'); return; }
     setErr('');
     try {
-      const { stream, an } = await openMic();
-      Object.assign(st.current, { stream, an, hist: [], last: performance.now() });
+      const { stream, ear } = await openEar();
+      Object.assign(st.current, { stream, ear, hist: [], last: performance.now() });
       setMicOn(true); setMsg(st.current.target == null ? 'Bấm Nốt mới để nghe nốt cần hát' : 'Hát nốt này');
       loop();
     } catch {

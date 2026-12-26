@@ -21,7 +21,7 @@ export const PHONG_THU: Guide = {
       ['Giảm ồn', 'Bỏ tiếng quạt, máy lạnh, tiếng xì. Web tự chọn mức theo bản thu. Kéo quá tay thì giọng nghe như dưới nước.'],
       ['Tiếng lặt vặt', 'Bỏ tiếng lách cách, tiếng chép miệng, tiếng chạm micro, và làm êm khoảng nghỉ.'],
       ['Tiếng thở', 'Hạ nhỏ tiếng lấy hơi giữa các câu. Nên chừa lại một chút cho tự nhiên.'],
-      ['Chỉ giữ giọng bằng AI', 'Dùng khi bản thu lẫn nhạc hoặc tiếng người khác. Lần đầu phải tải mô hình khoảng 180 MB.'],
+      ['Chỉ giữ giọng bằng AI', 'Dùng khi bản thu lẫn nhạc hoặc tiếng người khác. Lần đầu phải tải mô hình 180 đến 464 MB tùy máy.'],
     ] },
     { title: 'Bước 2: Đóng tune', items: [
       ['Độ mạnh', 'Khoảng 30 đến 60 là sửa cho chuẩn mà không ai nhận ra. Gần 100 là tiếng máy kiểu auto-tune.'],

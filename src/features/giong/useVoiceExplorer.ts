@@ -1,7 +1,7 @@
 // Khám phá giọng: nghe micro liên tục, báo nốt đang hát (lệch bao nhiêu cent) và gom các nốt đã giữ vững để đoán tông, loại giọng.
 import { useEffect, useRef, useState } from 'react';
-import { audioCtx, yin } from '../../lib/audio';
-import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { openEar, type LiveEar } from '../../lib/f0';
+import { closeMic, MIC_ERROR } from '../../lib/mic';
 
 export interface HeldNote { t0: number; t1: number; midi: number }
 const MIN_HOLD = 0.15; // giây: giữ nốt ít nhất chừng này mới tính là một nốt
@@ -11,7 +11,7 @@ export function useVoiceExplorer() {
   const [live, setLive] = useState<number | null>(null);
   const [notes, setNotes] = useState<HeldNote[]>([]);
   const [err, setErr] = useState('');
-  const st = useRef<{ stream?: MediaStream; an?: AnalyserNode; raf: number; win: number[]; cur: HeldNote | null; silent: number }>({ raf: 0, win: [], cur: null, silent: 0 });
+  const st = useRef<{ stream?: MediaStream; ear?: LiveEar; raf: number; win: number[]; cur: HeldNote | null; silent: number }>({ raf: 0, win: [], cur: null, silent: 0 });
 
   function flush() {
     const s = st.current, c = s.cur; s.cur = null;
@@ -19,10 +19,9 @@ export function useVoiceExplorer() {
   }
 
   function loop() {
-    const s = st.current; if (!s.an) return;
+    const s = st.current; if (!s.ear) return;
     s.raf = requestAnimationFrame(loop);
-    const buf = new Float32Array(s.an.fftSize); s.an.getFloatTimeDomainData(buf);
-    const m = yin(buf, audioCtx().sampleRate), now = performance.now() / 1000;
+    const m = s.ear.read(), now = performance.now() / 1000;
     if (m == null) { // im lặng: giữ số cũ một chút cho đỡ nhấp nháy
       if (++s.silent > 8) { setLive(null); s.win = []; flush(); }
       return;
@@ -38,11 +37,11 @@ export function useVoiceExplorer() {
 
   async function start() {
     setErr('');
-    try { const { stream, an } = await openMic(); st.current.stream = stream; st.current.an = an; } catch { setErr(MIC_ERROR); return; }
+    try { const { stream, ear } = await openEar(); st.current.stream = stream; st.current.ear = ear; } catch { setErr(MIC_ERROR); return; }
     st.current.raf = requestAnimationFrame(loop); setOn(true);
   }
   function stop() {
-    const s = st.current; cancelAnimationFrame(s.raf); flush(); closeMic(s.stream); s.stream = undefined; s.an = undefined; s.win = [];
+    const s = st.current; cancelAnimationFrame(s.raf); flush(); closeMic(s.stream); s.stream = undefined; s.ear = undefined; s.win = [];
     setOn(false); setLive(null);
   }
   const clear = () => setNotes([]);

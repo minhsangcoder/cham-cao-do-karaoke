@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { isBlack, noteName, playNote, solName } from '../lib/audio';
+import { warmPiano } from '../lib/piano';
 
 export interface PianoProps {
   from: number; to: number;          // số MIDI, nên bắt đầu và kết thúc bằng phím trắng
@@ -10,6 +12,7 @@ export interface PianoProps {
 }
 
 export default function Piano({ from, to, highlight = [], marks = {}, labels = 'both', onPress, silent }: PianoProps) {
+  useEffect(() => { if (!silent) warmPiano(); }, [silent]);
   const whites: number[] = [];
   for (let m = from; m <= to; m++) if (!isBlack(m)) whites.push(m);
   const w = 100 / whites.length;

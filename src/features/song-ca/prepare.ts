@@ -1,9 +1,9 @@
 // Chuẩn bị bản ca sĩ cho Song ca: lấy giọng ca sĩ (AI tách hoặc file acapella), đo cao độ và đoán tông, chỉ trong đoạn sẽ hát.
-import { PitchCore } from '../../lib/pitchCore.js';
+import { voicePitch } from '../../lib/f0';
 import { decodeFile } from '../../lib/audio';
 import { HOP, SR } from '../../lib/compare';
 import { detectKeys, type Key } from '../../lib/key';
-import { aiVocals, type Step } from '../../lib/separate';
+import { aiVocals, type Step } from '../../lib/tach/separate';
 
 export type Src = 'ai' | 'acapella';
 
@@ -33,7 +33,7 @@ export async function prepare(src: Src, file: File, from: number | null, to: num
   }
   if (voice.length < SR * 2) throw new Error('Đoạn hát quá ngắn. Kiểm tra lại giây bắt đầu và kết thúc.');
   step('Đo cao độ giọng ca sĩ', 0);
-  const singer = (await PitchCore.pitchTrack(voice, (p: number) => step('Đo cao độ giọng ca sĩ', p))).midi as Float32Array;
+  const singer = (await voicePitch(voice, (p: number) => step('Đo cao độ giọng ca sĩ', p))).midi as Float32Array;
   step('Xong', 1);
   return { singer, start, end: start + voice.length / SR, key: keyOfTrack(singer), url: URL.createObjectURL(file) };
 }

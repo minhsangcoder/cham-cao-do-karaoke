@@ -1,7 +1,8 @@
 // Cả quy trình Phân tích bài hát: đọc tệp → (AI tách 4 lớp) → AI nghe nhịp, tông, hợp âm → chép giai điệu và bass → nghe tìm nhạc cụ.
 import { decodeFile, downsample } from '../../lib/audio';
+import { voicePitch } from '../../lib/f0';
 import { PitchCore } from '../../lib/pitchCore.js';
-import { aiStems, type Stems, type Step } from '../../lib/separate';
+import { aiStems, type Stems, type Step } from '../../lib/tach/separate';
 import { mainProgression, type Chord } from './chords';
 import { voiceShift, type Key } from '../../lib/key';
 import { hearSong } from '../../lib/nghe';
@@ -34,6 +35,8 @@ async function track(x: Float32Array, label: string, step: Step, fmin?: number) 
   const pt = await PitchCore.pitchTrack(x, p => step(label, p), fmin);
   return transcribe(pt.midi, HOP);
 }
+/** Giọng hát thì để AI dò; bass và đàn dẫn vẫn đo theo cách cũ vì AI này chỉ quen giọng người. */
+async function sung(x: Float32Array, label: string, step: Step) { step(label, 0); return transcribe((await voicePitch(x, p => step(label, p))).midi, PitchCore.HOP); }
 
 export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOutput> {
   step('Đọc âm thanh', 0);
@@ -52,7 +55,7 @@ export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOu
   const acc = await spectra(back ?? mix, SR, p => step('Đo độ lệch dây của nhạc đệm', p));
 
   let melody: Melody | null = null, guide = false, bass: Melody | null = null;
-  if (x.kind === 'ca-si') melody = await track(downsample(stems!.vocals, 2), 'Chép giai điệu giọng hát', step);
+  if (x.kind === 'ca-si') melody = await sung(downsample(stems!.vocals, 2), 'Chép giai điệu giọng hát', step);
   else {
     melody = guideMelody(await track(mix, 'Tìm giai điệu đàn dẫn (nếu có)', step, 150));
     guide = !!melody;
@@ -66,7 +69,7 @@ export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOu
 
 /** Giọng hát mộc: không tách lớp, mọi thứ (tông, nhịp, hợp âm) suy ra từ chính các nốt bạn hát. */
 async function analyzeVoice(mix: Float32Array, offset: number, duration: number, step: Step): Promise<AnalyzeOutput> {
-  const melody = await track(mix, 'Chép các nốt bạn hát', step);
+  const melody = await sung(mix, 'Chép các nốt bạn hát', step);
   if (melody.notes.length < 8) throw new Error('Trang nghe được quá ít nốt hát. Thu lại ở chỗ yên tĩnh, hát rõ từng nốt (ngân "la la" cũng được), đoạn dài hơn 10 giây.');
   const keys = voiceKeys(melody), key = keys[0];
   const altKey = keys.find(k => k.minor !== key.minor && k.scale.every(s => key.scale.includes(s))) ?? keys[1];

@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { decodeFile, downsample } from '../../../lib/audio';
 import { wavFile } from '../../../lib/audioFile';
+import { MODEL } from '../../../lib/f0';
 import { hearSong } from '../../../lib/nghe';
-import { separate, type Step } from '../../../lib/separate';
+import { separate, type Step } from '../../../lib/tach/separate';
 import { addTake, findTake, takeFile } from '../../../lib/takes';
 import { resample, toBuffer } from '../../phong-thu/sound.ts';
 import { songParts, type Song } from '../song.ts';
@@ -15,13 +16,13 @@ import { SR, type Answer, type Ask } from './worker.ts';
 const LONGEST = 8 * 60; // giây
 const cs = (t: number) => Math.round(t * 100) / 100; // bài lưu trong localStorage nên giữ số ngắn
 let w: Worker | null = null, n = 0; const wait = new Map<number, { ok: (a: Answer) => void; no: (e: Error) => void; prog?: (p: number) => void }>();
-function ask(q: Omit<Ask, 'id'>, prog?: (p: number) => void): Promise<Answer> {
+function ask(q: Omit<Ask, 'id' | 'model'>, prog?: (p: number) => void): Promise<Answer> {
   if (!w) {
     w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<Answer>) => { const a = e.data, j = wait.get(a.id); if (!j) return; if (a.p != null) { j.prog?.(a.p); return; } wait.delete(a.id); if (a.err) j.no(new Error(a.err)); else j.ok(a); };
     w.onerror = () => { wait.forEach(j => j.no(new Error('Máy không chạy được phần nghe giọng. Tải lại trang rồi thử lại.'))); wait.clear(); w = null; };
   }
-  const id = ++n; return new Promise((ok, no) => { wait.set(id, { ok, no, prog }); w!.postMessage({ ...q, id }, q.x ? [q.x.buffer] : []); });
+  const id = ++n; return new Promise((ok, no) => { wait.set(id, { ok, no, prog }); w!.postMessage({ ...q, id, model: MODEL() }, q.x ? [q.x.buffer] : []); });
 }
 
 /** Giọng của một bản ghi, 48 kHz một kênh. null nếu bản ghi đã bị xóa. */

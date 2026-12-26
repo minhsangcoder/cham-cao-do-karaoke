@@ -4,6 +4,7 @@ import { SONG_CA } from '../../content/huong-dan';
 import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
 import More from '../../components/More';
+import SepSize from '../../components/SepSize';
 import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
 import TolSelect from '../../components/TolSelect';
@@ -62,7 +63,7 @@ export default function SongCaPage() {
               <label className="check"><input type="checkbox" checked={echo} onChange={e => setEcho(e.target.checked)} />Tôi không đeo tai nghe</label>
             </More>
             <button className="btn-primary" type="submit" disabled={busy}>{busy ? 'Đang chuẩn bị…' : 'Chuẩn bị bài'}</button>
-            {src === 'ai' && !busy && <p className="tiny muted center">Chọn một đoạn ngắn thì nhanh hơn. Lần đầu tải AI khoảng 180 MB.</p>}
+            {src === 'ai' && !busy && <p className="center"><SepSize /></p>}
             {prog && busy && <StepProgress text={prog.text} p={prog.p} />}
             {err && <p className="error">{err}</p>}
           </form>

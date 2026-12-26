@@ -50,7 +50,7 @@ export const CA_SI: Guide = {
   ],
   groups: [
     { title: 'Cách lấy giọng ca sĩ', items: [
-      ['AI tách giọng', 'AI htdemucs của Meta tách giọng khỏi nhạc. Lần đầu tải mô hình khoảng 180 MB, sau đó trình duyệt giữ lại. Máy có WebGPU (Chrome, Edge, Safari mới) chạy nhanh, máy khác sẽ chậm.'],
+      ['AI tách giọng', 'Máy tính có card đồ họa dùng AI Mel-Band RoFormer (tải 464 MB lần đầu), tách sạch hơn. Điện thoại và máy khác dùng htdemucs của Meta (180 MB). Dòng dưới nút cho đổi sang bản nhẹ khi mạng yếu hoặc máy chạy lâu. Tải xong trình duyệt giữ lại, lần sau không tải nữa.'],
       ['Acapella', 'File chỉ có giọng ca sĩ. Nhanh và chính xác nhất.'],
       ['Trừ karaoke', 'Trang lấy bài gốc trừ đi bản karaoke, phần còn lại là giọng. Chỉ chạy tốt khi hai bản cùng một nguồn, cùng bản phối.'],
     ] },
@@ -82,7 +82,7 @@ export const SONG_CA: Guide = {
     { title: 'Các lựa chọn', items: [
       ['Vừa hát vừa so', 'Báo trùng hay lệch ngay trong lúc hát.'],
       ['Hát xong mới so', 'Lúc hát chỉ hiện nốt để bạn hát tự nhiên, hết bài mới chấm.'],
-      ['Bản có nhạc', 'AI tách giọng ca sĩ để biết ca sĩ hát nốt nào. Lần đầu tải khoảng 180 MB và tách khá lâu, nên chọn một đoạn (ví dụ một điệp khúc).'],
+      ['Bản có nhạc', 'AI tách giọng ca sĩ để biết ca sĩ hát nốt nào. Lần đầu tải 180 đến 464 MB tùy máy và tách khá lâu, nên chọn một đoạn (ví dụ một điệp khúc).'],
       ['Chỉ có giọng', 'File acapella: nhanh và chính xác nhất. Lúc hát bạn nghe đúng file này.'],
       ['Không đeo tai nghe', 'Bật lọc tiếng vang của trình duyệt. Dùng được nhưng đo kém chính xác hơn.'],
       TOL,
@@ -136,7 +136,7 @@ export const PHAN_TICH: Guide = {
   ],
   groups: [
     { title: 'Loại file', items: [
-      ['Bản ca sĩ', 'AI tách bài thành 4 lớp (giọng, trống, bass, còn lại), chép giai điệu và bass thành nốt, xem ca sĩ hát đúng tông nhạc chưa. Lần đầu tải khoảng 180 MB, nên dùng Wi-Fi.'],
+      ['Bản ca sĩ', 'AI tách bài thành 4 lớp (giọng, trống, bass, còn lại), chép giai điệu và bass thành nốt, xem ca sĩ hát đúng tông nhạc chưa. Lần đầu tải 180 đến 644 MB tùy máy, nên dùng Wi-Fi. Chọn một đoạn ngắn thì nhanh hơn.'],
       ['Karaoke', 'Đoán tông, nhịp, vòng hợp âm và gợi ý cách lấy tông trước khi hát. Nếu có đàn chạy giai điệu thì trang thử chép luôn nốt.'],
       ['Giọng mộc', 'Bạn tự thu giọng, không có nhạc (hát hay ngân "la la" đều được). Trang chép nốt, đoán tông, gợi ý nhịp và hợp âm đệm, nhận xét khung giai điệu có làm thành bài được không.'],
     ] },
