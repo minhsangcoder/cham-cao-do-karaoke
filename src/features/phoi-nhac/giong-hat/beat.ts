@@ -64,6 +64,12 @@ export function follow(hits: Hits, bpm: number, ba = false): { bpm: number; pins
   const real = (pins.at(-1)![1] - pins[0][1]) / (pins.at(-1)![0] - pins[0][0]) * 60; return { bpm: real, pins };
 }
 
+/** Mốc nối từ các phách AI nghe được trong nhạc nền. Phách đầu ô rơi vào số chia hết cho 4, và cứ 4 phách đặt một mốc cho đỡ rung. */
+export function pinsOf(beats: number[], downbeats: number[] = []): Pins {
+  const vote = [0, 0, 0, 0], firsts = new Set(downbeats); beats.forEach((b, i) => { if (firsts.has(b)) vote[i % 4]++; }); const d = vote.indexOf(Math.max(...vote));
+  const pins = beats.map((t, i): [number, number] => [t, i - d]).filter((_, i) => i % 4 === d); return pins.length > 1 ? pins : [[beats[0], 0], [beats.at(-1)!, beats.length - 1]];
+}
+
 /** Giây `t` của bản hát rơi vào phách thứ mấy. */
 export function beatOf(pins: Pins, t: number): number {
   let i = 0; while (i < pins.length - 2 && pins[i + 1][0] <= t) i++; const [a, u] = pins[i], [b, v] = pins[i + 1]; return u + (t - a) * (v - u) / (b - a);

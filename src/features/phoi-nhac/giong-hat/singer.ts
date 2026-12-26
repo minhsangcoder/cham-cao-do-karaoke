@@ -1,7 +1,8 @@
 // Nối bản hát với mục Phối nhạc: lấy âm thanh từ micro, bản ghi hoặc file, dựng beat theo, và cho giọng chạy cùng beat khi nghe.
 import { useEffect, useState } from 'react';
-import { decodeFile } from '../../../lib/audio';
+import { decodeFile, downsample } from '../../../lib/audio';
 import { wavFile } from '../../../lib/audioFile';
+import { hearSong } from '../../../lib/nghe';
 import { separate, type Step } from '../../../lib/separate';
 import { addTake, findTake, takeFile } from '../../../lib/takes';
 import { resample, toBuffer } from '../../phong-thu/sound.ts';
@@ -12,6 +13,7 @@ import type { Heard } from './hear.ts';
 import { SR, type Answer, type Ask } from './worker.ts';
 
 const LONGEST = 8 * 60; // giây
+const cs = (t: number) => Math.round(t * 100) / 100; // bài lưu trong localStorage nên giữ số ngắn
 let w: Worker | null = null, n = 0; const wait = new Map<number, { ok: (a: Answer) => void; no: (e: Error) => void; prog?: (p: number) => void }>();
 function ask(q: Omit<Ask, 'id'>, prog?: (p: number) => void): Promise<Answer> {
   if (!w) {
@@ -38,10 +40,12 @@ export async function makeBeat(src: Source, style: string, step: Step) {
 export async function beatFromTake(take: string, style: string, step: Step) {
   step('Đang mở bản ghi', 0); const x = await soundOf(take); if (!x) throw new Error('Không còn bản ghi này trên máy.'); await makeBeat({ x, take }, style, step);
 }
-/** ai: file còn nhạc nền, nhờ AI giữ lại mỗi giọng. */
+/** ai: file còn nhạc nền. AI nghe nhạc nền để biết phách, phách đầu ô và tông, rồi giữ lại mỗi giọng. */
 export async function beatFromFile(file: File, style: string, ai: boolean, step: Step) {
   step('Đang đọc file', 0); if (!ai) return makeBeat({ x: await decodeFile(file, SR, t => step(t, 0)) }, style, step);
-  const y = (await decodeFile(file, 44100, t => step(t, 0))).slice(0, LONGEST * 44100), { vocals } = await separate(y.slice(), y, step); return makeBeat({ x: vocals!, sr: 44100 }, style, step);
+  const y = (await decodeFile(file, 44100, t => step(t, 0))).slice(0, LONGEST * 44100), { tempo, key, ai: sure } = await hearSong(downsample(y, 2), step), { vocals } = await separate(y.slice(), y, step);
+  const fix: Fix = sure ? { major: (key.tonic + (key.minor ? 3 : 0)) % 12, minor: key.minor, ...(tempo.meter === 4 ? { song: { bpm: tempo.bpm, beats: tempo.beats.map(cs), downbeats: tempo.downbeats?.map(cs) } } : {}) } : {};
+  return makeBeat({ x: vocals!, sr: 44100, fix }, style, step);
 }
 
 /** Giọng đã khớp beat, dài bằng cả bài, kèm mức chỉnh to nhỏ. null nếu bản ghi đã bị xóa. */

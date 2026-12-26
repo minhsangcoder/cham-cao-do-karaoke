@@ -38,6 +38,11 @@ for (const st of STYLES) {
 }
 const twice = redo(s, { fix: { bpm: s.sing.tempo * 2 } }); assert(Math.abs(twice.bpm / s.bpm - 2) < 0.06); assert.equal(redo(s, { fix: { shift: 2 } }).sing.shift, 2); assert.equal(redo(s, { fix: { major: 4, minor: true } }).key, 1);
 const c = deriveSong(one.heard, 'ballad', 't', { bpm: 90, shift: 0, click: { bpm: 90, at: -0.5 } }); assert.equal(c.bpm, 90); assert(Math.abs(B.beatOf(c.sing.pins, 0.5) - 1.5) < 0.01); assert.throws(() => deriveSong({ dur: 9, cents: 0, notes: [], hits: [] }, 'ballad', 't'));
+// File có nhạc nền: đã biết phách và phách đầu ô thì beat phải vào đúng, kể cả khi thể loại chạy nhanh gấp đôi
+for (let i = 0; i < 12; i++) {
+  const x = sing(i), n = 1 + i % 4, beats = x.beats.slice(4 - n), song = { bpm: x.bpm, beats, downbeats: beats.filter((_, j) => (j - n) % 4 === 0) }, y = deriveSong(x.heard, i % 2 ? 'trap' : 'ballad', 't', { song, major: x.key }), k = Math.round(y.bpm / x.bpm * 2) / 2;
+  assert.equal(y.sing.major, x.key); assert([0.5, 1, 2].includes(k), `${y.bpm} ${x.bpm}`); for (const b of x.beats.filter((_, j) => j % 4 === 0)) { const u = (B.beatOf(y.sing.pins, b) - y.sing.zero) / (4 * Math.min(k, 1)); assert(Math.abs(u - Math.round(u)) < 0.05, `bài ${i} phách đầu lệch ${u}`); }
+}
 ok('đủ 15 thể loại, sửa tốc độ, phách đầu, tông, hát theo gõ nhịp');
 
 // Giọng thật bằng âm thanh: tiếng hát giả hơi phô, chép ra nốt rồi kéo khớp beat

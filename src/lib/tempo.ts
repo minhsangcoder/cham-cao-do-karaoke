@@ -1,6 +1,7 @@
 // Đoán tốc độ (BPM) và vị trí các phách từ đường bao nhịp.
 
-export interface Tempo { bpm: number; beats: number[]; confidence: number }
+/** beats: giây của từng phách. downbeats: các phách đầu ô nhịp, meter: số phách mỗi ô (chỉ có khi AI nghe được, xem lib/nghe). */
+export interface Tempo { bpm: number; beats: number[]; confidence: number; downbeats?: number[]; meter?: number }
 
 /** Tự tương quan đường bao nhịp trong khoảng 60–180 BPM, ưu tiên quanh 100 BPM. */
 export function detectTempo(onset: Float32Array, hop: number): Tempo {

@@ -1,9 +1,7 @@
 // Nghe một bài để lấy nhịp, tông và hợp âm. Mọi lời gọi sang phần phân tích nằm ở file này, để sau đổi cách nghe chỉ sửa một chỗ.
 import { decodeFile } from '../../lib/audio';
-import { detectKeys } from '../../lib/key';
+import { hearSong } from '../../lib/nghe';
 import { spectra } from '../../lib/spectrum';
-import { detectTempo, type Tempo } from '../../lib/tempo';
-import { detectChords } from '../phan-tich/chords';
 import type { Heard } from './chart';
 
 const SR = 22050;
@@ -15,12 +13,10 @@ export async function listen(file: File, step: Step): Promise<{ heard: Heard; x:
   const x = await decodeFile(file, SR, t => step(t, 0)), dur = x.length / SR;
   if (dur < 10) throw new Error('File quá ngắn, cần ít nhất 10 giây.');
   if (dur > 12 * 60) throw new Error('File quá dài, hãy dùng file dưới 12 phút.');
-  const sp = await spectra(x, SR, p => step('Nghe nhịp và hợp âm', p));
-  const tempo: Tempo & { downbeats?: number[]; meter?: number } = detectTempo(sp.onset, sp.onsetHop);
+  const { tempo, key, chords } = await hearSong(x, step);
   if (tempo.beats.length < 8) throw new Error('Không nghe ra nhịp trong file này. Thử bài khác có nhạc đệm rõ.');
-  const sum = new Array<number>(12).fill(0); for (const c of sp.chroma) for (let k = 0; k < 12; k++) sum[k] += c[k];
-  const key = detectKeys(sum)[0], chords = detectChords(sp.chroma, sp.bass, sp.chromaHop, tempo.beats, key, dur);
   if (!chords.length) throw new Error('Không nghe ra hợp âm trong file này.');
+  const sp = await spectra(x, SR, p => step('Nghe kiểu nhịp', p));
   return { x, heard: { dur, key: key.name, bpm: tempo.bpm, beats: tempo.beats, chords, downbeats: tempo.downbeats, meter: tempo.meter, triplet: isTriplet(sp.onset, sp.onsetHop, tempo.beats) } };
 }
 

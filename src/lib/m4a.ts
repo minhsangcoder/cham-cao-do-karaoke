@@ -27,13 +27,13 @@ const config = (sr: number, ch: number): AudioEncoderConfig => ({ codec: 'mp4a.4
 /** Máy này tự nén AAC được không (Chrome trên Android, Windows, Mac và Safari mới thì được). */
 export const canEncode = async (sr: number, ch: number) => typeof AudioEncoder !== 'undefined' && !!(await AudioEncoder.isConfigSupported(config(sr, ch)).catch(() => null))?.supported;
 
-export async function encodeM4a(chs: Float32Array[], sr: number, onProg: (p: number) => void): Promise<Blob> {
+export async function encodeM4a(chs: Float32Array[], sr: number, onProg: (p: number) => void, bitrate = 256_000): Promise<Blob> {
   const n = chs[0].length, C = chs.length, STEP = 1024 * 16, frames: Uint8Array[] = []; let asc = Uint8Array.of(0x11, 0x80 | (C << 3)), bad: Error | null = null;
   const enc = new AudioEncoder({
     output: (c, m) => { const b = new Uint8Array(c.byteLength); c.copyTo(b); frames.push(b); const d = m?.decoderConfig?.description; if (d) asc = ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice() : new Uint8Array(d as ArrayBuffer).slice(); },
     error: e => { bad = e; },
   });
-  enc.configure({ ...config(sr, C), aac: { format: 'aac' } } as AudioEncoderConfig);
+  enc.configure({ ...config(sr, C), bitrate, aac: { format: 'aac' } } as AudioEncoderConfig);
   for (let o = 0; o < n; o += STEP) {
     const m = Math.min(STEP, n - o), data = new Float32Array(m * C); chs.forEach((c, i) => data.set(c.subarray(o, o + m), i * m));
     const a = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: m, numberOfChannels: C, timestamp: Math.round(o / sr * 1e6), data }); enc.encode(a); a.close();

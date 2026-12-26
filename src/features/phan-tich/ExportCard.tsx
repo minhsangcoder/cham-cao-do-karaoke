@@ -53,7 +53,7 @@ export default function ExportCard({ r, base }: { r: AnalyzeOutput; base: string
           </ul>
         </div>
       ) : (
-        <p className="small muted">Bật "Tách lớp nhạc cụ bằng AI" rồi phân tích lại để nghe riêng từng lớp.</p>
+        <p className="small muted">{r.kind === 'ca-si' ? 'Máy này không cất được các lớp đã tách. Phân tích lại từ file để nghe riêng từng lớp.' : 'Bật "Tách lớp nhạc cụ bằng AI" rồi phân tích lại để nghe riêng từng lớp.'}</p>
       )}
     </div>
   );

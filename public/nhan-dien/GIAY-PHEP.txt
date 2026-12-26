@@ -31,3 +31,69 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+======================================================================
+Mô hình nhip.onnx (dò phách và phách đầu ô nhịp)
+
+- Beat This! bản nhỏ (small0) của Francesco Foscarin, Jan Schlüter và Gerhard Widmer (ISMIR 2024).
+  Tác giả ghi rõ cả mã nguồn lẫn trọng số theo giấy phép MIT: https://github.com/CPJKU/beat_this
+- Bản ONNX 16 bit lấy nguyên từ https://huggingface.co/Andremi/audioweb-models (analysis/beat_this_small.onnx)
+  SHA-256: 6d9e1b3ebdb953b0bacf6755e6fa421e04e74709cdbe4abcc6f0e4b432c89f09
+- Tác giả lưu ý: một phần nhạc dùng để dạy mô hình có bản quyền, người dùng tự cân nhắc.
+
+MIT License
+
+Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+======================================================================
+Mô hình hop-am.onnx (dò hợp âm, 170 loại)
+
+- BTC, "A Bi-Directional Transformer for Musical Chord Recognition" của Jonggwon Park và cộng sự (ISMIR 2019).
+  Kho mã nguồn kèm trọng số ghi giấy phép MIT: https://github.com/jayg996/BTC-ISMIR19
+- Bản ONNX 16 bit lấy nguyên từ https://huggingface.co/Andremi/audioweb-models (analysis/btc_large_voca.onnx)
+  SHA-256: 3576d3a52628e130252af8b70378dbbd2f678efe27c9dd520930d671055bad2a
+- CẦN LƯU Ý nếu sau này web kiếm tiền: mô hình học từ bảng hợp âm Isophonics, Robbie Williams và UsPop2002. Tác giả
+  phát hành theo MIT, nhưng có nơi đăng lại (huggingface.co/cstr/btc-chords-GGUF) cho rằng điều khoản của các bảng đó
+  chỉ cho dùng phi thương mại. Lúc đó hãy hỏi lại tác giả hoặc thay mô hình. Web tự lùi về cách dò đơn giản nếu bỏ file này.
+
+MIT License
+
+Copyright (c) 2019 Jonggwon Park
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

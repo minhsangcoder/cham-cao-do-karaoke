@@ -48,7 +48,8 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - **Karaoke:** tông, BPM, vòng hợp âm, cách lấy tông trước khi hát; thử chép giai điệu nếu bản karaoke có đàn dẫn. Tách lớp bằng AI là tùy chọn.
 - **Giọng hát mộc:** tự hát một ý tưởng không cần nhạc, trang chép nốt, đoán tông, gợi ý nhịp và hợp âm đệm (có nút đàn thử), nhận xét khung giai điệu và nút chép kết quả để hỏi AI.
 - Tải được file MIDI (giai điệu, bass, hợp âm) và WAV từng lớp đã tách. Mọi thứ chạy trên trình duyệt, cùng mô hình AI với So với ca sĩ.
-- Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng.
+- **Nhịp và hợp âm:** AI dò từng phách và phách đầu ô nhịp (Beat This! bản nhỏ, 4,9 MB), AI dò hợp âm (BTC, 6,5 MB) rồi web sửa lại theo tông, nốt bass và vị trí trong ô nhịp. Trên 89 đoạn nhạc GTZAN không dùng lúc chỉnh, điểm khớp phách (F1, sai số 70 ms) là 0,87 so với 0,42 của cách cũ, phách đầu ô 0,75. Trên 15 beat mẫu của web, hợp âm ba nốt đúng 87% thời gian so với 59%. Yếu ở lo-fi, R&B, funk và slow rock (hay đếm thành nhịp chia ba). Không tải được AI thì tự lùi về cách cũ. Giấy phép: `public/nhan-dien/GIAY-PHEP.txt`. Kiểm tra: `npm run test:nghe`.
+- **Bài đã phân tích:** 20 bài gần nhất cất trên máy (IndexedDB) kèm tiếng và các lớp đã tách, mở lại không cần file.
 - **Nhạc cụ trong bài:** AI (EfficientAT, dạy thêm trên OpenMIC-2018, 8,6 MB, nằm sẵn trong web) liệt kê nhạc cụ và đoạn xuất hiện. Trên phần dữ liệu kiểm tra chưa học, báo đúng khoảng 90% và bắt được khoảng 80%; yếu ở bass, organ, sáo, clarinet, accordion. Chưa biết nhạc cụ dân tộc Việt Nam. Giấy phép: `public/nhan-dien/GIAY-PHEP.txt`. Kiểm tra: `npm run test:nhac-cu`.
 
 ### Giọng của bạn

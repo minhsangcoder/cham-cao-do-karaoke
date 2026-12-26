@@ -16,12 +16,19 @@
 
 .prog { display: flex; flex-wrap: wrap; gap: 8px; }
 .prog button { min-width: 64px; font-size: 18px; font-weight: 700; }
+.count { display: flex; align-items: center; gap: 10px; height: 18px; }
+.count i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.count i:first-child { width: 16px; height: 16px; }
+.count i[data-on=true] { background: var(--accent); }
 .chordStrip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 .chordStrip button { flex: none; display: grid; gap: 2px; padding: 8px 12px; min-width: 62px; background: var(--card); }
 .chordStrip button span { font-size: 11px; color: var(--muted); font-weight: 400; }
 .chordStrip button.cur { background: var(--accent); color: var(--accent-ink); }
 .chordStrip button.cur span { color: inherit; }
 
+
+.actions { display: flex; gap: 8px; }
+.actions button { white-space: nowrap; }
 .dl { justify-self: start; }
 .stems { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .stems li { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-card); background: var(--card); }
