@@ -3,7 +3,7 @@ import type { Chord } from '../../lib/nghe/chords';
 import { chordName } from '../../lib/nghe/simple';
 
 export type { Chord } from '../../lib/nghe/chords';
-export { chordName, detectChords } from '../../lib/nghe/simple';
+export { chordName } from '../../lib/nghe/simple';
 
 /** Tên hợp âm ba nốt: bỏ phần thêm (7, maj7, 6...) vì cùng một vòng hợp âm, lần sau người chơi hay thêm bớt nốt. */
 export const triadName = (c: Chord) => (c.q == null || /^(dim|aug|sus)/.test(c.q) ? c.name : chordName(c.root, c.minor));

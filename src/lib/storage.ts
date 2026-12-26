@@ -20,6 +20,8 @@ export const KEYS = {
   beatMode: 'phoi-nhac-che-do',     // chế độ mục Phối nhạc: { pro }
   theoryMode: 'nhac-ly-che-do',     // bản đọc của lộ trình nhạc lý: { brief }
   songs: 'bai-da-phan-tich',       // danh sách bài đã phân tích, kết quả đầy đủ nằm ở lib/songs.ts
+  strum: 'dem-guitar-lich-su',     // các lượt tập quạt guitar, mới nhất trước
+  strumPrefs: 'dem-guitar-cai-dat', // lựa chọn ở mục Đệm guitar: điệu, tốc độ, vòng hợp âm, độ to
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**
