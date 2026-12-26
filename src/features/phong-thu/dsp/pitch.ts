@@ -1,4 +1,6 @@
 // Dò cao độ giọng hát cho phần đóng tune: YIN mỗi 10 ms, giữ vài ứng viên rồi chọn đường đi mượt nhất (Viterbi) để khỏi nhảy quãng tám.
+import type { Guide } from '../../../lib/f0/rate.ts';
+import { guideAt, refine } from '../../../lib/f0/refine.ts';
 import { coef, filter } from '../../../lib/dsp/biquad.ts';
 
 export const HOP = 0.01; // giây mỗi khung
@@ -16,7 +18,15 @@ export function decimate(x: Float32Array, k: number, sr: number): Float32Array {
 
 const pct = (a: number[], p: number) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * p))] : 0; };
 
-export function trackPitch(voice: Float32Array, sr: number, onProg?: (p: number) => void): Track {
+/** Như trackPitch nhưng AI (lib/f0) đã chọn sẵn nốt, YIN chỉ đo lại quanh nốt đó cho đúng từng cent. */
+function guided(g: Guide, x: Float32Array, fs: number, level: Float32Array, gate: number): Track {
+  const midi = new Float32Array(level.length).fill(NaN);
+  for (let f = 0; f < midi.length; f++) { const m = level[f] < gate ? NaN : guideAt(g, f * HOP); if (!isNaN(m)) midi[f] = refine(x, fs, Math.round(f * HOP * fs), m); }
+  dropBlips(midi); return { midi, level };
+}
+
+/** guide: kết quả nghe của AI, không có thì tự dò bằng YIN. */
+export function trackPitch(voice: Float32Array, sr: number, onProg?: (p: number) => void, guide?: Guide | null): Track {
   const k = Math.round(sr / 12000), fs = sr / k, x = decimate(filter(voice, coef('hp', 75, sr)), k, sr);
   const hop = fs * HOP, n = Math.floor(x.length / hop), W = Math.round(fs * 0.026), maxT = Math.floor(fs / LO), minT = Math.floor(fs / HI);
   const midi = new Float32Array(n).fill(NaN), level = new Float32Array(n).fill(-120);
@@ -27,6 +37,7 @@ export function trackPitch(voice: Float32Array, sr: number, onProg?: (p: number)
   }
   const heard = Array.from(level).filter(v => v > -85), loud = pct(heard, 0.95), floor = pct(heard, 0.1);
   const gate = Math.max(loud - 38, Math.min(floor + 5, loud - 14));
+  if (guide) return guided(guide, x, fs, level, gate);
 
   const cT = new Float32Array(n * CAND), cC = new Float32Array(n * CAND).fill(9), num = new Uint8Array(n), d = new Float64Array(maxT + 2);
   for (let f = 0; f < n; f++) {

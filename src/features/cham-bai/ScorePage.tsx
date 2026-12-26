@@ -1,5 +1,6 @@
 // Trang Chấm bài hát: nhận file giọng hát (+ karaoke), gọi lõi pitchCore để chấm, rồi hiện kết quả.
 import { useCallback, useRef, useState } from 'react';
+import { voicePitch } from '../../lib/f0';
 import { PitchCore } from '../../lib/pitchCore.js';
 import { decodeFile } from '../../lib/audio';
 import { KEYS, loadList, useStoredList } from '../../lib/storage';
@@ -78,7 +79,7 @@ export default function ScorePage() {
       const a = await decodeFile(sing, PitchCore.SR, t => step(t, 0));
       let b: Float32Array | null = null;
       if (mode === 2 && kar) { step('Đọc âm thanh từ file karaoke', 0); b = await decodeFile(kar, PitchCore.SR, t => step(t, 0)); }
-      const r = await PitchCore.analyze(a, b, st, step);
+      const r = await PitchCore.analyze(a, b, st, step, voicePitch);
       const out: Result = { ...r, name: song.trim() || sing.name.replace(/\.[^.]+$/, ''), date: new Date().toLocaleDateString('vi-VN') };
       const id = await saveResult(out, sing, a);
       const all = [{ id, name: out.name, date: out.date, lech: out.lech, even: out.even, low: out.low, high: out.high }, ...loadList<HistItem>(KEYS.history)]; // đọc lại từ máy, vì có thể đã xóa bớt bài trong lúc chờ chấm

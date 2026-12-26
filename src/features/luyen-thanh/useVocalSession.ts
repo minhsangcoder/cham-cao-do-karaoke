@@ -1,8 +1,9 @@
 // Chạy một buổi luyện thanh: mở micro, hẹn giờ tiếng đàn từng lượt, đo cao độ, chấm từng nốt, quyết định lượt sau.
 // Không có giao diện: trang gọi start/stop và đọc running, live; khi xong gọi onFinish.
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { audioCtx, newBus, noteName, playNote, yin } from '../../lib/audio';
-import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { audioCtx, newBus, noteName, playNote } from '../../lib/audio';
+import { openEar, type LiveEar } from '../../lib/f0';
+import { closeMic, MIC_ERROR } from '../../lib/mic';
 import { drawVocal, SOLFA } from './draw';
 import { centsOff, decideDir, repNotes, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from './score';
 import type { VocalConfig } from './settings';
@@ -55,7 +56,7 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
   const [live, setLive] = useState('');
   const [err, setErr] = useState('');
   const sess = useRef<Session | null>(null);
-  const mic = useRef<{ stream: MediaStream; an: AnalyserNode } | null>(null);
+  const mic = useRef<{ stream: MediaStream; ear: LiveEar } | null>(null);
   const finishRef = useRef(onFinish);
   useEffect(() => { finishRef.current = onFinish; });
 
@@ -70,14 +71,13 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
   function loop() {
     const s = sess.current; if (!s) return;
     s.raf = requestAnimationFrame(loop);
-    const c = audioCtx(), t = c.currentTime - s.start, an = mic.current?.an;
-    if (an && t - s.last >= 0.03) {
+    const c = audioCtx(), t = c.currentTime - s.start, ear = mic.current?.ear;
+    if (ear && t - s.last >= 0.03) {
       s.last = t;
-      const buf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(buf);
-      const m = yin(buf, c.sampleRate);
+      const m = ear.read();
       if (m == null) s.hist = []; else { s.hist.push(m); if (s.hist.length > 3) s.hist.shift(); }
       const med = s.hist.length ? s.hist.slice().sort((a, b) => a - b)[s.hist.length >> 1] : null;
-      s.frames.push({ t, m: med });
+      s.frames.push({ t: t - ear.lag, m: med }); // nốt vừa đọc thật ra được hát trước đó một chút
       setLive(liveText(s, t, med));
       if (s.plan.notes.find(n => t >= n.t0 && t < n.t1)?.cue) s.note = '';
     }
@@ -87,7 +87,7 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
       if (t >= final.t0 + 0.15) { s.decided = lastRep; planNext(s); }
     }
     s.plan.notes.forEach((n, i) => {
-      if (!s.scores[i] && t > n.t1 + 0.05) { const r = scoreNote(n, s.frames, s.cfg.tol, s.cfg.anyOct); s.scores[i] = { idx: i, ...r, hit: r.score >= 0.5 }; }
+      if (!s.scores[i] && t > n.t1 + 0.15) { const r = scoreNote(n, s.frames, s.cfg.tol, s.cfg.anyOct); s.scores[i] = { idx: i, ...r, hit: r.score >= 0.5 }; }
     });
     if (canvas.current) drawVocal(canvas.current, s.plan, t, s.frames, s.scores, false, s.cfg.anyOct);
     if (t > s.plan.end + 0.2) {
@@ -99,7 +99,7 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
   async function start(cfg: VocalConfig) {
     setErr('');
     if (!mic.current) {
-      try { mic.current = await openMic(); } catch { setErr(MIC_ERROR); return false; }
+      try { mic.current = await openEar(); } catch { setErr(MIC_ERROR); return false; }
     }
     // Lịch được dựng từng lượt một để có thể đổi hướng giữa chừng.
     const c = audioCtx(), bus = newBus(), t0 = c.currentTime + 0.4, beat = 60 / cfg.bpm;

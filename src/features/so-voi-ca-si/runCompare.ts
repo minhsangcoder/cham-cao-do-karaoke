@@ -1,5 +1,5 @@
 // Cả quy trình So với ca sĩ: lấy giọng bạn, lấy giọng ca sĩ (3 cách), đo cao độ, căn thời gian và chấm từng nốt.
-import { PitchCore } from '../../lib/pitchCore.js';
+import { voicePitch } from '../../lib/f0';
 import { decodeFile, toWav } from '../../lib/audio';
 import { compare, subtractKaraoke, SR, HOP, type CompareResult } from '../../lib/compare';
 import { aiVocals, type Step } from '../../lib/separate';
@@ -37,9 +37,9 @@ export async function runCompare(x: CompareInput, step: Step): Promise<CompareOu
   }
   // 3. đo cao độ, căn và chấm
   step('Đo cao độ giọng ca sĩ', 0);
-  const s = (await PitchCore.pitchTrack(singer, p => step('Đo cao độ giọng ca sĩ', p))).midi;
+  const s = (await voicePitch(singer, p => step('Đo cao độ giọng ca sĩ', p))).midi;
   step('Đo cao độ giọng bạn', 0);
-  const u = (await PitchCore.pitchTrack(user, p => step('Đo cao độ giọng bạn', p))).midi;
+  const u = (await voicePitch(user, p => step('Đo cao độ giọng bạn', p))).midi;
   step('Căn thời gian và so từng nốt', 0); await tick();
   const res = compare(s, u, HOP, { tol: x.tol, lag: x.start == null ? null : x.start - offset, keyFree: x.keyFree });
   if (!res.notes.length) throw new Error('Không tìm thấy đoạn trùng nhau giữa hai bản. Thử điền giây bắt đầu hát trên bản ca sĩ.');

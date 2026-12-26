@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 // Phần tính nặng của Phòng thu, chạy trong Web Worker để giao diện không đơ: nghe bản thu, căn nhịp, làm sạch, đóng tune, cân độ to, xuất bản mix.
 // Trang gọi các hàm ở đây qua bridge.ts.
+import { guideHere } from '../../lib/f0/load.ts';
 import { detectKeys, scaleOf, type Key } from '../../lib/key';
 import { spectra } from '../../lib/spectrum';
 import { detectTempo } from '../../lib/tempo';
@@ -37,8 +38,8 @@ export interface Job { at: number; clean: CleanLevels | null; tune: Tune; pins: 
 export interface Processed { wet: Float32Array; tuned: Tuned; clicks: number; key: Key; bpm: number | null; tuning: number }
 
 const api = {
-  voice(a: { x: Float32Array }, prog: Prog): VoiceInfo {
-    x = a.x; scene = memo = null; cleaned.key = ''; heard = analyze(x, SR, prog);
+  async voice(a: { x: Float32Array; model: string }, prog: Prog): Promise<VoiceInfo> {
+    const guide = await guideHere(a.model, a.x, SR, p => prog(p * 0.6)); x = a.x; scene = memo = null; cleaned.key = ''; heard = analyze(x, SR, p => prog(0.6 + p * 0.4), guide);
     const first = heard.notes.find(n => n.weight > 0.1) ?? heard.notes[0];
     return { midi: heard.track.midi, notes: heard.notes, tone: heard.tone, snr: heard.snr, clip: heard.clip, first: first ? first.a * HOP : 0 };
   },

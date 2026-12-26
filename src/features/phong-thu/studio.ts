@@ -1,5 +1,6 @@
 // Bộ não của Phòng thu: giữ giọng, nhạc nền và mọi lựa chọn, gọi phần tính nặng (bridge.ts) rồi đưa kết quả sang trình phát (player.ts).
 // Nằm ngoài React nên chuyển sang mục khác rồi quay lại vẫn còn bài đang làm.
+import { MODEL } from '../../lib/f0';
 import { separate } from '../../lib/separate';
 import { Dsp } from './bridge.ts';
 import type { Pins } from './dsp/pipeline.ts';
@@ -53,7 +54,7 @@ export class Studio {
   /** Nghe giọng một lượt, chọn mức giảm ồn hợp với bản thu, rồi xử lý. at null: tự căn với nhạc. */
   private async hear(x: Float32Array, v: { name: string; video: File | null; ai?: boolean }, at: number | null, step: Step) {
     if (x.length < SR) throw new Error('Bản thu ngắn quá, cần ít nhất 1 giây.');
-    this.player.pause(); const copy = x.slice(), info = await this.dsp.call('voice', { x: copy }, [copy.buffer], p => step('Đang nghe giọng của bạn', p));
+    this.player.pause(); const copy = x.slice(), info = await this.dsp.call('voice', { x: copy, model: MODEL() }, [copy.buffer], p => step('Đang nghe giọng của bạn', p));
     if (!info.notes.length) throw new Error('Không nghe thấy tiếng hát trong bản này. Thử file khác hoặc thu to hơn.');
     this.reset(); const raw = toBuffer(x); this.player.set('raw', raw); this.player.set('wet', null);
     const noise = info.snr > 45 ? 15 : info.snr > 35 ? 35 : info.snr > 25 ? 55 : 70, { s } = this.state;

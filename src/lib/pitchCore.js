@@ -1,5 +1,8 @@
 // Lõi phân tích cao độ (ES module). Chạy trong trình duyệt và Node.
 
+  import { guideAt, refine } from './f0/refine.ts';
+
+  const GATE = 26; // dB
   const SR = 22050, HOP = 0.02;
   let BAND = [50, 200]; // dải tần dùng làm mốc khi giọng và beat chung một file // 20 ms mỗi khung
 
@@ -30,7 +33,9 @@
   const sleep = () => new Promise(r => setTimeout(r, 0));
 
   // Đo cao độ giọng hát bằng YIN trên tín hiệu hạ mẫu 11025 Hz.
-  async function pitchTrack(x, onProg, fmin = 70) {
+  // guide: kết quả nghe của AI (lib/f0), có thì AI chọn nốt còn YIN chỉ đo lại cho chính xác. Khung f luôn nằm ở giây f * HOP.
+  async function pitchTrack(x, onProg, fmin = 70, guide = null) {
+    if (guide) return guidedTrack(x, onProg, guide);
     const sr = SR / 2, n = Math.floor(x.length / 2), y = new Float32Array(n);
     for (let i = 0; i < n; i++) y[i] = 0.5 * (x[2 * i] + x[2 * i + 1]);
     const W = 512, maxT = Math.floor(sr / fmin), minT = Math.floor(sr / 1000), hop = Math.round(sr * HOP);
@@ -81,6 +86,22 @@
       out[f] = v;
     }
     return { midi: out, rms, gate };
+  }
+
+  async function guidedTrack(x, onProg, guide) {
+    const frames = Math.floor(x.length / SR / HOP), midi = new Float32Array(frames).fill(NaN), rms = new Float32Array(frames), H = 256;
+    for (let f = 0; f < frames; f++) {
+      const at = Math.round(f * HOP * SR), a = Math.max(0, at - H), b = Math.min(x.length, at + H); let e = 0;
+      for (let i = a; i < b; i++) e += x[i] * x[i];
+      rms[f] = Math.sqrt(e / (b - a));
+      const m = rms[f] < 1e-4 ? NaN : guideAt(guide, f * HOP);
+      if (!isNaN(m)) midi[f] = refine(x, SR, at, m);
+      if (f % 1000 === 0) { onProg && onProg(f / frames); await sleep(); }
+    }
+    // Bỏ tiếng quá nhỏ so với giọng hát (nhạc lọt vào micro, tiếng vọng)
+    const loud = Array.from(rms).filter((_, f) => !isNaN(midi[f])).sort((a, b) => a - b), gate = (loud[Math.floor(loud.length * 0.95)] || 0) * Math.pow(10, -GATE / 20);
+    for (let f = 0; f < frames; f++) if (rms[f] < gate) midi[f] = NaN;
+    return { midi, rms, gate };
   }
 
   // Phổ cao độ của beat: 120 ô (mỗi ô 10 cent) cho cả đoạn, và chroma 12 nốt theo thời gian.
@@ -168,10 +189,10 @@
   // Phân tích chính.
   // sing, beat: Float32Array mono 22050 Hz. beat = null nghĩa là một file có cả giọng và beat.
   // start: giây trên karaoke nơi chữ đầu tiên bắt đầu (null = tự dò).
-  async function analyze(sing, beat, start, onStep) {
+  async function analyze(sing, beat, start, onStep, track = pitchTrack) {
     const step = (s, p) => onStep && onStep(s, p);
     step('Đo cao độ giọng hát', 0);
-    const pt = await pitchTrack(sing, p => step('Đo cao độ giọng hát', p), beat ? 70 : 100);
+    const pt = await track(sing, p => step('Đo cao độ giọng hát', p), beat ? 70 : 100);
     const midi = pt.midi, nF = midi.length, dur = nF * HOP;
     const mixed = !beat;
     const src = beat || sing;

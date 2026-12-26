@@ -97,3 +97,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+cao-do.onnx: AI dò cao độ giọng hát (SwiftF0 0.3.0)
+
+- SwiftF0 của Lars Nieradzik, giấy phép MIT: https://github.com/lars76/swift-f0
+- File lấy nguyên từ gói pip swift-f0 0.3.0, không sửa.
+  SHA-256: 6385e8c2ebc3872e82c9ff5946228de44cd3be77a750ea53698b7dbfe94b0a22
+- CẦN LƯU Ý nếu sau này web kiếm tiền: bài báo của tác giả có nhắc dữ liệu dạy MDB-stem-synth (CC BY-NC 4.0). Chưa rõ bản này
+  học từ dữ liệu nào, lúc đó hãy hỏi lại tác giả. Web tự lùi về phép đo YIN nếu bỏ file này.
+
+MIT License
+
+Copyright (c) 2025-2026 Lars Nieradzik
+
+(Nội dung giấy phép MIT giống hệt phần của BTC ở trên.)

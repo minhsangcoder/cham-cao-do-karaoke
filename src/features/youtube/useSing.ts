@@ -1,7 +1,7 @@
 // Một lượt hát với YouTube: mở micro, cho video chạy, ghi âm và đo cao độ giọng. Video dừng hay đang quảng cáo thì ghi âm cũng dừng theo.
 import { useEffect, useRef, useState } from 'react';
-import { audioCtx, yin } from '../../lib/audio';
-import { closeMic, MIC_ERROR, openMic } from '../../lib/mic';
+import { openEar, type LiveEar } from '../../lib/f0';
+import { closeMic, MIC_ERROR } from '../../lib/mic';
 import { arm, holdRecording } from '../../lib/recorder';
 import { ENDED, PLAYING, type Tube } from './player';
 import { HOP, summarize, type SingSummary } from './summary';
@@ -11,7 +11,7 @@ const STALL = 1200;            // ms: giờ của video đứng yên lâu hơn m
 
 export interface SingResult { sum: SingSummary | null; since: number; entry: number } // since: lúc bấm hát; entry: giây trên video lúc bạn cất giọng
 
-interface Run { t: Tube; stream: MediaStream; an: AnalyserNode; raf: number; from: number | null; el: number; last: number; time: number; moved: number; running: boolean; track: number[]; win: number[]; quiet: number; since: number }
+interface Run { t: Tube; stream: MediaStream; ear: LiveEar; raf: number; from: number | null; el: number; last: number; time: number; moved: number; running: boolean; track: number[]; win: number[]; quiet: number; since: number }
 
 export function useSing(tube: Tube | null) {
   const [phase, setPhase] = useState<'idle' | 'opening' | 'singing'>('idle');
@@ -36,8 +36,7 @@ export function useSing(tube: Tube | null) {
     setRun(r, go);
     if (!go) return;
     r.el += dt;
-    const buf = new Float32Array(r.an.fftSize); r.an.getFloatTimeDomainData(buf);
-    const m = yin(buf, audioCtx().sampleRate), i = Math.round(r.el / HOP);
+    const m = r.ear.read(), i = Math.round(r.el / HOP);
     let v = NaN;
     if (m != null) { r.win = [...r.win.slice(-4), m]; v = [...r.win].sort((a, b) => a - b)[r.win.length >> 1]; r.quiet = 0; setLive(v); }
     else if (++r.quiet > 8) { r.win = []; setLive(null); }
@@ -47,9 +46,9 @@ export function useSing(tube: Tube | null) {
   async function start(echo: boolean) {
     if (!tube || phase !== 'idle') return;
     setErr(''); setPhase('opening');
-    const again = res != null, since = Date.now(); let mic: Awaited<ReturnType<typeof openMic>>;
+    const again = res != null, since = Date.now(); let mic: Awaited<ReturnType<typeof openEar>>;
     arm(FROM); // luôn ghi âm: bản ghi là kết quả chính của mục này
-    try { mic = await openMic(echo); } catch { arm(null); if (alive.current) { setErr(MIC_ERROR); setPhase('idle'); } return; }
+    try { mic = await openEar(echo); } catch { arm(null); if (alive.current) { setErr(MIC_ERROR); setPhase('idle'); } return; }
     if (!alive.current) { arm(null); closeMic(mic.stream); return; } // đã rời trang trong lúc hỏi quyền micro
     holdRecording(true); // chờ nhạc chạy thật rồi mới ghi, để bản ghi khớp với video
     if (again || tube.state() === ENDED) tube.seek(begin.current); else begin.current = tube.time();
