@@ -1,6 +1,6 @@
 // Tiến độ mục Học nhạc. Lưu trên máy qua storage.ts.
 // Hai khóa riêng, giữ nguyên tên cũ để không mất dữ liệu:
-// - KEYS.lessons: bài kiểm tra Nhạc lý căn bản (đạt khi đúng từ 70%).
+// - KEYS.lessons: bài kiểm tra của lộ trình nhạc lý 7 bậc (đạt khi đúng từ 70%).
 // - KEYS.music: bài trong sổ tay (người học tự đánh dấu đã học).
 // - KEYS.musicQuiz: điểm bài tập cuối mỗi bài sổ tay (đúng từ 70% thì bài cũng được tính là đã học).
 import { KEYS, load, save } from '../../lib/storage';

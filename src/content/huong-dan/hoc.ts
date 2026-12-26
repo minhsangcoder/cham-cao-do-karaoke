@@ -5,11 +5,11 @@ const SAVE = 'Tiến độ được lưu trên máy bạn đang dùng. Xóa dữ
 
 export const HOC_NHAC: Guide = {
   id: 'hoc-nhac',
-  intro: 'Bốn khóa độc lập, tiến độ tính riêng: Sổ tay (đầy đủ, cho người tự làm nhạc), Nhạc lý căn bản (ngắn, cho người mới), Tự làm beat từ trang trống (làm theo từng bước, chưa biết gì cũng học được) và Làm beat (giải thích sâu, từ trống, bass tới mix, bản quyền).',
-  steps: ['Chưa biết gì về nhạc thì học Nhạc lý căn bản trước.', 'Đọc bài, bấm các nút nghe, rồi làm bài tập cuối bài.', 'Dùng Ôn tập để trộn câu hỏi từ nhiều bài. Làm xong sẽ thấy bài nào nên đọc lại.'],
+  intro: 'Bốn khóa độc lập, tiến độ tính riêng: Sổ tay (đầy đủ, cho người tự làm nhạc), Lộ trình nhạc lý 7 bậc (từ nốt nhạc tới hợp âm, cho người mới), Tự làm beat từ trang trống (làm theo từng bước, chưa biết gì cũng học được) và Làm beat (giải thích sâu, từ trống, bass tới mix, bản quyền).',
+  steps: ['Chưa biết gì về nhạc thì học Lộ trình nhạc lý 7 bậc trước.', 'Đọc bài, bấm các nút nghe, rồi làm bài tập cuối bài.', 'Dùng Ôn tập để trộn câu hỏi từ nhiều bài. Làm xong sẽ thấy bài nào nên đọc lại.'],
   groups: [{ title: 'Cách tính tiến độ', items: [
     ['Sổ tay', 'Bấm "Đánh dấu đã học" cuối mỗi bài, hoặc làm bài tập đúng từ 70%.'],
-    ['Nhạc lý căn bản, hai khóa làm beat', 'Bài kiểm tra đúng từ 70% là đạt.'],
+    ['Lộ trình nhạc lý, hai khóa làm beat', 'Bài kiểm tra đúng từ 70% là đạt.'],
   ] }, { title: 'Trong hai khóa làm beat', items: [
     ['Nút nghe', 'Đoạn nhạc lặp tới khi bạn bấm dừng. Bấm nút bên cạnh lúc đang nghe để so hai cách phối.'],
     ['Lưới trống', 'Mỗi hàng một tiếng, mỗi ô một bước, đọc từ trái sang phải. Bấm ô để thêm hoặc bỏ tiếng, kể cả lúc đang nghe. Ô nhạt là gõ nhẹ, ô có số là gõ dồn mấy tiếng.'],
@@ -18,6 +18,22 @@ export const HOC_NHAC: Guide = {
     ['Mở trong Phối nhạc', 'Mở beat mẫu của bài để xem từng nhạc cụ và sửa thử.'],
   ] }],
   tips: [SAVE],
+};
+
+export const NHAC_LY: Guide = {
+  id: 'nhac-ly',
+  intro: 'Học nhạc lý từ dưới lên, mỗi bậc dựa trên bậc trước: nốt nhạc, khuông nhạc, trường độ, nhịp, quãng, gam, hợp âm.',
+  steps: ['Chọn chế độ đọc. Đổi lúc nào cũng được, tiến độ dùng chung.', 'Đọc bài và bấm nghe. Trên bản nhạc, nốt nào đang kêu thì nốt đó sáng.', 'Làm bài kiểm tra cuối bài, đúng từ 70% là đạt.'],
+  groups: [{ title: 'Hai chế độ', items: [
+    ['Người mới', 'Giải thích từng bước, có ví dụ đời thường, mẹo nhớ, chỗ dễ nhầm và phần làm thử.'],
+    ['Có nền tảng', 'Chỉ hiện bảng tóm tắt và ví dụ cần nhớ. Chỗ nào quên thì đổi sang Người mới để đọc kỹ.'],
+    ['Kiểm tra vượt bậc', 'Có ở chế độ Có nền tảng. Làm chung câu hỏi của cả bậc, bài nào đúng từ 70% thì tính là đạt.'],
+  ] }, { title: 'Trên trang bài', items: [
+    ['Bấm vào nốt', 'Nghe riêng nốt đó.'],
+    ['Tiếng gõ', 'Phách của bài, tiếng to là phách mạnh.'],
+    ['Luyện đọc nốt', 'Bấm tên của nốt đang hiện. Đúng ngay lần đầu thì số đúng liên tiếp tăng thêm.'],
+  ] }],
+  tips: ['Đã có nền tảng thì bấm Kiểm tra vượt bậc từ bậc 1 đi lên, tới bậc nào sai nhiều thì học từ đó.', SAVE],
 };
 
 export const NHAC_CU: Guide = {

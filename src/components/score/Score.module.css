@@ -1,0 +1,40 @@
+/* Bản nhạc vẽ bằng SVG */
+.wrap { display: grid; gap: 10px; min-width: 0; }
+.wrap button svg { width: 18px; height: 18px; flex: none; }
+.score { display: block; max-width: 100%; height: auto; fill: var(--text); stroke: none; }
+.score line { stroke: var(--text); }
+.score .staff { stroke: var(--border-light); stroke-width: 1; }
+.label { fill: var(--muted-2); font: 600 9.5px var(--font); text-anchor: middle; }
+.three { fill: var(--text); font: italic 700 11px var(--font); text-anchor: middle; }
+.hit { fill: transparent; }
+.note { cursor: pointer; }
+.note.still { cursor: default; }
+.note path, .note circle, .note line { transition: fill var(--fast), stroke var(--fast); }
+.note:not(.still):hover, .on { fill: var(--accent); }
+.on line, .note:not(.still):hover line { stroke: var(--accent); }
+.on .label { fill: var(--accent); }
+
+/* Khối nghe phách mạnh nhẹ */
+.beats { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 52px)); gap: 6px 4px; }
+.beat { display: grid; justify-items: center; align-items: center; gap: 6px; }
+.beat i { display: grid; place-items: center; height: 48px; }
+.beat i::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--border-light); transition: background var(--fast), scale var(--fast) var(--ease); }
+.beat.s2 i::before { width: 28px; height: 28px; }
+.beat.s3 i::before { width: 44px; height: 44px; }
+.beat.lit i::before { background: var(--accent); scale: 1.12; }
+.beat span { font-size: 12px; color: var(--muted); }
+.beat.s3 span { color: var(--text); font-weight: 700; }
+@media (max-width: 600px) {
+  .beat i { height: 36px; }
+  .beat i::before { width: 12px; height: 12px; }
+  .beat.s2 i::before { width: 20px; height: 20px; }
+  .beat.s3 i::before { width: 30px; height: 30px; }
+  .beat span { font-size: 11px; }
+}
+
+/* Khối luyện đọc nốt */
+.keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.keys button { padding: 10px 2px; min-height: 48px; justify-content: center; border-radius: var(--r-card); }
+.keys button.right { background: var(--accent); color: var(--accent-ink); }
+.keys button.wrong { background: var(--wrong-bg); color: var(--negative); }
+.readTop { min-height: 150px; align-content: center; display: grid; }

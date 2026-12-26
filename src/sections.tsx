@@ -45,8 +45,9 @@ export const GROUPS: SectionGroup[] = [
       path: '/hoc-nhac', label: 'Học nhạc', short: 'Nhạc lý, sáng tác, làm beat', icon: <IconNotes />, page: HocNhacPage,
       sub: [
         // Đường dẫn cố định (kiem-tra, lam-beat) được ưu tiên hơn :nhom nên không bị nhầm thành một nhóm sổ tay.
-        ['/hoc-nhac/kiem-tra', lazy(() => import('./features/hoc-nhac/KiemTraPage'))],
-        ['/hoc-nhac/kiem-tra/:id', lazy(() => import('./features/hoc-nhac/KiemTraLessonPage'))],
+        ['/hoc-nhac/kiem-tra', lazy(() => import('./features/hoc-nhac/LoTrinhPage'))],
+        ['/hoc-nhac/kiem-tra/:id', lazy(() => import('./features/hoc-nhac/LoTrinhLessonPage'))],
+        ['/hoc-nhac/kiem-tra/vuot-bac/:bac', lazy(() => import('./features/hoc-nhac/StageTestPage'))],
         ['/hoc-nhac/on-tap', lazy(() => import('./features/hoc-nhac/OnTapPage'))],
         ['/hoc-nhac/lam-beat', lazy(() => import('./features/lam-beat/LamBeatPage'))],
         ['/hoc-nhac/lam-beat/:bai', lazy(() => import('./features/lam-beat/LamBeatLessonPage'))],
@@ -77,7 +78,7 @@ export const SECTIONS: Section[] = GROUPS.flatMap(g => g.items);
 /** Mục đang mở theo đường dẫn, kể cả khi đang ở trang con (/hoc-nhac/so-tay/... thuộc /hoc-nhac). */
 export const sectionAt = (path: string) => SECTIONS.find(s => path === s.path || path.startsWith(s.path + '/'));
 
-/** Link cũ của khóa Nhạc lý (/hoc, /hoc/:id) chuyển sang nhóm Kiểm tra nhạc lý trong Học nhạc. */
+/** Link cũ của khóa Nhạc lý (/hoc, /hoc/:id) chuyển sang lộ trình nhạc lý 7 bậc. */
 const OldCourse = () => <Navigate to="/hoc-nhac/kiem-tra" replace />;
 const OldLesson = () => <Navigate to={`/hoc-nhac/kiem-tra/${useParams().id ?? ''}`} replace />;
 

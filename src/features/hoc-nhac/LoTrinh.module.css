@@ -1,0 +1,27 @@
+/* Lộ trình nhạc lý 7 bậc */
+.mode button { min-width: 128px; }
+
+/* Cầu thang: bậc sau cao hơn bậc trước, phần màu nhấn dâng lên theo số bài đã đạt */
+.stairs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.stairs button { --rise: calc(76px + var(--h) * 14px); width: 100%; height: var(--rise); padding: 8px 2px; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 2px; border-radius: var(--r-card) var(--r-card) 0 0; background: linear-gradient(to top, color-mix(in srgb, var(--accent) 45%, var(--card)) calc(var(--p) * 100%), var(--card) 0); color: var(--text); text-align: center; }
+.stairs button:hover { filter: brightness(1.12); }
+.stairs b { font-size: 20px; font-weight: 800; }
+.stairs span { font-size: 13px; font-weight: 600; line-height: 1.25; }
+.stairs .full { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 600px) {
+  .stairs { gap: 3px; }
+  .stairs button { --rise: calc(70px + var(--h) * 9px); }
+  .stairs span { font-size: 11px; }
+}
+
+.stage { scroll-margin-top: 16px; }
+.head { display: flex; gap: 12px; align-items: center; }
+.num { width: 36px; height: 36px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-weight: 800; flex: none; }
+.num.ok { background: var(--accent); color: var(--accent-ink); }
+.lessons { display: grid; gap: 6px; }
+.lesson { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--r-card); background: var(--card); text-decoration: none; }
+.lesson:hover { background: var(--card-hover); }
+.lesson > span { flex: none; }
+
+/* Trong bài */
+.body button > svg:first-child { width: 18px; height: 18px; flex: none; }

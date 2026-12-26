@@ -18,6 +18,7 @@ export const KEYS = {
   range: 'quang-giong',            // quãng giọng đo bằng micro: { low, high, t }
   beat: 'phoi-nhac-bai',           // các bài đang phối ở mục Phối nhạc, mới sửa đứng trước
   beatMode: 'phoi-nhac-che-do',     // chế độ mục Phối nhạc: { pro }
+  theoryMode: 'nhac-ly-che-do',     // bản đọc của lộ trình nhạc lý: { brief }
   guide: 'huong-dan-da-doc',       // hướng dẫn đã mở ít nhất một lần: { [mục]: { done } }
 };
 /**

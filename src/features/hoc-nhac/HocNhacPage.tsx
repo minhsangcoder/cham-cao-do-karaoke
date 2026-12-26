@@ -1,13 +1,13 @@
 // /hoc-nhac: chọn 1 trong 4 khóa học. /hoc-nhac/so-tay: các phần của Sổ tay. /hoc-nhac/:nhom: các bài trong một phần.
 import { Link, useParams } from 'react-router-dom';
 import { GROUPS, ITEMS } from '../../content/hoc-nhac';
-import { LESSONS } from '../../content/nhac-ly';
+import { THEORY_INFO } from '../../content/nhac-ly/info';
 import { useRemoteVersion } from '../../lib/storage';
 import { getQuizProgress, getReadProgress } from './progress';
 import { LAM_BEAT_INFO } from '../../content/lam-beat/info';
 import { HAND_BEAT_INFO } from '../../content/tu-lam-beat/info';
 import { getScores } from './courseScores';
-import { HAND_BEAT_PATH, LAM_BEAT_PATH, ON_TAP, QUIZ, QUIZ_GROUP, SO_TAY, SO_TAY_INFO } from './paths';
+import { HAND_BEAT_PATH, LAM_BEAT_PATH, ON_TAP, QUIZ, SO_TAY, SO_TAY_INFO } from './paths';
 import SoTayOverview from './SoTayOverview';
 import GroupView from './GroupView';
 import { HOC_NHAC } from '../../content/huong-dan';
@@ -41,12 +41,11 @@ function Chooser() {
     <div className="page">
       <PageHead title="Học nhạc" guide={HOC_NHAC} />
       <div className={css.courses}>
+        <CourseCard to={QUIZ} title={THEORY_INFO.title} meta={`${THEORY_INFO.ids.length} bài ngắn · 2 chế độ · có kiểm tra`} desc={THEORY_INFO.summary}
+          n={THEORY_INFO.ids.filter(id => quiz[id]?.done).length} total={THEORY_INFO.ids.length} />
         <CourseCard to={SO_TAY} title={SO_TAY_INFO.title} meta={`${GROUPS.length} phần · ${ITEMS.length} bài`}
           desc="Từ nốt nhạc, hợp âm đến sáng tác, mix, master và Ableton."
           n={ITEMS.filter(i => read[i.id]?.done).length} total={ITEMS.length} />
-        <CourseCard to={QUIZ} title={QUIZ_GROUP.title} meta={`${LESSONS.length} bài ngắn · có kiểm tra`}
-          desc="Khóa ngắn cho người mới: tên nốt, quãng, gam và hợp âm."
-          n={LESSONS.filter(l => quiz[l.id]?.done).length} total={LESSONS.length} />
         <CourseCard to={HAND_BEAT_PATH} title={HAND_BEAT_INFO.title} meta={`${HAND_BEAT_INFO.total} bài · làm theo từng bước`} desc={HAND_BEAT_INFO.summary} n={passed(HAND_BEAT_INFO.id)} total={HAND_BEAT_INFO.total} />
         <CourseCard to={LAM_BEAT_PATH} title={LAM_BEAT_INFO.title} meta={`${LAM_BEAT_INFO.total} bài · có kiểm tra`} desc={LAM_BEAT_INFO.summary} n={passed(LAM_BEAT_INFO.id)} total={LAM_BEAT_INFO.total} />
       </div>
