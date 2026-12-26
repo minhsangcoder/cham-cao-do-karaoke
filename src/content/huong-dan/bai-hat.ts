@@ -28,6 +28,10 @@ export const CHAM_BAI: Guide = {
       ['Biểu đồ', 'Đường cam là giọng bạn, vạch ngang là các nốt đúng tông của nhạc.'],
       ['Hợp hợp âm', 'Bao nhiêu phần trăm nốt trong câu khớp với hợp âm đang vang.'],
     ] },
+    { title: 'Các bài đã chấm', items: [
+      ['Xem lại', 'Mở lại kết quả của bài đó: biểu đồ, nhận xét, điểm từng câu và tiếng bạn hát. Bài chấm từ bản web cũ chỉ còn các số trong bảng.'],
+      ['Xóa', 'Xóa hẳn bài đó khỏi máy, kể cả tiếng hát. Máy giữ 50 bài mới nhất.'],
+    ] },
   ],
   tips: [
     'Karaoke không có giọng mẫu nên trang so với tông và hợp âm, không so từng nốt. Muốn so từng nốt, dùng mục So với ca sĩ.',

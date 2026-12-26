@@ -2,7 +2,8 @@
 import type { Analysis, PhraseRow } from '../../lib/pitchCore.js';
 import { fmt } from '../../lib/time';
 
-export interface HistItem { name: string; date: string; lech: number; even: number; low: string; high: string }
+/** id: mã kết quả chi tiết trong saved.ts, bài chấm từ bản web cũ thì không có. */
+export interface HistItem { id?: string; name: string; date: string; lech: number; even: number; low: string; high: string }
 
 export function lechText(c: number) {
   const a = Math.abs(c), dir = c < 0 ? 'thấp' : 'cao';

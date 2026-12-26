@@ -4,7 +4,7 @@ import type { Analysis } from '../../lib/pitchCore.js';
 import { notesUntil, pitchAt } from '../../lib/notes';
 import PlaybackNotes from '../../components/PlaybackNotes';
 
-export default function ListenCard({ r, file }: { r: Analysis; file: File }) {
+export default function ListenCard({ r, file }: { r: Analysis; file: Blob }) {
   const url = useMemo(() => URL.createObjectURL(file), [file]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   const voicesAt = useCallback((t: number) => [{ label: 'Bạn', midi: pitchAt(r.curve, r.curveHop, t) }], [r]);

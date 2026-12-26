@@ -1,3 +1,5 @@
 /* Mục Chấm bài hát */
 .summary { display: grid; gap: 4px; }
 .verdict { font-size: 32px; }
+.actions { display: flex; gap: 8px; }
+.actions button { white-space: nowrap; }

@@ -1,27 +1,23 @@
 // Trang Chấm bài hát: nhận file giọng hát (+ karaoke), gọi lõi pitchCore để chấm, rồi hiện kết quả.
 import { useCallback, useRef, useState } from 'react';
-import { PitchCore, type Analysis } from '../../lib/pitchCore.js';
+import { PitchCore } from '../../lib/pitchCore.js';
 import { decodeFile } from '../../lib/audio';
-import { KEYS, useStoredList } from '../../lib/storage';
-import { fmt, parseStart } from '../../lib/time';
+import { KEYS, loadList, useStoredList } from '../../lib/storage';
+import { parseStart } from '../../lib/time';
 import { useTakeParam } from '../../lib/useTakeParam';
 import { CHAM_BAI } from '../../content/huong-dan';
-import CountUp from '../../components/CountUp';
 import EmptyResult from '../../components/EmptyResult';
 import FileDrop from '../../components/FileDrop';
-import Legend from '../../components/Legend';
 import PageHead from '../../components/PageHead';
 import StepProgress from '../../components/StepProgress';
-import { lechText, type HistItem } from './advice';
+import type { HistItem } from './advice';
 import { promptFor, reviewFor } from './review';
 import ReviewCard from '../../components/ReviewCard';
-import PitchChart from './PitchChart';
+import { dropResult, openResult, saveResult, type Result } from './saved';
+import ScoreSummary, { BriefSummary } from './ScoreSummary';
 import ListenCard from './ListenCard';
 import PhraseTable from './PhraseTable';
 import HistoryTable from './HistoryTable';
-import css from './ChamBai.module.css';
-
-interface Result extends Analysis { name: string; date: string }
 
 const STEPS = ['Đọc âm thanh', 'Đo cao độ giọng hát', 'Tìm đoạn bạn hát trên karaoke', 'Đọc hòa âm của beat', 'So tông và chấm từng câu', 'Xong'];
 
@@ -41,12 +37,31 @@ export default function ScorePage() {
   const [prog, setProg] = useState<{ text: string; p: number } | null>(null);
   const [err, setErr] = useState('');
   const [res, setRes] = useState<Result | null>(null);
-  const [resFile, setResFile] = useState<File | null>(null); // file giọng của kết quả đang hiện, để nghe lại
+  const [resFile, setResFile] = useState<Blob | null>(null); // tiếng hát của kết quả đang hiện, để nghe lại
+  const [brief, setBrief] = useState<HistItem | null>(null); // bài cũ đang xem lại mà chỉ còn các số trong bảng
+  const [shown, setShown] = useState(0); // tăng mỗi lần hiện một kết quả, để số và biểu đồ chạy lại từ đầu
   const [hist, setHist] = useStoredList<HistItem>(KEYS.history);
   const resRef = useRef<HTMLDivElement>(null);
 
   // Mở từ Hát với YouTube: giọng có sẵn, chỉ còn chọn file karaoke
   useTakeParam(useCallback((f, q) => { setMode(2); setSing(f); setStart(q.get('vao') ?? ''); }, []));
+
+  /** Hiện một kết quả (vừa chấm hoặc mở lại) rồi cuộn tới đó. */
+  function show(r: Result | null, audio: Blob | null, old: HistItem | null = null) {
+    setRes(r); setResFile(audio); setBrief(old); setShown(n => n + 1);
+    setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+  }
+  const asked = useRef<HistItem | null>(null); // bài bấm sau cùng, để bài mở chậm hơn không đè lên
+  async function reopen(x: HistItem) {
+    asked.current = x;
+    const old = x.id ? await openResult(x.id) : undefined;
+    if (asked.current !== x) return;
+    if (old) show(old.res, old.audio ?? null); else show(null, null, x);
+  }
+  function remove(x: HistItem) {
+    if (x.id) void dropResult(x.id);
+    setHist(hist.filter(h => h !== x));
+  }
 
   const step = (text: string, p: number) => setProg({ text, p });
   const stepIdx = prog ? Math.max(0, STEPS.findIndex(s => prog.text.startsWith(s))) : 0;
@@ -57,7 +72,7 @@ export default function ScorePage() {
     if (!sing) return setErr('Chọn file giọng hát trước đã.');
     if (mode === 2 && !kar) return setErr('Chọn file karaoke, hoặc chuyển sang "Một video có cả hai".');
     if (Number.isNaN(st)) return setErr('Mốc thời gian viết dạng phút:giây, ví dụ 2:35.');
-    setBusy(true);
+    setBusy(true); asked.current = null;
     try {
       step('Đọc âm thanh từ file giọng hát', 0);
       const a = await decodeFile(sing, PitchCore.SR, t => step(t, 0));
@@ -65,9 +80,11 @@ export default function ScorePage() {
       if (mode === 2 && kar) { step('Đọc âm thanh từ file karaoke', 0); b = await decodeFile(kar, PitchCore.SR, t => step(t, 0)); }
       const r = await PitchCore.analyze(a, b, st, step);
       const out: Result = { ...r, name: song.trim() || sing.name.replace(/\.[^.]+$/, ''), date: new Date().toLocaleDateString('vi-VN') };
-      setRes(out); setResFile(sing);
-      setHist([{ name: out.name, date: out.date, lech: out.lech, even: out.even, low: out.low, high: out.high }, ...hist].slice(0, 50));
-      setTimeout(() => resRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+      const id = await saveResult(out, sing, a);
+      const all = [{ id, name: out.name, date: out.date, lech: out.lech, even: out.even, low: out.low, high: out.high }, ...loadList<HistItem>(KEYS.history)]; // đọc lại từ máy, vì có thể đã xóa bớt bài trong lúc chờ chấm
+      all.slice(50).forEach(x => { if (x.id) void dropResult(x.id); });
+      setHist(all.slice(0, 50));
+      show(out, sing);
     } catch (e) { setErr((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -100,30 +117,14 @@ export default function ScorePage() {
         </form>
 
         <div ref={resRef} className="stack" aria-live="polite">
-          {!res || busy ? <EmptyResult busy={busy} /> : (
-            <>
-              <div className={css.summary}>
-                <p className="small muted">{res.name} · {res.duration} giây hát · {res.mixed ? 'giọng và beat chung file' : `căn ${res.alignHow}, chữ đầu ở ${fmt(res.offset + res.tFirst)}`}</p>
-                <h2 className={css.verdict}>{lechText(res.lech)}</h2>
-              </div>
-              <div className="stats">
-                <div className="stat key"><b><CountUp to={res.lech} sign /></b><span>cent so với beat</span></div>
-                <div className="stat"><b><CountUp to={res.even} suffix="%" /></b><span>nốt giữ đều</span></div>
-                <div className="stat"><b>{res.low}–{res.high}</b><span>tầm giọng</span></div>
-                <div className="stat"><b>{res.wobble} cent</b><span>độ rung trong nốt</span></div>
-              </div>
-              <PitchChart r={res} />
-              <Legend items={[['line', 'Giọng bạn'], ['lineOff', 'Nốt đúng tông của nhạc']]} />
-              {res.mixed && <p className="small muted">Giọng và nhạc chung một file nên kết quả là ước lượng.</p>}
-            </>
-          )}
+          {busy || (!res && !brief) ? <EmptyResult busy={busy} /> : res ? <ScoreSummary key={shown} res={res} /> : brief && <BriefSummary key={shown} item={brief} />}
         </div>
       </div>
 
-      {res && resFile && <ListenCard r={res} file={resFile} />}
+      {res && resFile && <ListenCard key={`nghe-${shown}`} r={res} file={resFile} />}
       {res && <ScoreReview res={res} />}
       {res && <PhraseTable res={res} />}
-      <HistoryTable hist={hist} setHist={setHist} />
+      <HistoryTable hist={hist} busy={busy} onOpen={x => void reopen(x)} onRemove={remove} />
     </div>
   );
 }
