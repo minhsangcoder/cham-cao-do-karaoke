@@ -141,6 +141,7 @@ export const PHAN_TICH: Guide = {
       ['BPM', 'Số nhịp mỗi phút. Có thể đếm gấp đôi hoặc bằng một nửa, tùy cách cảm nhịp.'],
       ['Hợp âm', 'Trang chỉ phân biệt hợp âm trưởng và thứ. Chỗ chuyển nhanh có thể sai.'],
       ['Từng câu', 'Nút phát đàn lại câu đó bằng piano, bấm vào giờ để nghe đoạn đó trong bản gốc.'],
+      ['Nhạc cụ trong bài', 'AI liệt kê các nhạc cụ nghe được và đoạn chúng xuất hiện, bấm vào đoạn để nghe. Thanh nhạt là AI chưa chắc. AI đoán theo từng đoạn 10 giây nên mốc có thể lệch khoảng 5 giây, và dễ sót khi nhiều nhạc cụ chơi cùng lúc. Bật tách lớp thì trống, bass và giọng chính xác hơn. Lần đầu tải thêm khoảng 24 MB.'],
       ['File MIDI', 'Mở bằng FL Studio, GarageBand, MuseScore... để xem nốt và sửa tiếp.'],
       ['Các lớp đã tách', 'AI chỉ tách được 4 lớp. Piano, guitar, dây, synth nằm chung trong lớp Còn lại.'],
     ] },

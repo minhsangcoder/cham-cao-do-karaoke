@@ -47,7 +47,8 @@ Chi tiết bản đồ thư mục, cách thêm mục, bài học, khóa lưu tr�
 - **Karaoke:** tông, BPM, vòng hợp âm, cách lấy tông trước khi hát; thử chép giai điệu nếu bản karaoke có đàn dẫn. Tách lớp bằng AI là tùy chọn.
 - **Giọng hát mộc:** tự hát một ý tưởng không cần nhạc, trang chép nốt, đoán tông, gợi ý nhịp và hợp âm đệm (có nút đàn thử), nhận xét khung giai điệu và nút chép kết quả để hỏi AI.
 - Tải được file MIDI (giai điệu, bass, hợp âm) và WAV từng lớp đã tách. Mọi thứ chạy trên trình duyệt, cùng mô hình AI với So với ca sĩ.
-- Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng; trang chưa tự gọi tên từng nhạc cụ trong lớp "Còn lại".
+- Giới hạn: hợp âm chỉ phân biệt trưởng/thứ, nhịp và tông là ước lượng.
+- **Nhạc cụ trong bài:** AI (EfficientAT, dạy thêm trên OpenMIC-2018, 8,6 MB, nằm sẵn trong web) liệt kê nhạc cụ và đoạn xuất hiện. Trên phần dữ liệu kiểm tra chưa học, báo đúng khoảng 90% và bắt được khoảng 80%; yếu ở bass, organ, sáo, clarinet, accordion. Chưa biết nhạc cụ dân tộc Việt Nam. Giấy phép: `public/nhan-dien/GIAY-PHEP.txt`. Kiểm tra: `npm run test:nhac-cu`.
 
 ### Giọng của bạn
 - **Khám phá giọng:** hát vào micro, đàn piano đủ phím (hoặc bảng quãng giọng) sáng theo nốt đang hát, hiện tên nốt (tùy chọn Đô Rê Mi / C D E), lệch bao nhiêu cent, nốt đó thuộc quãng những loại giọng nào; hát nhiều nốt thì đoán dần tông và loại giọng. Chọn Nam/Nữ để lọc.

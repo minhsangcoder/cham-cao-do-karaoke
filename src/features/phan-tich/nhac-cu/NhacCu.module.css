@@ -1,0 +1,22 @@
+/* Thẻ Nhạc cụ trong bài (mục Phân tích bài hát) */
+.table { --name: 190px; display: grid; gap: 6px; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.row { display: grid; grid-template-columns: var(--name) minmax(0, 1fr); gap: 12px; align-items: center; padding: 4px 10px; border-radius: var(--r-card); transition: background var(--fast) var(--ease); }
+.row.on { background: var(--card); }
+.name { display: grid; line-height: 1.3; }
+.name b { font-size: 14px; }
+.name small { font-size: 12px; color: var(--muted); }
+.row.on .name b { color: var(--accent); }
+.track { position: relative; height: 32px; border-radius: var(--r-sm); background: var(--line); overflow: hidden; }
+.track button { position: absolute; top: 0; bottom: 0; min-height: 0; padding: 0; border-radius: var(--r-sm); background: var(--border-light); transition: background var(--fast) var(--ease); }
+.track button:hover { background: var(--muted); }
+.track button:focus-visible { outline-offset: -3px; }
+.row.on .track button { background: var(--accent); }
+.maybe .track button { opacity: 0.5; }
+.head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); pointer-events: none; }
+.axis { display: flex; justify-content: space-between; margin-left: calc(var(--name) + 22px); margin-right: 10px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 6px 8px; }
+  .name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .axis { margin-left: 8px; margin-right: 8px; }
+}

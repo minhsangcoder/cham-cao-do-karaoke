@@ -1,4 +1,4 @@
-// Cả quy trình Phân tích bài hát: đọc tệp → (AI tách 4 lớp) → nhịp, tông, hợp âm, chép giai điệu và bass.
+// Cả quy trình Phân tích bài hát: đọc tệp → (AI tách 4 lớp) → nhịp, tông, hợp âm, chép giai điệu và bass → nghe tìm nhạc cụ.
 import { decodeFile, downsample } from '../../lib/audio';
 import { PitchCore } from '../../lib/pitchCore.js';
 import { aiStems, type Stems, type Step } from '../../lib/separate';
@@ -7,6 +7,8 @@ import { detectKeys, voiceShift, type Key } from '../../lib/key';
 import { guideMelody, transcribe, type Melody } from './melody';
 import { spectra } from '../../lib/spectrum';
 import { detectTempo, type Tempo } from '../../lib/tempo';
+import { detectInstruments } from './nhac-cu/detect';
+import type { Found } from './nhac-cu/segments';
 import { harmonize, voiceKeys, voiceTempo } from './voice';
 
 export type Kind = 'ca-si' | 'karaoke' | 'giong';   // giong: giọng hát mộc, không có nhạc
@@ -18,6 +20,7 @@ export interface AnalyzeOutput {
   guide: boolean;             // true nếu giai điệu lấy từ đàn dẫn của karaoke
   bass: Melody | null;        // đường bass chép từ lớp bass (khi có tách lớp)
   stems: Stems | null;        // 4 lớp đã tách, 44100 Hz mono
+  instruments: Found[] | null; // nhạc cụ AI nghe thấy và các đoạn; null: giọng mộc, hoặc AI không chạy được
   mixTuning: number;          // cent: nhạc đệm lệch bao nhiêu so với đàn chuẩn A440
   vsBeat: number | null;      // cent: giọng ca sĩ cao (+) hay thấp (-) hơn nhạc đệm; null nếu không có giọng
 }
@@ -66,7 +69,8 @@ export async function runAnalyze(x: AnalyzeInput, step: Step): Promise<AnalyzeOu
   const vsBeat = melody && !guide && melody.notes.length >= 10 ? -100 * voiceShift(melody.notes, acc.chroma, acc.chromaHop) + melody.tuning - acc.tuning : null;
   step('Đoán hợp âm', 0); await tick();
   const chords = detectChords(acc.chroma, acc.bass, acc.chromaHop, tempo.beats, key, duration);
-  return { kind: x.kind, offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide, bass, stems, mixTuning: acc.tuning, vsBeat };
+  const instruments = await detectInstruments(x.file, offset, duration, stems, step);
+  return { kind: x.kind, offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide, bass, stems, instruments, mixTuning: acc.tuning, vsBeat };
 }
 
 /** Giọng hát mộc: không tách lớp, mọi thứ (tông, nhịp, hợp âm) suy ra từ chính các nốt bạn hát. */
@@ -78,5 +82,5 @@ async function analyzeVoice(mix: Float32Array, offset: number, duration: number,
   const tempo = voiceTempo(melody.notes, duration);
   step('Gợi ý hợp âm đệm', 0); await tick();
   const chords = harmonize(melody, key, tempo, duration);
-  return { kind: 'giong', offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide: false, bass: null, stems: null, mixTuning: melody.tuning, vsBeat: null };
+  return { kind: 'giong', offset, duration, key, altKey, tempo, chords, progression: mainProgression(chords), melody, guide: false, bass: null, stems: null, instruments: null, mixTuning: melody.tuning, vsBeat: null };
 }
