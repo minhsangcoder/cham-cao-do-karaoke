@@ -1,4 +1,5 @@
 // Hướng dẫn các mục luyện tập bằng micro và đàn: Luyện thanh, Hát theo nốt, Đoán nốt, Giọng của bạn.
+import { STRUMS } from '../dem-guitar/dieu';
 import { VOCALISES } from '../vocalises';
 import type { Guide } from './types';
 import { GHI_AM } from './ghi-am';
@@ -71,4 +72,39 @@ export const GIONG: Guide = {
     ] },
   ],
   tips: ['Dừng ở nốt thấp nhất vẫn ra tiếng rõ, không phải thì thào. Dừng khi lên cao bắt đầu phải gào hay đau cổ. Giọng óc vẫn tính.', 'Âm thanh chỉ xử lý trên máy bạn, không gửi đi đâu.', GHI_AM],
+};
+
+export const DEM_GUITAR: Guide = {
+  id: 'dem-guitar',
+  intro: 'Tập quạt guitar theo nhịp, máy nghe qua micro và chỉ ra nhát nào đúng, sớm, chậm hay thiếu. Có bài muốn đệm thì đưa file nhạc vào để lấy hợp âm rồi tập theo bài đó.',
+  steps: [
+    'Lên dây đàn cho chuẩn, đặt máy cách thùng đàn khoảng 30 đến 50 cm.',
+    'Luyện điệu: chọn điệu và vòng hợp âm, bấm nút tròn để nghe mẫu, rồi bấm Bắt đầu và quạt theo mũi tên khi nó tới vạch trắng.',
+    'Đệm theo bài: thả file nhạc vào, chọn cách kẹp capo, rồi tập lần lượt 4 bước. Đúng từ 80% trở lên là xong một bước.',
+  ],
+  groups: [
+    { title: 'Các điệu', items: STRUMS.map(s => [s.name, s.use] as [string, string]) },
+    { title: 'Bốn bước tập một bài', items: [
+      ['Đổi hợp âm', 'Mỗi lần đổi hợp âm quạt một nhát. Nhạc chậm còn 75%.'],
+      ['Mỗi phách', 'Quạt xuống đều mỗi phách. Nhạc chậm còn 75%.'],
+      ['Đúng điệu, chậm', 'Quạt đủ điệu, nhạc chậm còn 75%.'],
+      ['Đúng điệu', 'Quạt đủ điệu ở tốc độ thật của bài.'],
+    ] },
+    { title: 'Đệm theo bài', items: [
+      ['Capo', 'Kẹp capo để bấm thế dễ mà vẫn đúng tông bài. Tên hợp âm trên bảng là thế bấm sau khi đã kẹp.'],
+      ['Hợp âm chặn', 'Một ngón đè ngang nhiều dây. Người mới nên chọn cách kẹp có ít hợp âm chặn nhất.'],
+      ['Sửa', 'Máy đoán hợp âm và nhịp nên có thể sai. Bấm Sửa để gõ lại từng ô. Nếu hợp âm toàn đổi ở giữa ô nhịp thì bấm Dời phách đầu.'],
+    ] },
+    { title: 'Tùy chọn thêm', items: [
+      ['Độ khắt khe', 'Lệch bao nhiêu phần nghìn giây thì vẫn tính là đúng.'],
+      ['Tiếng gõ nhịp', 'Mở loa ngoài thì máy tự đo độ trễ từ tiếng gõ lúc đếm vào, nên đừng vặn quá nhỏ.'],
+    ] },
+  ],
+  tips: [
+    'Luyện điệu thì mở loa ngoài được. Đệm theo bài thì đeo tai nghe, nếu không tiếng nhạc lọt vào micro và bị chấm nhầm.',
+    'Máy không phân biệt được quạt lên với quạt xuống, chỉ biết lúc nào dây vang.',
+    'Phòng ồn, quạt quá nhẹ hoặc đàn lệch dây làm kết quả kém chính xác.',
+    'File nhạc và tiếng đàn chỉ xử lý trên máy bạn, không gửi đi đâu.',
+    'Gạt công tắc Ghi âm để thu lại tiếng đàn của mình và nghe lại.',
+  ],
 };

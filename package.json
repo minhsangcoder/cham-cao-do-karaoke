@@ -13,6 +13,7 @@
     "test:nhac-ly": "node --import ./test/ts-hook.mjs test/nhac-ly.test.mjs",
     "test:youtube": "node --import ./test/ts-hook.mjs test/youtube.test.mjs",
     "test:nhac-cu": "node --import ./test/ts-hook.mjs test/nhac-cu.test.mjs",
+    "test:guitar": "node --import ./test/ts-hook.mjs test/guitar.test.mjs",
     "test:core": "node test/core.test.mjs",
     "preview": "vite preview",
     "app:sync": "npm run build && cap sync android"

@@ -43,6 +43,6 @@ export const useAllTakes = (): Take[] => useSyncExternalStore(subscribe, () => t
 /** Các bản ghi của một mục, mới nhất trước. */
 export const useTakes = (from: string): Take[] => useAllTakes().filter(t => t.from === from);
 
-const FROM: Record<string, string> = { 'phong-thu': 'Phòng thu', 'luyen-thanh': 'Luyện thanh', 'hat-theo-not': 'Hát theo nốt', giong: 'Giọng của bạn', 'song-ca': 'Song ca', youtube: 'Hát với YouTube' };
+const FROM: Record<string, string> = { 'phong-thu': 'Phòng thu', 'luyen-thanh': 'Luyện thanh', 'hat-theo-not': 'Hát theo nốt', giong: 'Giọng của bạn', 'song-ca': 'Song ca', youtube: 'Hát với YouTube', 'dem-guitar': 'Đệm guitar' };
 /** Bản ghi trong kho thành một file có tên dễ hiểu. */
 export const takeFile = (t: Take) => new File([t.blob], `${FROM[t.from] ?? 'Bản ghi'} ${new Date(t.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' })}`, { type: t.blob.type });

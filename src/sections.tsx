@@ -4,7 +4,7 @@
 /* oxlint-disable react/only-export-components -- file khai báo danh sách mục, không phải component */
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { IconBeat, IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconMixer, IconNotes, IconRange, IconScan, IconTools, IconVoice, IconWave, IconYoutube } from './components/Icons';
+import { IconBeat, IconDuet, IconGame, IconGlobe, IconGuitar, IconHeadset, IconHome, IconKeys, IconMic, IconMixer, IconNotes, IconRange, IconScan, IconStrum, IconTools, IconVoice, IconWave, IconYoutube } from './components/Icons';
 
 type Page = LazyExoticComponent<ComponentType> | ComponentType;
 
@@ -39,6 +39,7 @@ export const GROUPS: SectionGroup[] = [
     { path: '/hat', label: 'Hát theo nốt', short: 'Nghe một nốt rồi hát lại', icon: <IconMic />, page: lazy(() => import('./features/hat-theo-not/SingPage')) },
     { path: '/dan', label: 'Đoán nốt', short: 'Luyện tai trên phím đàn', icon: <IconKeys />, page: lazy(() => import('./features/doan-not/EarPage')) },
     { path: '/giong', label: 'Giọng của bạn', short: 'Loại giọng, tông hợp giọng', icon: <IconRange />, page: lazy(() => import('./features/giong/GiongPage')) },
+    { path: '/guitar', label: 'Đệm guitar', short: 'Quạt đúng nhịp, tìm hợp âm', icon: <IconStrum />, page: lazy(() => import('./features/dem-guitar/GuitarPage')) },
   ] },
   { id: 'hoc', label: 'Học', icon: <IconNotes />, items: [
     {
