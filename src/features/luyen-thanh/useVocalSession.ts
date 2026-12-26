@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { audioCtx, newBus, noteName, playNote } from '../../lib/audio';
 import { openEar, type LiveEar } from '../../lib/f0';
+import { warmPiano } from '../../lib/piano';
 import { closeMic, MIC_ERROR } from '../../lib/mic';
 import { drawVocal, SOLFA } from './draw';
 import { centsOff, decideDir, repNotes, scoreNote, summarize, type Frame, type NoteScore, type Plan, type Summary } from './score';
@@ -57,6 +58,7 @@ export function useVocalSession(canvas: RefObject<HTMLCanvasElement | null>, onF
   const [err, setErr] = useState('');
   const sess = useRef<Session | null>(null);
   const mic = useRef<{ stream: MediaStream; ear: LiveEar } | null>(null);
+  useEffect(warmPiano, []);
   const finishRef = useRef(onFinish);
   useEffect(() => { finishRef.current = onFinish; });
 
