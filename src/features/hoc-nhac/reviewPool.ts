@@ -1,4 +1,4 @@
-// Gom câu hỏi cho trang Ôn tập: lấy từ bài tập Sổ tay, bài kiểm tra Nhạc lý căn bản và hai khóa làm beat, lọc theo phạm vi người học chọn.
+// Gom câu hỏi cho trang Ôn tập: lấy từ bài tập Sổ tay, lộ trình nhạc lý và hai khóa làm beat, lọc theo phạm vi người học chọn.
 import type { Question } from '../../content/nhac-ly/types';
 import { GROUPS, ITEMS, lessonPath } from '../../content/hoc-nhac';
 import { BAI_TAP } from '../../content/hoc-nhac/bai-tap';
@@ -12,7 +12,7 @@ import { shuffled } from './shuffle';
 
 export interface PoolItem { q: Question; lesson: string; link: string; group: string }
 
-/** Phạm vi ôn: tất cả, bài đã học, một phần Sổ tay (slug), khóa Nhạc lý căn bản hoặc một khóa làm beat. */
+/** Phạm vi ôn: tất cả, bài đã học, một phần Sổ tay (slug), lộ trình nhạc lý hoặc một khóa làm beat. */
 export const SCOPES: { id: string; label: string }[] = [
   { id: 'all', label: 'Tất cả các bài' },
   { id: 'da-hoc', label: 'Chỉ bài đã học' },

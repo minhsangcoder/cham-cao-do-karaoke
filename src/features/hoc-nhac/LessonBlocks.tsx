@@ -1,7 +1,10 @@
-// Hiện nội dung một bài Nhạc lý căn bản: đoạn văn, bàn phím, nút nghe, bảng (kiểu Block trong content/nhac-ly/types.ts).
+// Hiện nội dung bài học: đoạn văn, ô ghi nhớ, bàn phím, nút nghe, bảng, bản nhạc, nghe nhịp, luyện đọc nốt (kiểu Block trong content/nhac-ly/types.ts).
 import { Fragment, type ReactNode } from 'react';
-import type { Block } from '../../content/nhac-ly/types';
+import type { Block, NoteKind } from '../../content/nhac-ly/types';
 import Piano from '../../components/Piano';
+import MeterBlock from '../../components/score/MeterBlock';
+import ReadBlock from '../../components/score/ReadBlock';
+import Score from '../../components/score/Score';
 import { IconPlay } from '../../components/Icons';
 import { playSeq } from '../../lib/audio';
 import css from './HocNhac.module.css';
@@ -18,8 +21,14 @@ function Md({ md }: { md: string }) {
   })}</>;
 }
 
+const NOTE: Record<NoteKind, string> = { nho: 'Mẹo nhớ', nham: 'Dễ nhầm', hinh: 'Dễ hình dung', lam: 'Làm thử' };
+
 export default function BlockView({ b }: { b: Block }) {
-  if (b.type === 'text') return <div className={css.text}><Md md={b.md} /></div>;
+  if (b.type === 'text') return <div className={css.text}>{b.title && <h2>{b.title}</h2>}<Md md={b.md} /></div>;
+  if (b.type === 'note') return <aside className={`${css.note} ${css[b.kind] ?? ''}`}><b>{NOTE[b.kind]}</b><Md md={b.md} /></aside>;
+  if (b.type === 'score') return <div className={css.example}>{b.items.map((it, i) => <Score key={i} score={it.score} label={it.label} />)}{b.caption && <p className="small muted">{b.caption}</p>}</div>;
+  if (b.type === 'meter') return <div className={css.example}><MeterBlock meters={b.meters} />{b.caption && <p className="small muted">{b.caption}</p>}</div>;
+  if (b.type === 'read') return <div className={css.example}><ReadBlock clefs={b.clefs} />{b.caption && <p className="small muted">{b.caption}</p>}</div>;
   if (b.type === 'piano') return <div className={css.example}><Piano from={b.from} to={b.to} highlight={b.highlight} />{b.caption && <p className="small muted">{b.caption}</p>}</div>;
   if (b.type === 'listen') return (
     <div className={css.example}>
@@ -32,7 +41,7 @@ export default function BlockView({ b }: { b: Block }) {
       <table>
         <thead><tr>{b.head.map(h => <th key={h}>{h}</th>)}{b.play && <th />}</tr></thead>
         <tbody>{b.rows.map((r, i) => (
-          <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}
+          <tr key={i}>{r.map((c, j) => <td key={j}>{typeof c === 'string' ? inline(c) : c}</td>)}
             {b.play && <td><button type="button" className={`btn-play ${css.playSmall}`} aria-label={'Nghe ' + r[1]} onClick={() => playSeq(b.play![i])}><IconPlay /></button></td>}</tr>
         ))}</tbody>
       </table>

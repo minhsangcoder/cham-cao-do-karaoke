@@ -1,6 +1,7 @@
 // Một câu hỏi trong bài kiểm tra: chọn đáp án hoặc bấm phím đàn (kiểu Question trong content/nhac-ly/types.ts).
 import type { Question } from '../../content/nhac-ly/types';
 import Piano from '../../components/Piano';
+import Score from '../../components/score/Score';
 import { IconPlay } from '../../components/Icons';
 import { pc, playSeq } from '../../lib/audio';
 import { burst } from '../../lib/fx';
@@ -13,6 +14,7 @@ export default function QuizQuestion({ q, n, onAnswer, picked }: { q: Question; 
     <div className="card stack">
       <p className="small muted">Câu {n}</p>
       <h3>{q.q}</h3>
+      {q.score && <div className={css.example}><Score score={q.score} label="Nghe" mute={!q.score.click && !picked} /></div>}
       {q.play && <div><button type="button" className={`btn-primary ${css.listen}`} onClick={() => playSeq(q.play!, q.type === 'choice' ? q.gap : undefined)}><IconPlay />Nghe</button></div>}
       {q.type === 'choice' ? (
         <div className={css.choice}>
