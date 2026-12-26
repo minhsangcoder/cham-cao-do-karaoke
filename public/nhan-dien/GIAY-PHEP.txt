@@ -1,0 +1,33 @@
+Mô hình nhac-cu.onnx (nhận diện nhạc cụ, dùng ở mục Phân tích bài hát)
+
+- Phần nghe âm thanh: EfficientAT mn10_as của Florian Schmid, giấy phép MIT (toàn văn bên dưới).
+  Mã nguồn: https://github.com/fschmid56/EfficientAT
+  Bản ONNX lấy từ: https://huggingface.co/Chris-Kode/efficientat-mn10-as-onnx
+- Phần phân loại nhạc cụ: MV Gym tự dạy trên bộ dữ liệu OpenMIC-2018 (Humphrey, Durand, McFee, ISMIR 2018),
+  do Spotify AB phát hành theo giấy phép CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  Dữ liệu: https://zenodo.org/records/1432913
+- Đã thay đổi so với bản gốc: thay lớp phân loại cuối (527 nhãn thành 20 nhạc cụ), lưu trọng số ở dạng 16 bit.
+  Cách làm lại: scripts/nhan-dien/lam_mo_hinh.py
+
+----------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 Florian Schmid
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

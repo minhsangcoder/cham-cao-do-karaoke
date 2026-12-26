@@ -11,6 +11,7 @@ import { seekPlay, usePlayhead } from '../../lib/usePlayhead';
 import SummaryCard from './SummaryCard';
 import MelodyView from './MelodyView';
 import ChordView from './ChordView';
+import InstrumentCard from './nhac-cu/InstrumentCard';
 import ExportCard from './ExportCard';
 import LiveCard from './LiveCard';
 import VoiceTypeCard from './VoiceTypeCard';
@@ -90,6 +91,7 @@ export default function AnalyzePage() {
           <audio id="pa" ref={audio} controls src={url} className={css.audio} />
         </div>
       )}
+      {out && out.kind !== 'giong' && <InstrumentCard found={out.instruments} t={local} dur={out.duration} off={out.offset} seek={seek} />}
       {out?.melody && <MelodyView m={out.melody} t={local} off={out.offset} seek={seek} who={out.kind === 'giong' ? 'ban' : out.guide ? 'dan' : 'ca-si'} />}
       {out && <LiveCard r={out} t={local} />}
       {out && <ChordView chords={out.chords} progression={out.progression} t={local} off={out.offset} seek={seek} melody={out.kind === 'giong' ? out.melody : null} />}
